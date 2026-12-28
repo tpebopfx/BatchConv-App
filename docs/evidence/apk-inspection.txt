@@ -1,0 +1,150 @@
+daf39e9afb731f28f29ccfae59962c2bd81a18ba068754e04f425de243ab7fb4  ./batchconv-1.4.0-arm64-v8a-debug.apk
+
+Verification successful
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate SHA-256 digest: 9c8ae9cc504f4854056d6da85e30f9896620ba44a2f0fdc52ed855f4d2bf0069
+targetSdkVersion=36
+versionCode=102410400 minSdk=24 allowBackup=false extractNativeLibs=true
+applicationId=org.batchconv.batchconv versionName=1.4.0
+Permissions: android.permission.INTERNET
+lib/arm64-v8a/libSDL2.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libSDL2_image.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libSDL2_mixer.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libSDL2_ttf.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libavcodec.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libavdevice.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libavfilter.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libavformat.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libavutil.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libc++_shared.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libcrypto.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libffi.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libffmpegbin.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libffprobebin.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libfreetype.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libjpeg.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libmain.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libomp.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libpng16.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libpython3.14.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libpythonbin.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libsharpyuv.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libsqlite3.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libssl.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libswresample.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libswscale.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libthorvg-1.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libturbojpeg.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libtvg-lottie2gifbin.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libtvg-svg2pngbin.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+lib/arm64-v8a/libwebp.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libwebpdecoder.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+lib/arm64-v8a/libwebpdemux.so: PT_LOAD alignments=0x4000,0x4000
+lib/arm64-v8a/libwebpmux.so: PT_LOAD alignments=0x4000,0x4000
+_python_bundle/modules/_asyncio.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_bisect.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_blake2.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_cn.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_hk.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_iso2022.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_jp.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_kr.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_codecs_tw.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_csv.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_ctypes.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_decimal.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_elementtree.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_hashlib.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_heapq.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_hmac.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_interpchannels.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_interpqueues.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_interpreters.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_json.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_lsprof.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_md5.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_multibytecodec.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_pickle.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_posixsubprocess.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_queue.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_random.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_remote_debugging.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_sha1.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_sha2.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_sha3.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_socket.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_sqlite3.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_ssl.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_statistics.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_struct.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/_zoneinfo.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/array.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/binascii.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/cmath.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/fcntl.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/math.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/mmap.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/pyexpat.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/resource.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/select.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/syslog.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/termios.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/unicodedata.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/modules/zlib.cpython-314-aarch64-linux-android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_imaging.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_imagingft.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_imagingmath.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_imagingmorph.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_imagingtk.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/PIL/_webp.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/android/_android.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/android/_android_billing.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/android/_android_sound.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/charset_normalizer/cd.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+_python_bundle/site-packages/charset_normalizer/md.so: PT_LOAD alignments=0x4000,0x4000,0x4000
+_python_bundle/site-packages/jnius/jnius.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/_clock.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/_event.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/_metrics.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/audio/audio_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/clipboard/_clipboard_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/image/_img_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/text/_text_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/text/text_layout.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/window/_window_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/core/window/window_info.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/boxshadow.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/buffer.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_debug.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_gl.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_glew.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_mock.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_sdl2.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/compiler.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/context.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/context_instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/fbo.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/gl_instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/opengl.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/opengl_utils.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/scissor_instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/shader.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/stencil_instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/svg.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/tesselator.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/texture.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/transformation.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/vbo.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/vertex.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/graphics/vertex_instructions.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/properties.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/kivy/weakproxy.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+_python_bundle/site-packages/markupsafe/_speedups.so: PT_LOAD alignments=0x4000,0x4000,0x4000,0x4000
+Python packages {'kivy': '2.3.2', 'android': '1.0', 'blinker': '1.9.0', 'certifi': '2026.11.20', 'chardet': '7.8.0', 'charset-normalizer': '3.5.3', 'click': '8.5.1', 'filetype': '1.2.0', 'flask': '3.1.3', 'idna': '3.22', 'itsdangerous': '2.2.0', 'jinja2': '3.1.6', 'markupsafe': '3.0.3', 'pillow': '13.0.0', 'pyjnius': '1.7.0', 'requests': '2.34.2', 'urllib3': '2.8.1', 'werkzeug': '3.1.9'}
+APK verification passed.

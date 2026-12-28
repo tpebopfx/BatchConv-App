@@ -1,0 +1,49 @@
+name: Quality
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  minimal:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - run: |
+          python -m venv "$RUNNER_TEMP/minimal"
+          source "$RUNNER_TEMP/minimal/bin/activate"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip check
+          python -c 'from batchconv.api import create_app; from PIL import Image; import flask'
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: bash scripts/quality.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: checks
+          path: reports/
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: pip-audit --require-hashes -r requirements.lock -f json -o audit.json
+      - run: python scripts/check_audit.py audit.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: audit
+          path: audit.json
+          if-no-files-found: error

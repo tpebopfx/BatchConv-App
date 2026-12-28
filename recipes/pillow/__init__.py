@@ -1,0 +1,11 @@
+from pythonforandroid.recipes.Pillow import PillowRecipe
+
+
+class MobilePillow(PillowRecipe):
+    version = "13.0.0"
+    url = "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+    sha256sum = "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+    opt_depends = ["libwebp"]
+
+
+recipe = MobilePillow()

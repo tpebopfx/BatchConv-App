@@ -1,0 +1,17 @@
+# BatchConv 1.4.0 · development build
+
+## Русский
+
+В одной очереди можно выбрать разные профили для снимка, аудиофайла и ролика. Энкодер сохраняет выбранное видео между попытками. Исправлены обработка отрицательного поворота и показ увеличения размера. Строгое сохранение и смена контейнера разделены. Доступность режима зависит от фактических кодеков.
+
+При локальной обработке не требуется аккаунт Google. Для альтернативного запуска пользователь сам переносит блокнот, JSON и исходники в Google Colab. В этой версии отдельный энкодер использует схему v1, очередь конвертера с возможностью добавить выбранное в энкодере видео использует v2. Результаты Colab нужно скачать до завершения сессии.
+
+Это диагностическая версия. [Ограничения](KNOWN_ISSUES.md) и [результаты испытаний](docs/QA.md) обязательны к прочтению перед проверкой APK. Подтверждённого стабильного релиза нет.
+
+## English
+
+Each queue item can have its own output profile. The encoder retains a selected video across attempts. This build fixes negative rotation handling and reports file growth separately from reduction. Strict decoded-data comparison and container remux are separate modes. Actual codecs determine local availability.
+
+Local use requires no Google account. For optional Google Colab processing, manually transfer the notebook, JSON and source files. The individual encoder uses schema v1 and mixed batches use v2. Download the results before the session ends.
+
+This is a diagnostic build. Read the [known issues](KNOWN_ISSUES.md) and [test record](docs/QA.md) before testing the APK. No stable release has been certified.

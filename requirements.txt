@@ -1,2 +1,4 @@
-Flask>=3.0.0
-Pillow>=10.0.0
+# Desktop development/runtime dependencies. Android APK uses python-for-android recipes
+# declared in buildozer.spec; pip packages are not automatically embedded by Buildozer.
+Flask==3.1.3
+Pillow==13.0.0

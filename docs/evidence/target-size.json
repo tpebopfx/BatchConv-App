@@ -1,0 +1,30 @@
+[
+  {
+    "actual_bytes": 20731563,
+    "audio": false,
+    "duration_s": 8,
+    "fps": 25,
+    "input_bytes": 120015270,
+    "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+    "outside_tolerance": true,
+    "preset": "fastest",
+    "resolution": "800x500",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -17.07
+  },
+  {
+    "actual_bytes": 21494725,
+    "audio": false,
+    "duration_s": 8,
+    "fps": 25,
+    "input_bytes": 120015270,
+    "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+    "outside_tolerance": true,
+    "preset": "balanced",
+    "resolution": "800x500",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -14.02
+  }
+]

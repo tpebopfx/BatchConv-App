@@ -1,0 +1,2 @@
+Python 3.14.10 / Chromium 156.0.8078.79 / scripts.ui_check / 4f3d9c1
+PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract

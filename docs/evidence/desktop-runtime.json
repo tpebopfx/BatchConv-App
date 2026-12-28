@@ -1,0 +1,40 @@
+{
+  "BatchConv": "1.4.0",
+  "Python": "3.14.10",
+  "ABI": "x86_64",
+  "SQLite": "3.53.1",
+  "Flask": "3.1.3",
+  "Pillow": "13.0.0",
+  "Pillow modules": {
+    "jpg": true,
+    "zlib": true,
+    "webp": true
+  },
+  "FFmpeg": true,
+  "FFprobe": true,
+  "encoders": [
+    "aac",
+    "ffv1",
+    "flac",
+    "libmp3lame",
+    "libopus",
+    "libvpx-vp9",
+    "libx264",
+    "mpeg4"
+  ],
+  "profiles": [
+    "image_to_png",
+    "image_to_jpeg",
+    "image_to_bmp",
+    "image_to_webp",
+    "video_mp4_mpeg4_aac",
+    "video_mp4_h264_aac",
+    "video_webm_vp9_opus",
+    "audio_to_wav",
+    "audio_to_flac",
+    "audio_to_aac",
+    "audio_to_mp3",
+    "audio_to_ogg_opus"
+  ],
+  "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+}

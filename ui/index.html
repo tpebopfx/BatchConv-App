@@ -1,391 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BatchConv Ultimate Mobile</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0b0f">
+  <link rel="icon" href="/assets/assets/icon.png">
+  <title>BatchConv — Local File Converter</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col pb-24 selection:bg-red-500 selection:text-white w-full max-w-md mx-auto">
-
-    <!-- TOP HEADER -->
-    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-80 border-b flex items-center justify-between px-5 py-4 w-full" style="background-color: var(--bg-secondary); border-color: var(--border);">
-        <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                </svg>
-            </div>
-            <span class="font-bold text-lg tracking-tight">BatchConv</span>
-        </div>
-        
-        <div class="flex items-center gap-2">
-            <!-- LANGUAGE SWITCHER -->
-            <button id="lang-toggle" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95" style="background-color: var(--bg-card); color: var(--text-primary);">
-                RU
-            </button>
-
-            <!-- THEME TOGGLE -->
-            <button id="theme-toggle" class="p-2 rounded-xl transition-all active:scale-95" style="background-color: var(--bg-card);" aria-label="Toggle Theme">
-                <svg id="theme-moon" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-                <svg id="theme-sun" class="w-5 h-5 text-yellow-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-            </button>
-        </div>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#converter" aria-label="BatchConv home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span><strong>BatchConv</strong><small data-i18n="studio">LOCAL FILE STUDIO</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="language-button" type="button" aria-label="Change language">RU</button>
+        <button class="icon-button" id="theme-button" type="button" aria-label="Toggle color theme"><span id="theme-icon">☼</span></button>
+      </div>
     </header>
 
-    <!-- MAIN INTERFACE -->
-    <main class="flex-1 px-4 py-5 w-full flex flex-col gap-5 overflow-x-hidden">
-        
-        <!-- SECTION 1: CONVERTER -->
-        <section id="section-converter" class="flex flex-col gap-5 w-full">
-            <!-- DROP / UPLOAD ZONE -->
-            <div id="drop-zone" class="custom-card rounded-3xl p-6 flex flex-col items-center text-center cursor-pointer transition-all active:scale-[0.98] w-full">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--bg-card);">
-                    <svg class="w-7 h-7 text-red-500 pulse-glow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
-                </div>
-                <h2 id="lang-upload-title" class="text-lg font-bold mb-1">Загрузите файлы</h2>
-                <p id="lang-upload-desc" class="text-xs text-neutral-400 max-w-[250px]" style="color: var(--text-secondary);">Нажмите для выбора любых форматов файлов</p>
-                <input type="file" id="file-input" multiple class="hidden">
+    <main>
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab is-active" type="button" data-tab="converter" id="tab-converter" data-i18n="nav.converter">Конвертер</button>
+        <button class="tab" type="button" data-tab="encoder" id="tab-encoder" data-i18n="nav.encoder">Энкодер</button>
+        <button class="tab" type="button" data-tab="history" id="tab-history" data-i18n="nav.history">История</button>
+        <button class="tab" type="button" data-tab="about" id="tab-about" data-i18n="nav.about">О приложении</button>
+      </nav>
+
+      <section class="page is-visible" id="page-converter">
+        <div class="intro-row">
+          <div>
+            <p class="eyebrow" data-i18n="workspace">WORKSPACE</p>
+            <h1 data-i18n="heading">Преобразуй файлы.</h1>
+            <p class="muted" data-i18n="subheading">Локальная обработка прямо на устройстве. Без загрузки файлов в облако.</p>
+          </div>
+          <div class="local-pill"><span class="status-dot"></span><span data-i18n="local">LOCAL</span></div>
+        </div>
+
+        <section class="panel upload-panel" aria-labelledby="upload-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="stepOne">STEP 01</p>
+              <h2 id="upload-heading" data-i18n="selectFiles">Выбери файлы</h2>
             </div>
-
-            <!-- CHOOSE INPUT & OUTPUT FORMATS -->
-            <div class="custom-card rounded-2xl p-4 flex flex-col gap-3 w-full">
-                <span id="lang-format-settings" class="text-xs font-bold tracking-wide uppercase" style="color: var(--text-secondary);">Параметры форматов</span>
-                
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- INPUT FORMAT SELECT -->
-                    <div class="flex flex-col gap-1.5 min-w-0">
-                        <label id="lang-input-label" class="text-[10px] uppercase font-bold truncate" style="color: var(--text-secondary);">Исходный формат</label>
-                        <button id="input-format-btn" class="w-full py-2.5 px-3 rounded-xl border font-semibold text-xs flex items-center justify-between transition-all active:scale-95" style="background-color: var(--bg-card); border-color: var(--border); color: var(--text-primary);">
-                            <span id="current-input-display" class="truncate">AUTO (Любой)</span>
-                            <svg class="w-3.5 h-3.5 text-red-500 flex-shrink-0 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                    </div>
-
-                    <!-- OUTPUT TARGET FORMAT SELECT -->
-                    <div class="flex flex-col gap-1.5 min-w-0">
-                        <label id="lang-output-label" class="text-[10px] uppercase font-bold truncate" style="color: var(--text-secondary);">Конвертировать в</label>
-                        <button id="output-format-btn" class="w-full py-2.5 px-3 rounded-xl border font-semibold text-xs flex items-center justify-between transition-all active:scale-95" style="background-color: var(--bg-card); border-color: var(--border); color: var(--text-primary);">
-                            <span id="current-output-display" class="truncate">PNG</span>
-                            <svg class="w-3.5 h-3.5 text-red-500 flex-shrink-0 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PROGRESS STATE -->
-            <div id="progress-card" class="custom-card rounded-2xl p-4 hidden w-full">
-                <div class="flex justify-between items-center mb-2 text-xs font-semibold gap-2">
-                    <span id="progress-status" style="color: var(--text-secondary);">Конвертация...</span>
-                    <span id="progress-percent" class="text-red-500">0.0%</span>
-                </div>
-                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-card);">
-                    <div id="progress-bar" class="h-full bg-red-600 w-0 transition-all duration-300"></div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 mt-3">
-                    <div class="rounded-xl p-2.5 text-center" style="background-color: var(--bg-primary); border: 1px solid var(--border);">
-                        <div id="elapsed-label" class="text-[10px] uppercase font-bold tracking-wide" style="color: var(--text-secondary);">Прошедшее время</div>
-                        <div id="elapsed-time" class="text-sm font-bold mt-1">00:00</div>
-                    </div>
-                    <div class="rounded-xl p-2.5 text-center" style="background-color: var(--bg-primary); border: 1px solid var(--border);">
-                        <div id="current-eta-label" class="text-[10px] uppercase font-bold tracking-wide" style="color: var(--text-secondary);">Осталось у файла</div>
-                        <div id="current-eta-time" class="text-sm font-bold mt-1">00:00</div>
-                    </div>
-                    <div class="rounded-xl p-2.5 text-center" style="background-color: var(--bg-primary); border: 1px solid var(--border);">
-                        <div id="overall-eta-label" class="text-[10px] uppercase font-bold tracking-wide" style="color: var(--text-secondary);">Осталось всего</div>
-                        <div id="overall-eta-time" class="text-sm font-bold mt-1">00:00</div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 mt-3">
-                    <button id="pause-btn" onclick="togglePauseConversion()" class="w-full py-3 px-4 rounded-xl font-semibold text-xs text-center transition-all active:scale-95 truncate" style="background-color: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);">
-                        <span id="lang-pause-btn">Пауза</span>
-                    </button>
-                    <button id="cancel-processing-btn" onclick="cancelOngoingConversion()" class="w-full bg-red-600 text-white py-3 px-4 rounded-xl font-bold text-xs text-center transition-all active:scale-95 truncate">
-                        <span id="lang-cancel-processing-btn">Отмена</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- ACTION BUTTONS -->
-            <div class="flex flex-col gap-2 w-full">
-                <button id="start-btn" disabled class="w-full bg-red-600 disabled:opacity-40 text-white py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.97]">
-                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    </svg>
-                    <span id="lang-start-btn" class="truncate">Начать обработку</span> (<span id="queue-count">0</span>)
-                </button>
-                <div class="grid grid-cols-2 gap-2 w-full">
-                    <button id="zip-btn" class="hidden w-full bg-emerald-600 text-white py-3 px-4 rounded-xl font-semibold text-xs items-center justify-center gap-1.5 transition-all active:scale-95 truncate">
-                        <span id="lang-zip-btn">Скачать все (ZIP)</span>
-                    </button>
-                    <button id="clear-btn" disabled class="w-full py-3 px-4 rounded-xl font-semibold text-xs text-center transition-all active:scale-95 truncate" style="background-color: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary);">
-                        <span id="lang-clear-btn">Очистить</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- FILE QUEUE LIST -->
-            <div class="flex flex-col gap-2 w-full">
-                <span id="lang-queue-title" class="text-xs font-bold tracking-wide uppercase px-1" style="color: var(--text-secondary);">Очередь файлов</span>
-                <div id="file-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1 w-full">
-                    <div id="lang-queue-empty" class="text-center py-8 text-xs" style="color: var(--text-secondary);">Очередь пуста</div>
-                </div>
-            </div>
+            <span class="count-chip" id="queue-count">0</span>
+          </div>
+          <label class="drop-zone" for="file-input" id="drop-zone">
+            <span class="upload-symbol" aria-hidden="true">↑</span>
+            <strong data-i18n="dropTitle">Нажми, чтобы выбрать файлы</strong>
+            <span class="muted small" data-i18n="dropSubtitle">Можно выбрать несколько файлов одновременно</span>
+            <span class="file-types" id="supported-inputs">Поддерживаемые типы загружаются…</span>
+          </label>
+          <input id="file-input" type="file" multiple hidden>
+          <p class="hint" data-i18n="privateHint">Файлы копируются в приватное хранилище приложения для обработки.</p>
         </section>
 
-        <!-- SECTION 2: HISTORY -->
-        <section id="section-history" class="hidden flex flex-col gap-4 w-full">
-            <h2 id="lang-hist-header" class="text-xl font-bold">История сессии</h2>
-            <div id="history-list" class="flex flex-col gap-2 max-h-[350px] overflow-y-auto pr-1 w-full">
-                <div id="lang-hist-empty" class="text-center py-12 text-xs" style="color: var(--text-secondary);">Вы еще ничего не конвертировали</div>
+        <section class="panel settings-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="stepTwo">STEP 02</p>
+              <h2 data-i18n="conversionProfile">Профиль конвертации</h2>
             </div>
+          </div>
+          <label class="field-label" for="converter-provider" data-i18n="computeLabel"></label>
+          <select class="select-control" id="converter-provider">
+            <option value="local" data-i18n="common.local"></option>
+            <option value="colab" data-i18n="common.manualColab"></option>
+          </select>
+          <label class="field-label" for="profile-select" data-i18n="outputProfile">Формат результата</label>
+          <select id="profile-select" class="select-control" disabled>
+            <option data-i18n="loadingProfiles">Проверка доступных профилей…</option>
+          </select>
+          <p class="hint" id="profile-hint" data-i18n="profileHint">В списке отображаются только форматы и кодеки, доступные в этой сборке.</p>
         </section>
 
-        <!-- SECTION 3: INFO (COLLAPSIBLE ACCORDION BASED ON README) -->
-        <section id="section-info" class="hidden flex flex-col gap-4 w-full">
-            <h2 id="lang-about-header" class="text-xl font-bold">О приложении</h2>
-            
-            <div class="flex flex-col gap-3 w-full">
-                
-                <!-- Card 1: About Project -->
-                <div class="custom-card rounded-2xl overflow-hidden transition-all duration-300">
-                    <button id="btn-acc-project" class="w-full p-4 flex items-center justify-between font-bold text-sm text-left">
-                        <span id="lang-acc-proj-title">1. О ПРОЕКТЕ</span>
-                        <svg class="w-4 h-4 text-red-500 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="acc-project" class="accordion-content">
-                        <div class="p-4 pt-0 text-xs leading-relaxed space-y-2 border-t border-neutral-900/50" style="color: var(--text-secondary);">
-                            <p id="lang-acc-proj-p1">BatchConv Mobile предназначен для быстрой локальной обработки файлов прямо на телефоне без интернета и серверов.</p>
-                            <p id="lang-acc-proj-p2">Главная идея проекта — сделать простой и конфиденциальный инструмент, который группирует и конвертирует видео, аудио, изображения и документы за пару тапов.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: How It Works -->
-                <div class="custom-card rounded-2xl overflow-hidden transition-all duration-300">
-                    <button id="btn-acc-works" class="w-full p-4 flex items-center justify-between font-bold text-sm text-left">
-                        <span id="lang-acc-works-title">2. КАК РАБОТАЕТ ПРИЛОЖЕНИЕ</span>
-                        <svg class="w-4 h-4 text-red-500 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="acc-works" class="accordion-content">
-                        <div class="p-4 pt-0 text-xs leading-relaxed space-y-3 border-t border-neutral-900/50" style="color: var(--text-secondary);">
-                            <ol class="list-decimal list-inside space-y-1">
-                                <li id="lang-acc-works-step1">Пользователь выбирает один или несколько файлов.</li>
-                                <li id="lang-acc-works-step2">Приложение мгновенно определяет тип файлов.</li>
-                                <li id="lang-acc-works-step3">Пользователь выбирает целевой формат конвертации.</li>
-                                <li id="lang-acc-works-step4">Файлы последовательно обрабатываются локально.</li>
-                                <li id="lang-acc-works-step5">Результат автоматически сортируется по расширениям.</li>
-                            </ol>
-                            <div class="p-2.5 rounded-xl text-[11px] font-mono" style="background-color: var(--bg-primary);">
-                                Converted/<br>
-                                &nbsp;&nbsp;mp4/ -> file.mp4<br>
-                                &nbsp;&nbsp;mp3/ -> song.mp3
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Key Features -->
-                <div class="custom-card rounded-2xl overflow-hidden transition-all duration-300">
-                    <button id="btn-acc-features" class="w-full p-4 flex items-center justify-between font-bold text-sm text-left">
-                        <span id="lang-acc-feat-title">3. ОСНОВНЫЕ ВОЗМОЖНОСТИ</span>
-                        <svg class="w-4 h-4 text-red-500 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="acc-features" class="accordion-content">
-                        <div class="p-4 pt-0 text-xs leading-relaxed space-y-1 border-t border-neutral-900/50" style="color: var(--text-secondary);">
-                            <div class="flex items-start gap-2"><span class="text-red-500">✓</span><span id="lang-acc-feat-f1">Полностью локальная работа без сети.</span></div>
-                            <div class="flex items-start gap-2"><span class="text-red-500">✓</span><span id="lang-acc-feat-f2">Поддержка сотен популярных и редких форматов.</span></div>
-                            <div class="flex items-start gap-2"><span class="text-red-500">✓</span><span id="lang-acc-feat-f3">Пакетная конвертация нескольких файлов в очередь.</span></div>
-                            <div class="flex items-start gap-2"><span class="text-red-500">✓</span><span id="lang-acc-feat-f4">Умная сортировка готовых результатов по папкам.</span></div>
-                            <div class="flex items-start gap-2"><span class="text-red-500">✓</span><span id="lang-acc-feat-f5">Сохранение истории сессии и индикация прогресса.</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 4: Architecture & Tech -->
-                <div class="custom-card rounded-2xl overflow-hidden transition-all duration-300">
-                    <button id="btn-acc-tech" class="w-full p-4 flex items-center justify-between font-bold text-sm text-left">
-                        <span id="lang-acc-tech-title">4. ТЕХНОЛОГИИ</span>
-                        <svg class="w-4 h-4 text-red-500 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="acc-tech" class="accordion-content">
-                        <div class="p-4 pt-0 text-xs leading-relaxed space-y-3.5 border-t border-neutral-900/50" style="color: var(--text-secondary);">
-                            <div>
-                                <span class="font-bold text-white text-[13px] block mb-1">Python Core</span>
-                                <p id="lang-acc-tech-py">Управляет очередью задач, вызывает FFmpeg для медиафайлов, Pillow для изображений, производит сканирование и сортировку готовых файлов на устройстве.</p>
-                            </div>
-                            <div>
-                                <span class="font-bold text-white text-[13px] block mb-1">HTML5 / Tailwind CSS / JS</span>
-                                <p id="lang-acc-tech-web">Обеспечивает современный адаптивный интерфейс с мгновенным откликом, нативной мобильной навигацией, переключением тем и локализацией.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 5: Telegram Updates and Projects -->
-                <div class="custom-card rounded-2xl overflow-hidden border-blue-500/30 transition-all duration-300">
-                    <button id="btn-acc-telegram" class="w-full p-4 flex items-center justify-between font-bold text-sm text-left bg-gradient-to-r from-blue-600/5 via-transparent to-transparent">
-                        <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.37.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/>
-                            </svg>
-                            <span id="lang-acc-tg-title">5. НАШ КАНАЛ (UPDATES)</span>
-                        </span>
-                        <svg class="w-4 h-4 text-blue-500 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="acc-telegram" class="accordion-content">
-                        <div class="p-4 pt-0 text-xs leading-relaxed space-y-3 border-t border-neutral-900/50" style="color: var(--text-secondary);">
-                            <p id="lang-acc-tg-desc">Подписывайтесь на наш Telegram-канал, чтобы оперативно получать свежие обновления приложения, важную информацию об изменениях и первыми тестировать другие новые крутые проекты!</p>
-                            <a href="https://t.me/tpebopfx_hub" target="_blank" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 px-4 rounded-xl font-bold text-center text-xs transition-all active:scale-95 flex items-center justify-center gap-2 mt-2">
-                                <span>tpebopfx_hub</span>
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Footer Copyright Info Inside Tab -->
-                <div class="p-4 text-center text-[10px]" style="color: var(--text-secondary);">
-                    <span>&copy; 2025 BatchConv Mobile.</span><br>
-                    <span id="lang-about-ver">Версия 1.0.0</span>
-                </div>
+        <section class="panel queue-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="stepThree">STEP 03</p>
+              <h2 data-i18n="queue">Очередь обработки</h2>
             </div>
+            <button class="text-button" type="button" id="clear-button" disabled data-i18n="clear">Очистить список</button>
+          </div>
+          <div class="empty-state" id="empty-queue">
+            <span class="empty-icon" aria-hidden="true">▤</span>
+            <strong data-i18n="nothingYet">Пока ничего нет</strong>
+            <span class="muted small" data-i18n="addFiles">Добавь файлы, чтобы начать.</span>
+          </div>
+          <p class="hint" id="skipped"></p><div class="file-list" id="file-list" aria-live="polite"></div>
+          <div class="progress-panel" id="progress-panel" hidden>
+            <div class="progress-topline"><span id="overall-label" data-i18n="overallProgress">Общий прогресс</span><strong id="overall-value">0%</strong></div>
+            <div class="progress-track"><progress class="progress-fill" id="overall-progress" max="100" value="0" aria-label="Conversion progress">0%</progress></div>
+            <div class="progress-meta"><span id="progress-stage" data-i18n="waiting">Ожидание</span><span id="progress-eta">—</span></div>
+            <div class="control-row">
+              <button class="secondary-button" type="button" id="pause-button" disabled data-i18n="pause">Пауза</button>
+              <button class="danger-button" type="button" id="cancel-button" disabled data-i18n="cancel">Отменить</button>
+            </div>
+          </div>
+          <label class="encoder-check-row" id="pack-video-row" hidden><input id="pack-video" type="checkbox"><span data-i18n="addEncoder"></span><strong id="pack-name"></strong></label>
+          <button type="button" class="text-button" id="queue-colab" data-i18n="pack" disabled></button><div id="queue-handoff"></div><div class="action-row">
+            <button class="primary-button" type="button" id="start-button" disabled><span aria-hidden="true">▷</span><span data-i18n="start">Начать обработку</span></button>
+            <button class="secondary-button" type="button" id="zip-button" disabled data-i18n="downloadZip">Скачать ZIP</button>
+          </div>
         </section>
+        <p class="footer-note" data-i18n="offlineNote">BatchConv не использует облачный сервер. Интернет нужен только для внешних ссылок; файлы остаются на устройстве.</p>
+      </section>
+
+      <section class="page" id="page-encoder" hidden>
+        <div class="intro-row">
+          <div><p class="eyebrow" data-i18n="nav.encoder">BATCHCONV / ENCODER</p><h1 data-i18n="encoderTitle">Видео под нужный формат.</h1><p class="muted" data-i18n="encoderSub">Совместимость, сжатие и перекодирование с анализом исходника.</p></div>
+          <div class="local-pill"><span class="status-dot"></span><span id="encoder-provider-badge">LOCAL / COLAB</span></div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading"><div><p class="eyebrow" data-i18n="encoderStepOne">STEP 01</p><h2 data-i18n="encoderChooseVideo">Выбери видео</h2></div><span class="count-chip" id="encoder-file-size">—</span></div>
+          <label class="drop-zone encoder-drop" for="encoder-file-input" id="encoder-drop-zone"><span class="upload-symbol" aria-hidden="true">▷</span><strong data-i18n="encoderDropTitle">Нажми, чтобы выбрать видео</strong><span class="muted small" data-i18n="encoderDropSubtitle">MP4, MOV, MKV, WebM, AVI, TS и другие доступные контейнеры</span></label>
+          <input id="encoder-file-input" type="file" accept="video/*,.mkv,.webm,.avi,.ts,.m2ts,.mpg,.mpeg" hidden>
+          <p class="hint" data-i18n="encoderPrivacy">Локальный режим обрабатывает файл на устройстве. Colab требует ручной загрузки исходника в официальный интерфейс Google.</p>
+        </section>
+
+        <section class="panel" id="encoder-analysis-panel" hidden>
+          <div class="panel-heading"><div><p class="eyebrow" data-i18n="encoderAnalysisEyebrow">SOURCE ANALYSIS</p><h2 data-i18n="encoderAnalysisTitle">Параметры исходника</h2></div><span class="count-chip" id="encoder-analysis-status">—</span></div>
+          <button class="text-button" type="button" id="clear-source" data-i18n="common.clearSource"></button><div class="encoder-metadata" id="encoder-analysis-grid"></div>
+          <ul class="encoder-warnings" id="encoder-analysis-warnings"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><p class="eyebrow" data-i18n="encoderStepTwo">STEP 02</p><h2 data-i18n="encoderModeTitle">Режим обработки</h2></div></div>
+          <label class="field-label" for="encoder-mode" data-i18n="encoderModeLabel">Что нужно сделать</label>
+          <select class="select-control" id="encoder-mode">
+            <option value="encoder_compatibility" data-i18n="encoderModeCompatibility">Совместимость · 4K → 1080p</option>
+            <option value="encoder_compress_quality" data-i18n="encoderModeQuality">Сжатие · приоритет качества</option>
+            <option value="encoder_compress_target" data-i18n="encoderModeTarget">Сжатие · целевой размер</option>
+            <option value="encoder_lossless" data-i18n="encoderModeLossless">Строго без потерь · FFV1/FLAC</option>
+            <option value="encoder_remux" data-i18n="encoderModeRemux">Смена контейнера · без перекодирования</option>
+          </select>
+          <p class="hint" id="encoder-mode-description" data-i18n="encoderModeHint">Перекодирование в 1080p уменьшает разрешение и не является математически lossless.</p>
+
+          <div class="encoder-options-grid">
+            <div><label class="field-label" for="encoder-resolution" data-i18n="encoderResolution">Максимальное разрешение</label><select class="select-control" id="encoder-resolution"><option value="source" data-i18n="common.source">Source</option><option value="2160p">2160p / 4K</option><option value="1440p">1440p</option><option value="1080p" selected>1080p</option><option value="720p">720p</option></select></div>
+            <div><label class="field-label" for="encoder-quality" data-i18n="encoderQuality">Качество</label><select class="select-control" id="encoder-quality"><option value="maximum" data-i18n="qualityMaximum">Максимальное</option><option value="high" selected data-i18n="qualityHigh">Высокое</option><option value="balanced" data-i18n="qualityBalanced">Баланс</option><option value="smaller" data-i18n="qualitySmaller">Меньший размер</option></select></div>
+            <div><label class="field-label" for="encoder-speed" data-i18n="encoderSpeed">Скорость кодирования</label><select class="select-control" id="encoder-speed"><option value="fastest" data-i18n="speedFast">Быстрее</option><option value="balanced" selected data-i18n="speedBalanced">Баланс</option><option value="smaller_file" data-i18n="speedSmall">Меньше файл</option></select></div>
+            <div><label class="field-label" for="encoder-fps" data-i18n="encoderFps">Частота кадров</label><select class="select-control" id="encoder-fps"><option value="source" data-i18n="fpsSource">Как в исходнике</option><option value="24">24 FPS</option><option value="25">25 FPS</option><option value="30">30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option></select></div>
+            <div><label class="field-label" for="encoder-audio" data-i18n="encoderAudio">Аудио bitrate</label><select class="select-control" id="encoder-audio"><option value="96000">96 kbps</option><option value="128000">128 kbps</option><option value="160000" selected>160 kbps</option><option value="192000">192 kbps</option><option value="256000">256 kbps</option></select></div>
+            <div id="encoder-target-wrap" hidden><label class="field-label" for="encoder-target-size" data-i18n="encoderTargetSize">Целевой размер, MB</label><input class="text-input" id="encoder-target-size" type="number" min="1" max="1024" step="0.01" value="25" inputmode="numeric"></div>
+          </div>
+          <label class="encoder-check-row"><input type="checkbox" id="metadata" checked><span data-i18n="meta"></span></label>
+          <label class="encoder-check-row" hidden id="legacy-row"><input type="checkbox" id="legacy"><span data-i18n="legacy"></span></label>
+          <label class="encoder-check-row" id="encoder-hdr-row"><input type="checkbox" id="encoder-hdr"><span><strong data-i18n="encoderHdrTitle">Преобразовать HDR в SDR</strong><small data-i18n="encoderHdrHint">Нужно только для HDR-исходников. Тонмаппинг меняет цветовое представление.</small></span></label>
+          <div class="encoder-provider-row"><div><label class="field-label" for="encoder-provider" data-i18n="encoderCompute">Где выполнять обработку</label><select class="select-control" id="encoder-provider"><option value="local" data-i18n="encoderLocal">На этом устройстве</option><option value="colab_notebook" data-i18n="encoderColab">Google Colab · вручную</option></select></div><div class="provider-note" id="encoder-provider-note" data-i18n="encoderLocalHint">Локально: файл не покидает устройство.</div></div>
+          <p class="hint" data-i18n="encoderQualityTruth">Важно: уменьшение разрешения или размера файла с потерями. Lossless сохраняет декодированные кадры/аудио, но результат может быть больше.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><p class="eyebrow" data-i18n="encoderStepThree">STEP 03</p><h2 data-i18n="encoderRunTitle">Запуск и результат</h2></div></div>
+          <div class="encoder-capability" id="encoder-capability-note" data-i18n="encoderChecking">Проверяем доступные кодеки и вычислительные варианты…</div>
+          <div class="progress-panel" id="encoder-progress-panel" hidden>
+            <div class="progress-topline"><span data-i18n="encoderProgress">Прогресс кодирования</span><strong id="encoder-progress-value">0%</strong></div>
+            <div class="progress-track"><progress class="progress-fill" id="encoder-progress" max="100" value="0"></progress></div>
+            <div class="progress-meta"><span id="encoder-progress-stage">—</span><span id="encoder-progress-eta">—</span></div>
+            <div class="control-row"><button class="secondary-button" id="encoder-pause" type="button" disabled data-i18n="pause">Пауза</button><button class="danger-button" id="encoder-cancel" type="button" disabled data-i18n="cancel">Отменить</button></div>
+          </div>
+          <p class="hint" role="status" id="attempt-note"></p><div id="encoder-handoff"></div><div class="encoder-result" id="encoder-result" hidden></div>
+          <div class="encoder-actions"><button class="primary-button" id="encoder-start" type="button" disabled data-i18n="encoderStart">Запустить энкодер</button><button class="secondary-button" id="encoder-colab-open" type="button" data-i18n="encoderPrepareColab">Подготовить Colab</button></div>
+          <p class="hint" data-i18n="encoderColabHow">Для Colab приложение создаёт безопасный JSON-манифест. Исходное видео нужно вручную загрузить в открытую Google Colab-сессию; скрытый сервер или туннель не запускается.</p>
+        </section>
+      </section>
+
+      <section class="page" id="page-history" hidden>
+        <div class="intro-row"><div><p class="eyebrow" data-i18n="records">RECORDS</p><h1 data-i18n="historyTitle">История</h1><p class="muted" data-i18n="historySub">Завершённые задания и их результаты.</p></div></div>
+        <section class="panel"><div class="panel-heading"><h2 data-i18n="recentJobs">Последние задания</h2><div class="history-actions"><button class="text-button" id="refresh-history" type="button" data-i18n="refresh">Обновить</button><button class="text-button danger-text" id="clear-history" type="button" data-i18n="clearHistory">Очистить историю</button></div></div><div id="history-list" class="history-list"><div class="empty-state"><strong data-i18n="historyLoading">Загрузка истории…</strong></div></div></section>
+      </section>
+
+      <section class="page" id="page-about" hidden>
+        <div class="intro-row"><div><p class="eyebrow" id="app-version">BATCHCONV</p><h1 data-i18n="aboutTitle">О приложении</h1><p class="muted" data-i18n="aboutSub">Приватная локальная обработка файлов.</p></div></div>
+        <section class="panel prose">
+          <h2 data-i18n="howTitle">Как это работает</h2>
+          <p data-i18n="howText">Выбранные файлы копируются из системного файлового picker в приватное хранилище приложения. Python-ядро обрабатывает их через Pillow или доступные кодеки FFmpeg, проверяет результат и сохраняет историю.</p>
+          <h2 data-i18n="privacyTitle">Конфиденциальность</h2>
+          <p data-i18n="privacyText">Файлы не отправляются в интернет. Временные рабочие данные находятся в sandbox приложения. Готовые результаты экспортируются через системный механизм Android в Downloads/BatchConv.</p>
+          <h2 data-i18n="supportTitle">Поддерживаемые форматы</h2>
+          <p data-i18n="supportText">Доступность профилей зависит от реальных возможностей Pillow и FFmpeg, включённых в конкретную сборку. Неподдерживаемые профили скрыты, а документы, книги и архивы пока не заявляются как готовые функции.</p>
+          <h2 data-i18n="metadataTitle">Качество и метаданные</h2>
+          <p data-i18n="metadataText">Перекодирование может изменить качество изображения или звука. EXIF-ориентация применяется, но исходные EXIF-поля, GPS, даты съёмки и часть метаданных могут не сохраниться. Прозрачность при сохранении в JPEG заменяется белым фоном. Анимированные изображения в текущих профилях не поддерживаются.</p>
+          <details><summary data-i18n="diagnostics"></summary><pre class="runtime" id="runtime"></pre></details>
+          <a class="external-link" href="https://t.me/tpebopfx_hub" rel="noopener noreferrer">tpebopfx_hub <span aria-hidden="true">↗</span></a>
+        </section>
+      </section>
     </main>
-
-    <!-- FORMAT SELECTION MODAL -->
-    <div id="format-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-end justify-center">
-        <div class="w-full max-w-md rounded-t-3xl p-5 flex flex-col gap-4 max-h-[85vh] transition-all transform translate-y-full" style="background-color: var(--bg-secondary);">
-            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
-                <h3 id="modal-title" class="text-base font-bold truncate">Выберите формат</h3>
-                <button onclick="closeFormatModal()" class="p-1 rounded-lg active:scale-90" style="background-color: var(--bg-card);">
-                    <svg class="w-5 h-5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Category Filter Tabs -->
-            <div id="modal-categories" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 w-full">
-                <!-- Categories will be generated dynamically -->
-            </div>
-
-            <!-- Formats Grid -->
-            <div id="modal-formats-grid" class="grid grid-cols-3 gap-2 overflow-y-auto max-h-[45vh] pr-1 pb-4">
-                <!-- Formats will be generated dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- STARTUP & PROMO TELEGRAM MODAL -->
-    <div id="promo-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl p-6 flex flex-col gap-5 border shadow-2xl transition-all" style="background-color: var(--bg-secondary); border-color: var(--border);">
-            <div class="flex flex-col items-center text-center gap-3">
-                <div class="w-16 h-16 rounded-2xl bg-blue-600/10 flex items-center justify-center text-blue-500">
-                    <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.37.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/>
-                    </svg>
-                </div>
-                <h3 id="lang-promo-title" class="text-lg font-bold">Присоединяйся к нам!</h3>
-                <p id="lang-promo-desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Подписывайся на Telegram-канал, чтобы первым получать обновления, новости и доступ к новым крутым проектам!</p>
-            </div>
-
-            <!-- Telegram Link Button -->
-            <a href="https://t.me/tpebopfx_hub" target="_blank" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3.5 px-4 rounded-xl font-bold text-center text-xs transition-all active:scale-95 flex items-center justify-center gap-2">
-                <span>tpebopfx_hub</span>
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-            </a>
-
-            <!-- Offline Performance Warning Card -->
-            <div class="rounded-2xl p-4 border text-left text-xs leading-relaxed flex flex-col gap-2" style="background-color: var(--bg-primary); border-color: var(--border);">
-                <div class="font-bold flex items-center gap-1.5 text-amber-500">
-                    <span>⚠️</span>
-                    <span id="lang-warn-title">Локальная работа</span>
-                </div>
-                <div id="lang-warn-text" class="space-y-2 text-[11px]" style="color: var(--text-secondary);">
-                    <p>BatchConv работает полностью локально.</p>
-                    <p>Производительность и максимальный размер файлов зависят от возможностей вашего устройства. При обработке крупных файлов возможны повышенная нагрузка, нагрев и увеличение времени конвертации.</p>
-                    <p>Для лучшего результата рекомендуется закрыть фоновые приложения и обеспечить достаточное количество свободного места.</p>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between border-t pt-4" style="border-color: var(--border);">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="promo-dont-show" class="w-4 h-4 rounded border-zinc-700 bg-zinc-800 text-blue-600 focus:ring-0 focus:ring-offset-0">
-                    <span id="lang-promo-dont-show" class="text-[11px]" style="color: var(--text-secondary);">Больше не показывать</span>
-                </label>
-                <button onclick="closePromoModal()" class="text-[11px] font-bold uppercase transition-all active:scale-95" style="color: var(--text-primary);">
-                    <span id="lang-promo-close">Закрыть</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DYNAMIC SIZE WARNING MODAL -->
-    <div id="warn-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl p-6 flex flex-col gap-5 border shadow-2xl transition-all" style="background-color: var(--bg-secondary); border-color: var(--border);">
-            <div class="flex flex-col items-center text-center gap-3">
-                <div id="warn-modal-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center">
-                    <!-- Icon injects dynamically -->
-                </div>
-                <h3 id="warn-modal-title" class="text-lg font-bold">Предупреждение</h3>
-                <p id="warn-modal-desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);"></p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 w-full">
-                <button id="warn-cancel-btn" onclick="cancelConversion()" class="py-3 px-4 rounded-xl font-semibold text-xs text-center transition-all active:scale-95 truncate" style="background-color: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);">
-                    Отмена
-                </button>
-                <button id="warn-continue-btn" onclick="proceedConversion()" class="bg-red-600 text-white py-3 px-4 rounded-xl font-bold text-xs text-center transition-all active:scale-95 truncate">
-                    Продолжить
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 border-t flex items-center justify-around py-2.5 px-4 w-full" style="background-color: var(--bg-secondary); border-color: var(--border);">
-        <button id="nav-btn-converter" class="nav-button flex flex-col items-center gap-1 text-xs font-medium active-nav transition-colors" style="color: var(--text-secondary);">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-            </svg>
-            <span id="lang-nav-conv" class="truncate max-w-[80px]">Конвертер</span>
-        </button>
-        <button id="nav-btn-history" class="nav-button flex flex-col items-center gap-1 text-xs font-medium transition-colors" style="color: var(--text-secondary);">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span id="lang-nav-hist" class="truncate max-w-[80px]">История</span>
-        </button>
-        <button id="nav-btn-info" class="nav-button flex flex-col items-center gap-1 text-xs font-medium transition-colors" style="color: var(--text-secondary);">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span id="lang-nav-about" class="truncate max-w-[80px]">О нас</span>
-        </button>
-    </nav>
-
-    <!-- TOAST SYSTEM -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-red-600 shadow-lg opacity-0 pointer-events-none transition-all duration-300 w-auto max-w-[90%] text-center truncate"></div>
-
-    <script src="app.js"></script>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

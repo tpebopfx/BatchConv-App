@@ -1,0 +1,36 @@
+{
+  "case": "QA-009",
+  "source": "libwebp-1.6.0.tar.gz",
+  "source_sha256": "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564",
+  "version_from_libwebp_pc": "1.6.0",
+  "previous_source_present": true,
+  "cold_compiled_webp": true,
+  "repeat_reused_distribution": true,
+  "builds": {
+    "cold": {
+      "apk_sha256": "daf39e9afb731f28f29ccfae59962c2bd81a18ba068754e04f425de243ab7fb4",
+      "elf_count": 135,
+      "python_distributions": 18,
+      "packaged_webp_sha256": {
+        "libwebp.so": "4f11c28741540db109f28df12efb8ddbd0aecf3a40b2ef918eb8e6f564bdd743",
+        "libwebpdemux.so": "0b31fdb98194825a82f8c8428bdb0775ca9eb8af33da24dde5efd733293b0083",
+        "libwebpmux.so": "b9abc285a175154d48dc8e253fe480c5692cc1d1a543699df912984480767d94",
+        "libwebpdecoder.so": "aeeab63f582c45766b54ddd01115703e752326d89d48b46dd0e2fda34d127448",
+        "libsharpyuv.so": "598931151a305b4009cac7a6815c5f77159134335f3bf6d47132cb644fe7cc6f"
+      }
+    },
+    "repeat": {
+      "apk_sha256": "cdb15ef842587a4c96bd627f898a2b68560c1b22f2ef623014c4e8d25b2dfc7f",
+      "elf_count": 135,
+      "python_distributions": 18,
+      "packaged_webp_sha256": {
+        "libwebp.so": "4f11c28741540db109f28df12efb8ddbd0aecf3a40b2ef918eb8e6f564bdd743",
+        "libwebpdemux.so": "0b31fdb98194825a82f8c8428bdb0775ca9eb8af33da24dde5efd733293b0083",
+        "libwebpmux.so": "b9abc285a175154d48dc8e253fe480c5692cc1d1a543699df912984480767d94",
+        "libwebpdecoder.so": "aeeab63f582c45766b54ddd01115703e752326d89d48b46dd0e2fda34d127448",
+        "libsharpyuv.so": "598931151a305b4009cac7a6815c5f77159134335f3bf6d47132cb644fe7cc6f"
+      }
+    }
+  },
+  "different_elf_hashes": []
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "actual_bytes": 24334192,
+    "audio": true,
+    "duration_s": 120,
+    "fps": 25,
+    "input_bytes": 113408709,
+    "input_sha256": "e4e6adc14f19bd0365a8ba6131d9fe0a14147a8719df27ee95bf77747df7c380",
+    "outside_tolerance": false,
+    "preset": "fastest",
+    "resolution": "960x540",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -2.66
+  },
+  {
+    "actual_bytes": 24327384,
+    "audio": true,
+    "duration_s": 120,
+    "fps": 25,
+    "input_bytes": 113408709,
+    "input_sha256": "e4e6adc14f19bd0365a8ba6131d9fe0a14147a8719df27ee95bf77747df7c380",
+    "outside_tolerance": false,
+    "preset": "balanced",
+    "resolution": "960x540",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -2.69
+  },
+  {
+    "actual_bytes": 24343847,
+    "audio": true,
+    "duration_s": 120,
+    "fps": 25,
+    "input_bytes": 119760199,
+    "input_sha256": "a3ec0e0ca6cfc922475563724a48ab8869e3bc2dafa16a373c596c51f175d46a",
+    "outside_tolerance": false,
+    "preset": "fastest",
+    "resolution": "1280x720",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -2.62
+  },
+  {
+    "actual_bytes": 24342595,
+    "audio": true,
+    "duration_s": 120,
+    "fps": 25,
+    "input_bytes": 119760199,
+    "input_sha256": "a3ec0e0ca6cfc922475563724a48ab8869e3bc2dafa16a373c596c51f175d46a",
+    "outside_tolerance": false,
+    "preset": "balanced",
+    "resolution": "1280x720",
+    "scenario": "QA-085",
+    "target_bytes": 25000000,
+    "target_deviation_percent": -2.63
+  }
+]

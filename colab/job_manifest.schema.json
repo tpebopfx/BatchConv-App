@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BatchConv Encoder Handoff Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_by",
+    "provider",
+    "source",
+    "job",
+    "options",
+    "plan",
+    "notebook_url"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "created_by": {
+      "const": "BatchConv"
+    },
+    "provider": {
+      "const": "colab_notebook_manual_handoff"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^/\\\\\\x00-\\x1f]+$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 524288000
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "output_extension"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "encoder_compatibility",
+            "encoder_compress_quality",
+            "encoder_compress_target",
+            "encoder_lossless",
+            "encoder_remux"
+          ]
+        },
+        "output_extension": {
+          "enum": [
+            "mp4",
+            "mkv"
+          ]
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resolution": {
+          "enum": [
+            "source",
+            "2160p",
+            "1440p",
+            "1080p",
+            "720p"
+          ]
+        },
+        "fps": {
+          "enum": [
+            "source",
+            24,
+            25,
+            30,
+            50,
+            60
+          ]
+        },
+        "quality_preset": {
+          "enum": [
+            "maximum",
+            "high",
+            "balanced",
+            "smaller"
+          ]
+        },
+        "speed_preset": {
+          "enum": [
+            "fastest",
+            "balanced",
+            "smaller_file"
+          ]
+        },
+        "audio_bitrate": {
+          "enum": [
+            96000,
+            128000,
+            160000,
+            192000,
+            256000
+          ]
+        },
+        "target_size_bytes": {
+          "type": "integer",
+          "minimum": 1000000,
+          "maximum": 1073741824
+        },
+        "hdr_to_sdr": {
+          "type": "boolean"
+        },
+        "preserve_metadata": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "resolution",
+        "fps",
+        "quality_preset",
+        "speed_preset",
+        "audio_bitrate",
+        "hdr_to_sdr",
+        "preserve_metadata"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_size_bytes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "target_size_bytes"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target_size_bytes": {
+                "minimum": 1000000,
+                "maximum": 1073741824
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quality_mode",
+        "lossless",
+        "warnings"
+      ],
+      "properties": {
+        "quality_mode": {
+          "type": "string"
+        },
+        "lossless": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "maxItems": 10
+        }
+      }
+    },
+    "notebook_url": {
+      "type": "string",
+      "const": "https://colab.research.google.com/#create=true"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "job": {
+            "properties": {
+              "type": {
+                "const": "encoder_compress_target"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "job"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "target_size_bytes"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "properties": {
+              "target_size_bytes": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "job": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "encoder_lossless",
+                  "encoder_remux"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "job"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "properties": {
+              "target_size_bytes": false
+            }
+          },
+          "job": {
+            "properties": {
+              "output_extension": {
+                "const": "mkv"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "job": {
+            "properties": {
+              "output_extension": {
+                "const": "mp4"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

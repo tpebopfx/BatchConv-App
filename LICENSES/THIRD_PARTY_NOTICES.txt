@@ -1,0 +1,29 @@
+BatchConv 1.4.0 · diagnostic ARM64 build
+Third-party inventory and distribution gate · 2026-12-28
+
+The upstream/ directory contains notices copied from source trees used in the local build. They cover the main native dependencies, not every transitive component. This is not a grant of rights in the BatchConv application. Do not distribute a binary on the basis of this inventory alone.
+
+Component                     Version or source                      License / review basis
+Python                        3.14.2                                 PSF and bundled notices
+Flask                         3.1.3                                  BSD-3-Clause
+Pillow                        13.0.0                                 Pillow license
+Kivy                          2.3.2 recipe                           MIT
+PyJNIus                       1.7.0                                  MIT
+SDL2 and satellite libraries  pinned python-for-android recipes       zlib and bundled notices
+libwebp / libsharpyuv         1.6.0                                  BSD-style
+FFmpeg / FFprobe              8.0.2                                  GPL build, see ffmpeg-LICENSE.md.txt
+x264                          5db6aa6cab1b146e07b60cc1736a01f21da01154 GPL
+LAME                          3.100                                  LGPL and LAME notice
+Opus                          1.5.2                                  BSD-style, patent grants to be reviewed
+
+Additional source notices include FreeType, libjpeg-turbo, libffi, libpng, OpenSSL for Python, SQLite, ThorVG and MarkupSafe. MarkupSafe in p4a can differ from desktop requirements.lock. Recipes under recipes/ override the pinned upstream p4a definitions. Each local recipe includes an upstream URL and the archive SHA-256. See README_APK.md for the upstream revision and inspect the APK SBOM for Python distributions and ELF hashes.
+
+FFmpeg configuration requested by recipes/ffmpeg/__init__.py
+--enable-gpl --enable-libx264 --enable-libmp3lame --enable-libopus
+--disable-network --disable-autodetect --disable-openssl --disable-nonfree
+OpenSSL is a separate dependency of Python. Never treat this as a complete list of configure flags. Preserve the full build configuration with the candidate.
+
+Release checklist
+1. Reconcile the build inventory with the signed APK, including Java/Gradle, native dependencies, bundled fonts, artwork, Python wheels, data files and license notices. Check all remaining advisories.
+2. Review GPL compatibility, patents and distribution rights for each target jurisdiction with the owner. Make corresponding sources, build scripts, patches and required notices available for the exact binary to recipients. The development ZIP includes recipes and patches but is not the complete corresponding-source archive for third-party libraries.
+3. Record actual --buildconf output, SHA-256, ABI, signer, versionCode and results on a real device. Do not set ANDROID_DISTRIBUTION_APPROVED until the review and remaining release gates have passed.

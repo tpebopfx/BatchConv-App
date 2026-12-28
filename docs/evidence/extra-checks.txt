@@ -1,0 +1,8 @@
+PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable
+PASS QA-101 language, analysis, mode, settings, navigation
+PASS QA-051 one POST, one job and one working directory
+PASS QA-057 pass 1, same PID, paused time excluded from ETA
+PASS QA-102 EN to RU while paused and after completion, no restart
+PASS QA-058 cancelled paused process, retry enabled
+PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results
+PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow

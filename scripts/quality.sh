@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p reports
+python -m pip install --require-hashes -r requirements-dev.lock
+python -m pip check
+python -c 'import flask, PIL, jsonschema; print(PIL.__version__)'
+ffmpeg -version
+ffprobe -version
+python - <<'PY'
+from batchconv.formats import FormatRegistry
+assert {'libmp3lame','libopus','libx264','aac','flac','ffv1'} <= FormatRegistry().encoders
+PY
+python -m compileall -q batchconv main.py colab scripts recipes
+ruff check .
+python scripts/check_progress.py
+node --check ui/app.js
+python scripts/generate.py
+git diff --exit-code -- colab ui
+python -m pytest -q --junitxml=reports/tests.xml
+python - <<'PY'
+from xml.etree.ElementTree import parse
+tests = parse('reports/tests.xml').findall('.//testcase')
+assert len(tests)>=112 and not any(t.find('skipped') is not None for t in tests)
+PY
+bandit -r batchconv main.py colab -ll -f json -o reports/bandit.json
+python -m playwright install --with-deps chromium
+python -m scripts.ui_check

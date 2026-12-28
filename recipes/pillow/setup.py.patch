@@ -1,0 +1,43 @@
+--- a/setup.py
++++ b/setup.py
+@@ -501,7 +501,7 @@
+         include_dirs: list[str] = []
+ 
+         pkg_config = None
+-        if _cmd_exists(os.environ.get("PKG_CONFIG", "pkg-config")):
++        if False:  # Cross build: do not query host pkg-config
+             pkg_config = _pkg_config
+ 
+         #
+@@ -524,10 +524,7 @@
+ 
+             if root is None and root_name in os.environ:
+                 root_prefix = os.environ[root_name]
+-                root = (
+-                    os.path.join(root_prefix, "lib"),
+-                    os.path.join(root_prefix, "include"),
+-                )
++                root = tuple(root_prefix.split(":"))
+ 
+             if root is None and pkg_config:
+                 for lib_name2 in (
+@@ -572,18 +569,7 @@
+                 for d in os.environ[k].split(os.path.pathsep):
+                     _add_directory(library_dirs, d)
+ 
+-        _add_directory(
+-            library_dirs,
+-            (sys.prefix == sys.base_prefix and sysconfig.get_config_var("LIBDIR"))
+-            or os.path.join(sys.prefix, "lib"),
+-        )
+-        _add_directory(
+-            include_dirs,
+-            (sys.prefix == sys.base_prefix and sysconfig.get_config_var("INCLUDEDIR"))
+-            or os.path.join(sys.prefix, "include"),
+-        )
+-
+-        #
++        self.disable_platform_guessing = True
+         # add platform directories
+ 
+         if self.disable_platform_guessing:

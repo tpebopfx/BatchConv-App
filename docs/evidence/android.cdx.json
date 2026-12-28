@@ -1,0 +1,1478 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "org.batchconv.batchconv",
+      "version": "1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "daf39e9afb731f28f29ccfae59962c2bd81a18ba068754e04f425de243ab7fb4"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libSDL2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b5c1765f7bf4acb22fb3a7b56379683a6d1dfbb0584bd5ed70f736761c133b3a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libSDL2_image.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1f0fd8790496f8cbe408a556649b0226a89928eff59a0f6eaa4e79870209d110"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libSDL2_mixer.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "485610ba7664b2413b96b456e67dd2bb82682ad78b9e572425155c4f02be1b54"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libSDL2_ttf.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f927851de86a1f599e959bac54262111ad7601036089b8cb4091a7b482c001dd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libavcodec.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "86d2c21c9cbda856feb2d58f96d2900bd28ec71d26b1f41335d3370d5012b383"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libavdevice.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a92a8ee4eb04aed3b7b262ec57632bebd3145434b2d90f954cc7fde8943a722c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libavfilter.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ed20af76fd8d1ec4fad1ae6e38296ce9333a1db9280c3ef5b92037a6fe465e35"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libavformat.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3771a746281cb33913ec5a651e9fc1716cab6fd4133e50ab30127fd2cb13e3de"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libavutil.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "63018b9916aa82bf3e71ab7401ab90e96e3598ca8f3f5f3a76e46bf2d6c8f17c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libcrypto.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cd81593d7991ed025feff65793514b36c7e6e246f05c0686ed26db5c32c4f6d7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libffi.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5896eef7d45023ba4ccc8f70b96bba52cde6ff0b3907f1b10278ce5937a47633"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libffmpegbin.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8af7e469b47b65a3c9e1ecf1a10ca28f1fbf36252c78a8ce75e21ff077d528a3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libffprobebin.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0fd63a37de6f2a2819617dc07874dacef348e10f0566848ab2689d3ccd7359c6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libfreetype.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c24b95dee1f404441080ea5b3f98bf61657220420a693f14995e497a19a38b4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libjpeg.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e884e45567b1a65b9f94ce0ce9f037802bbf51c7ac533f1fd0f69aa470fbd37c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libmain.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d8afc461a881830e8630fa9c12924fc9233aea658cd52cff4f51cba7f78f2232"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libomp.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f30aa5c388ff0cc9d6c06962981d024dc52797fadb26e6ef4cd84f5e4bdc4643"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libpng16.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bb37d2e17ce9c2723b31630aa3fbb814b2fc85681c9645bbed5b5eda47b00f0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libpython3.14.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "968adf586801416a195cbd1ee2e49c884a59ad43897d8c9721be5f3c91305816"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libpythonbin.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c2c359ff673c8511233617ccc569bd4a681e50f4a4467eda898b325f278cccb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libsharpyuv.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "598931151a305b4009cac7a6815c5f77159134335f3bf6d47132cb644fe7cc6f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libsqlite3.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a3dfddd3130af164f60802807c615f5c9cf318d4d76fc66d03b757e3a2b8d3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libssl.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b225b668d5498d5cff697a7ae109144065831bf70ef31cd1f0e09d0019afbd4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libswresample.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3e5cd7e15089bec27613c8c811aa5f95b0d0d5d0eec85a3dc6bbe5bfed36d1a8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libswscale.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0ab232fc4f040c548aaddc257281308ffe4a36b0b90031f5feb76e87edb130a9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libthorvg-1.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "598753fb3ec963a4d04e4042fe1d0c27f2599f01e3c8218d03acbce2d6a3b850"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libturbojpeg.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8298c3200378a28eb525404879b8516700b25f03dfeb3b7c6a8eda74e1c0a8b1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libtvg-lottie2gifbin.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc6d0bbef5ce99a9f852fafdd2cb928223ad0dd0a051a829cadd3d362c417cf0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libtvg-svg2pngbin.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf04c0a20307c05c25ca6c762feb20b6de00e9ece369c6cd82ce9908ca917c99"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libwebp.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4f11c28741540db109f28df12efb8ddbd0aecf3a40b2ef918eb8e6f564bdd743"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libwebpdecoder.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aeeab63f582c45766b54ddd01115703e752326d89d48b46dd0e2fda34d127448"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libwebpdemux.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0b31fdb98194825a82f8c8428bdb0775ca9eb8af33da24dde5efd733293b0083"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "lib/arm64-v8a/libwebpmux.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b9abc285a175154d48dc8e253fe480c5692cc1d1a543699df912984480767d94"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_asyncio.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5402567a00a5e720c6ffed11e76911adb4dd92da24040af07ea050a6152d458e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_bisect.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f4a37314e5885211ae2e0952cfcfe3b8a6513e2baa29d0cf07785fabbfd3145"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_blake2.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59b4b66f6aeaad54afc45af758c6b5f18cfa165697133d6da2221966f0e54c3a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_cn.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2b780984d89cd74c81de1f1be577559acb8bdf9d7cb3b7061e204177577d30ab"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_hk.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "49b9830c569e5b0a7dd48c37f8217275b71ad49b3ceffba6dc5a3edd3ee68ec9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_iso2022.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69ba84d3fd421d1ddf756ed1257495d21e07d965234468703d0e89eadc119e9c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_jp.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2b35e63a6cac55e3498614851f86419a9e8a6bf4dd2eaccb6ad8de2e65ba0c1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_kr.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "60e06ad6e66a01a456213d052d2ac7ec1aa5930e785687c7de3f44751e6f2052"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_codecs_tw.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1202b095955651f1062fb10fcbae3cb7dd4eb8f5f67395e13a22b534c39812f9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_csv.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "21c042e5230d7c8524b0a2a1c200427fb187cbb2bb812387703844792ab629a9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_ctypes.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6a33baa2fb70625b28e38a225d33c93d00dbcb5ae3a688729022c46182d2b8af"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_decimal.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c62f786f41ace470e5cbec2d447a0167fe0552cb94e18c4d6a005e7014b3d61f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_elementtree.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c9ac6cd6a2fb2e1fd5ba72b0fe08610548cce90c0fe5397f445c6ff17c9a8d9f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_hashlib.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fee1de1e26512eaf00bfd268a9697b742995334035780d872b031e4cd6038baa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_heapq.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d5cfb367e58558329357e289348cf1322933cbaa993ec21397d913e8bd6e0881"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_hmac.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dffdf885706fe86643959bd95d453139136076b83e247803efdf410b69a4fd6c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_interpchannels.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "92737ed7ee6b32eeee8d67c2e22db90b031d43aa043f1e992240df79f95ddf0a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_interpqueues.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "18fe5bec78cbbed4bcf4945bde6e8adbf7a089a70098f0e8724dccf3923a0323"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_interpreters.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8282a133394707bb42ccd7afdc7f2e2f2dca88e1f233c3b18bd8c5d48f0d9874"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_json.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cbd10c620bad669c56f4defa8d85d7761dd21ce9b8393340d40df5787ef076e4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_lsprof.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c52226d4a448ea61a9bfba7a1822b93bcbd5f267ff8877f577b8802936d6dca"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_md5.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0a93c6e7d09f9c3f2a08f8d0db66139cbe66b3f22772e642defbe288c37c8d08"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_multibytecodec.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8193e0539fdbc2aca9feaea5491ac744b37b3e523cf98f091287e53cc02cb29"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_pickle.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ddd58e31bb92f7da15a4587f55ec1accd5bf76090d72ee74db31e354d70d6ff"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_posixsubprocess.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fd0c985575184e424c829c0b9d5ee24826c4f88ccfbc8c6d4d407a503dcadb5a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_queue.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "379ce4e8ffad78384ee5bc18fb9ee5ca6bf68e8a6b79ca8628248783cb340b98"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_random.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e957d15cb4f7fab191a7cba7cc469c2eb69231ae8fe36936b9fb269793eae9ae"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_remote_debugging.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aee4126c030ec6eaeabf25c7cccc4b6589b56a17bcbabebbf80a22d4663a70ae"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_sha1.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "698a83424d2e2b32e254c33d3de1ed704b49e200bb129d27cf4908a705cefd4f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_sha2.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d3c1ab72b4f8bd723f3f50fdddd54f8f1a3106b3cf20e44034902ade7aadc244"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_sha3.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "11fbe933ac87f939fe38afb108e99a723331912b6976600a9c00f1f6882e33eb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_socket.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7388a58b0aa956e587ca9fd7e2fe622ff1277080cab35e8ac282fc5e49a21c8f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_sqlite3.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1fd80fef1724fa567df24c07647aac53fd28a4aa4a5de51411d381fb616b2b9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_ssl.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a37b7f57fabd1e96f581ce6ea39869016c480eb29bcf1e203baf05675cf71b3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_statistics.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9fda6776e666d11dafabbf6b1dbddf0b91eb61d550ae524a6c522e8108f81bf6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_struct.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b1293f456ed3f61e20747fccc82d283fe95de2d1fb20f3934e32b1a523e9bef4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/_zoneinfo.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8ae7078588d7e8957096bfc677ad66179157c3364ff9a5e901633ad3ed814a9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/array.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8296b6a2487e0a9f43ba9d66ef4a3359a1e0d696b365c73e7f3c88d7a34d275"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/binascii.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05e092603d44196bda3aab7847ffbb7128916950d428bd218232b921747e468f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/cmath.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bf54343defcb181ff89e80d0b7094fd0dc4a2d89a2c5c7351e2aa48a9797a44"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/fcntl.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "80c56faafc5e74f796f3ed6f86dae80ac2bacc831bd1a7508505f6ac61f26515"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/math.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4ea9be1597c709288a19e3781884ecb28c0d3c0fd58bec7dd3667755f6db15e9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/mmap.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6430dcc18782202c8416aaf278e4f1ae624d5cb83b0a606b2c29ae5a3af2712b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/pyexpat.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "722cc8109741afa78dd9f52712a460bc9dee1185be7f314719d141ab3973224d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/resource.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bc608141a4680f2d12906fd4431f4055405d524597405da5adf0f36958ac6db0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/select.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a0a93ce78192cd060fcc332566e90c876c2edbcce31dd446aefc4a30872afdf6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/syslog.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "00ce0c3fd7353a433124477a33ccdcaf38783d5e4bae27ec614fcdbebb96c7c7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/termios.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "313dbce905c641bd94063d6f4c670293f07d7fc55d42b8e0426e47171ee4654b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/unicodedata.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d2196238e8424553d3db881440596f115c8f5c307a7361bb928334c4d86a7790"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/modules/zlib.cpython-314-aarch64-linux-android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eee6ddc933e5365c2baeb52b6b0d24d86928d9dd01e156511ebf4a5de378b024"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "kivy",
+      "version": "2.3.2",
+      "purl": "pkg:pypi/kivy@2.3.2"
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_imaging.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b812becac7c89c6859be188c66da5b629d646bee6b94ecf7d7e622a8350e634d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_imagingft.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70f4829ed7450f7d86e459ac975dfdd01f28904c8c381f9773575f882ca38c93"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_imagingmath.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "60c342824b6e907fefd66119204d87d790e59a6bb413e4a0a1fdf2697405c6a6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_imagingmorph.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2e4f354ff9c2cb873d34e5fcdcf8fe607db1d5c91dcaa4217eb260403389dbe6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_imagingtk.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3d38032ad103859c634330909f27b5fe56e629ae1e0293b06766896dfc61b8b8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/PIL/_webp.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0a92d0ddb9241840f27ec75aec6a8ca61f83b7e7235511d22607f0a010eb5277"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "android",
+      "version": "1.0",
+      "purl": "pkg:pypi/android@1.0"
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/android/_android.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ca12bdeb29c8baa2c650ee2e267f56aa28cd8b71c8fa71d01aa38485bbbb51b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/android/_android_billing.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c0c322e3c421a6e4b4861e2283ba1e358f3bb0f0b960b1625000c96ef40300ef"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/android/_android_sound.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f6bc39b6e4c656da61a5d45d10a892325d55cef1ebf7f294f6624485b6b7bc8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "blinker",
+      "version": "1.9.0",
+      "purl": "pkg:pypi/blinker@1.9.0"
+    },
+    {
+      "type": "library",
+      "name": "certifi",
+      "version": "2026.11.20",
+      "purl": "pkg:pypi/certifi@2026.11.20"
+    },
+    {
+      "type": "library",
+      "name": "chardet",
+      "version": "7.8.0",
+      "purl": "pkg:pypi/chardet@7.8.0"
+    },
+    {
+      "type": "library",
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "purl": "pkg:pypi/charset-normalizer@3.5.3"
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/charset_normalizer/cd.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "34fd2ee32fccb24e907095cb744de9efd93f5bb3b01c41fcf7295e615ed72b00"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/charset_normalizer/md.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "318aa68807cfc11991794b4b2a6a97d9c47461ef0155146c4a7089d1710c6837"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "click",
+      "version": "8.5.1",
+      "purl": "pkg:pypi/click@8.5.1"
+    },
+    {
+      "type": "library",
+      "name": "filetype",
+      "version": "1.2.0",
+      "purl": "pkg:pypi/filetype@1.2.0"
+    },
+    {
+      "type": "library",
+      "name": "flask",
+      "version": "3.1.3",
+      "purl": "pkg:pypi/flask@3.1.3"
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "version": "3.22",
+      "purl": "pkg:pypi/idna@3.22"
+    },
+    {
+      "type": "library",
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/itsdangerous@2.2.0"
+    },
+    {
+      "type": "library",
+      "name": "jinja2",
+      "version": "3.1.6",
+      "purl": "pkg:pypi/jinja2@3.1.6"
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/jnius/jnius.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7286787639fe1ebf48b1cd27403a59ba4c86d9f063b34735a0470e7593de9aa6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/_clock.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebc68bda72b649db2c8c29d2a247352568bd6b2b38c323729189aceecbaced75"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/_event.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bac8a9ba74343ccbfab1af81ae5537d315bdb11fe97cce998c2be8164967ddd4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/_metrics.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "039ec35712ef076988535ec9fb908e371436404acf8e7f3fe067447b39524feb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/audio/audio_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32637fbb47508b4f50fd46febc650326a27fb91d546f34f568a9b9b2c266efb8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/clipboard/_clipboard_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f5ef02c8f4206e988f358713c0e7d3d1623a6705f24601d4773854a52a5b5736"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/image/_img_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5d83247fb62f1773ac300ee34570ada9287a672a8c088825bc2a47d5ef45347f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/text/_text_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "309825af8b8b8bbf304f87bd0b80af9173c0c355aceb3f0adcbc1d501de73279"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/text/text_layout.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c3cf75aaf9a67e084c9cff183784a2abee867b092f9f8bb3b184c4167a9b6fe3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/window/_window_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2875480f4e98204c649294fa398ea7d93752b7a2384b6415f7fd9017d4b03ce"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/core/window/window_info.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f6aff37c1f50dd3b4114e36f9d7c2f845107f3529c5b2f8b2eb56cc3b51f9aa6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/boxshadow.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ae542f1088d55357e7072a5f9a1fd075675b12c8b370463dee49e5aa4240b73"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/buffer.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6db4705c23e784e683332a5c8f7c30f12ae33e1c836357ba0b80133d6762b8d6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6a9eb03c03533ebf62e07507e44a82dd6445f6a34e2619c616900d6f054eb432"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_debug.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "925d5d22b728925ceda2135e0252e1cc7e77ec23766ec4eef862cb060cec8c12"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_gl.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72d4f1955d54a3534778fac91af9a266b710ba7bfb5b38d17645cd5439330962"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_glew.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7de11eb98e720103790eab93ec035f0b57fc6bc84b5e8e881d76ed1ffd4a747f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_mock.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70435945f5a489b1593bde0b22998c9bb7a0ffab6f41303c4637e24d4d3e034f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/cgl_backend/cgl_sdl2.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33385be1cba481b5a9497288b362f625ba3de7481f8488cc9c712cae6302dffb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/compiler.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e94ec64398cd4a770261ff1d121c686b5c1771a14192bc58b46af1b9b2154d9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/context.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5dbfe7d880517ca46f8c74c480588e3b3f8c11e96d7c85dca546babf418598db"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/context_instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1a63829a851081a6cede43d7a07757966237dcf6cac61af631d860995ab6920"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/fbo.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d479ba6ab7756d62b2f093c4adcf32670d98978958d9609982198d793806e47e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/gl_instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5726b89b848d87bf371ee40e427f926692efdfa5cb729c6cbd8cdd08e8fbc3bc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b89dc2a19ea426e15b03f61a576c31268c413b39f36616cafeb5868d38ceaa4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/opengl.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2df5befa3a678f2a0db747fdc78b99daacc9b080a37678f615cf02ad693e8c65"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/opengl_utils.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ffb65b7900b82bbc56fef68051cf5d6f379495d874a419c6dd4fa42e1fe072d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/scissor_instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea594ca2dd99b1a1a8ab34b0faf77493bb1bf94676ed0aa71c2780cde63cc064"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/shader.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "530b63689359ace9762868969688cc396dcfc13b065e3ba594c37a9e7c7d6168"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/stencil_instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "704a1509c2aaeaac930ddd5f0ea27b98855070e73d4113c6bdad427781409816"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/svg.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ebf2672fe92b922bc9f718f41a67746c3be2d33ed7724523d5776dd650189b0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/tesselator.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b425d630ede61d43200904816d99095fee0a804255889b5319b271727ac3b752"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/texture.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ddd75b0d61cf94e1461623e3bb8666fddc378c94c7f8844053249adc5faff2a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/transformation.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bd7f66d6f32b5f6a6892a8fa6e684d7848226c7b909ca8afbd58593422c6886f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/vbo.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f17b3902800ae4b96ab36cbd31a07af8de1873602efc394b928e366d6647db47"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/vertex.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7462bb7fe24338e6ec952283e3c75e7f3e202ef5d1e74be8f47f04e19efd25f3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/graphics/vertex_instructions.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1f0d96c332b15d4cbfaa8d0029e2c4ec65b554f28195b87f063beb93000429f9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/properties.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7244d8c3db90aa3b4456b6a985dd2a3374e39a0ba5a385a8beeb7f4287048f42"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/kivy/weakproxy.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "286534f08914e7bc20b7a5233278b7b56cf48c133ba68257c5d28ae869d40110"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "markupsafe",
+      "version": "3.0.3",
+      "purl": "pkg:pypi/markupsafe@3.0.3"
+    },
+    {
+      "type": "file",
+      "name": "_python_bundle/site-packages/markupsafe/_speedups.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5530827860100a7089fa1279adbf47faf6c310fe8223b59868497cb574e92ce0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pillow",
+      "version": "13.0.0",
+      "purl": "pkg:pypi/pillow@13.0.0"
+    },
+    {
+      "type": "library",
+      "name": "pyjnius",
+      "version": "1.7.0",
+      "purl": "pkg:pypi/pyjnius@1.7.0"
+    },
+    {
+      "type": "library",
+      "name": "requests",
+      "version": "2.34.2",
+      "purl": "pkg:pypi/requests@2.34.2"
+    },
+    {
+      "type": "library",
+      "name": "urllib3",
+      "version": "2.8.1",
+      "purl": "pkg:pypi/urllib3@2.8.1"
+    },
+    {
+      "type": "library",
+      "name": "werkzeug",
+      "version": "3.1.9",
+      "purl": "pkg:pypi/werkzeug@3.1.9"
+    }
+  ]
+}

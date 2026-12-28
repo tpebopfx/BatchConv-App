@@ -3,28 +3,40 @@ title = BatchConv
 package.name = batchconv
 package.domain = org.batchconv
 source.dir = .
-source.include_exts = py,png,jpg,jpeg,webp,gif,bmp,svg,ico,html,css,js,md,json,txt
-source.exclude_dirs = .git, __pycache__, output, uploads, logs, TempUploads, bin
-version = 1.0.0
-requirements = python3,kivy,flask,pillow,pyjnius
+source.include_exts = py,png,jpg,jpeg,webp,svg,html,css,js,json,ipynb,xml,txt
+source.exclude_dirs = .git,.github,__pycache__,.pytest_cache,.ruff_cache,.buildozer,build,dist,tests,scripts,recipes,docs,reports,verified,.venv,venv,output,uploads,downloads,imports,TempUploads,Converted,logs,archives,results,work
+version = 1.4.0
 orientation = portrait
-fullscreen = 1
-exit_on_escape = 0
-presplash.filename = ui/assets/icon.png
-android.presplash_color = #0d0d10
-icon.filename = ui/assets/icon.png
-android.api = 34
-android.minapi = 24
-android.ndk = 25b
-android.archs = arm64-v8a, armeabi-v7a
-android.permissions = INTERNET,ACCESS_NETWORK_STATE,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_IMAGES,READ_MEDIA_VIDEO,READ_MEDIA_AUDIO
-android.accept_sdk_license = True
+fullscreen = 0
 
-# NOTE: automatic GitHub build triggering is controlled by the GitHub Actions workflow, not by buildozer.spec.
+# GPL diagnostic build, see LICENSES before distribution.
+p4a.local_recipes = ./recipes
+android.skip_update = True
+requirements = python3,kivy,flask,pillow,libwebp,pyjnius,ffmpeg
+
+# Current Android baseline for new Play submissions. The effective targetSdk
+# must still be verified from the generated APK manifest in CI.
+android.api = 36
+android.release_artifact = apk
+android.minapi = 24
+android.ndk = 28c
+android.archs = arm64-v8a
+android.permissions = INTERNET
+android.allow_backup = False
+android.accept_sdk_license = True
+android.add_src = android_src
+android.add_resources = android_res
+android.extra_manifest_application_arguments = android/manifest_application_arguments.xml
+android.enable_androidx = True
+
+# Pin the p4a source tree used for this build. Its current recommendation is NDK 28c.
+p4a.branch = develop
+p4a.commit = bb42398b3eb7cf4d8c156b0612d98dd46e76e43b
+
+icon.filename = ui/assets/icon.png
+presplash.filename = ui/assets/icon.png
+android.presplash_color = #0b0b0f
 
 [buildozer]
 log_level = 2
 warn_on_root = 1
-
-[packages]
-# keep empty

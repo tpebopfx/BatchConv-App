@@ -1,7 +1,57 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Build outputs and caches
+.buildozer/
+.gradle/
+build/
+dist/
+bin/
+output/
+*.apk
+*.aab
+
+# Runtime data
+uploads/
+downloads/
+imports/
 TempUploads/
 Converted/
 logs/
+archives/
+results/
+work/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
 *.db
+*.db-shm
+*.db-wal
+*.log
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+
+# OS / editor
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local environments and generated reports
+.venv/
+venv/
+verified/
+reports/
+audit.json
+*.pem
+*.p12
+*.key

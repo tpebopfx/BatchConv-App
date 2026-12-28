@@ -1,0 +1,277 @@
+"""Full browser check with real loopback API, local fixtures and no external uploads."""
+
+import json
+import os
+import subprocess
+import tempfile
+import threading
+import zipfile
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import expect, sync_playwright
+from werkzeug.serving import make_server
+
+from batchconv.api import create_app
+from batchconv.settings import Settings
+
+
+def media(path, *args):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", *args, str(path)], check=True)
+
+
+def exercise(page, base, directory):
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.set_default_timeout(45000)
+    expect.set_options(timeout=45000)
+    page.goto(base)
+    get = page.locator
+    expect(get("#supported-inputs")).to_contain_text(".wav")
+    expect(get("#empty-queue")).to_be_visible()
+    expect(get("#queue-count")).to_have_text("0")
+    for a, b in [(0, 100), (100, 100), (None, None), (100000000, 99999999), (100000000, 149520000)]:
+        text = page.evaluate("([a,b])=>comparison({input:{size_bytes:a},output:{size_bytes:b}})", [a, b])
+        assert not any(x in text for x in ("NaN", "Infinity", "-0"))
+        if b == 149520000:
+            assert "увеличился" in text and "49,52%" in text
+    expect(get("#start-button")).to_be_disabled()
+    expect(get("#zip-button")).to_be_disabled()
+    media(directory / "Studio.WAV", "sine=d=1")
+    media(directory / "Dunes.mp4", "testsrc2=s=320x180:r=24:d=2", "-c:v", "libx264")
+    Image.new("RGBA", (160, 90), (140, 20, 60, 125)).save(directory / "Снимок.png")
+    (directory / "Skip.xyz").write_text("unsupported")
+    select = get("#file-input")
+    long_name = "Фото.🦊." * 27 + "mp.v2.png"
+    select.set_input_files(
+        {"name": long_name, "mimeType": "image/png", "buffer": (directory / "Снимок.png").read_bytes()}
+    )
+    expect(get(".file-name")).to_have_text(long_name)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    get("#clear-button").click()
+    select.set_input_files(directory / "Studio.WAV")
+    expect(get("#empty-queue")).to_be_hidden()
+    expect(get(".item-profile")).to_have_value("audio_to_flac")
+    get(".item-profile").select_option("audio_to_aac")
+
+    def lose_codec(route):
+        response = route.fetch()
+        result = response.json()
+        result["profiles"] = [p for p in result["profiles"] if p["id"] != "audio_to_aac"]
+        route.fulfill(response=response, json=result)
+
+    page.route("**/api/formats", lose_codec, times=1)
+    page.evaluate("window.batchConvResume()")
+    expect(get(".item-profile")).to_have_value("")
+    expect(get("#file-list")).to_contain_text("Выбранный профиль недоступен")
+    expect(get("#start-button")).to_be_disabled()
+    page.evaluate("window.batchConvResume()")
+    expect(get(".item-profile")).to_have_value("audio_to_aac")
+    select.set_input_files([directory / name for name in ("Снимок.png", "Dunes.mp4", "Skip.xyz")])
+    expect(get(".file-card")).to_have_count(4)
+    expect(get(".item-profile").nth(2)).to_have_value("video_mp4_h264_aac")
+    get(".item-profile").nth(1).select_option("image_to_webp")
+    for lang in ("ru", "en"):
+        if lang == "en":
+            get("#language-button").click()
+        for _ in range(2):
+            get("#theme-button").click()
+            for tab in ["about", "encoder", "history", "converter"]:
+                get("#tab-" + tab).click()
+                expect(get("#page-" + tab)).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (lang, tab)
+            expect(get(".item-profile").first).to_have_value("audio_to_aac")
+    expect(get("#tab-encoder")).to_have_text("Encoder")
+    get("#language-button").click()
+    get("#converter-provider").select_option("colab")
+    expect(get("#start-button")).to_be_hidden()
+    expect(get(".item-profile").first).to_have_value("audio_to_aac")
+    get("#queue-colab").click()
+    expect(get("#queue-handoff")).to_contain_text("BatchConv.json")
+    get("#converter-provider").select_option("local")
+    expect(get(".item-profile").first).to_have_value("audio_to_aac")
+    # Lose the first POST response after the server accepted it and interrupt polling.
+    page.evaluate("""() => {
+      const fetch = window.fetch.bind(window);
+      window.lostJobId=null;
+      window.fetch=async (url,opts)=>{
+        const response=await fetch(url,opts);
+        if(!window.lostJobId && url.endsWith('/api/jobs') && response.status===202){
+          window.lostJobId=(await response.json()).job_id;
+          throw new TypeError('disconnected');
+        }
+        return response;
+      };
+    }""")
+    page.route("**/api/jobs/*", lambda route: route.abort(), times=3)
+    get("#start-button").click()
+    expect(get("#start-button")).to_be_disabled()
+    expect(get("#zip-button")).to_be_enabled()
+    assert page.evaluate("window.lostJobId")
+    expect(get("#progress-stage")).to_contain_text("Готово 3")
+    expect(get("#progress-stage")).to_contain_text("Пропущено 1")
+    with page.expect_download() as download:
+        get("#zip-button").click()
+    with zipfile.ZipFile(download.value.path()) as archive:
+        assert {Path(name).suffix for name in archive.namelist()} == {".webp", ".mp4", ".aac"}
+        assert archive.testzip() is None
+    get("#clear-button").click()
+    expect(get("#empty-queue")).to_be_visible()
+    select.set_input_files([directory / "Studio.WAV"] * 21)
+    expect(get(".file-card")).to_have_count(20)
+    expect(get("#skipped")).to_contain_text("1")
+    get("#clear-button").click()
+    select.set_input_files(directory / "Studio.WAV")
+    get(".item-profile").select_option("audio_to_aac")
+    select.set_input_files(directory / "Studio.WAV")
+    expect(get(".item-profile").first).to_have_value("audio_to_aac")
+    expect(get(".item-profile").last).to_have_value("audio_to_flac")
+    get(".remove-file").last.click()
+    get(".remove-file").last.click()
+    expect(get("#empty-queue")).to_be_visible()
+    get("#tab-encoder").click()
+    # Delay selection A after the server prepared its private copy.
+    a = directory / "first.mp4"
+    a.write_bytes((directory / "Dunes.mp4").read_bytes())
+    page.evaluate("""() => {
+      const fetch = window.fetch.bind(window);
+      let first=true;
+      window.fetch=async(url,opts)=>{
+        if(first && url.endsWith('/api/encoder/analyze')){
+          first=false;
+          const response=await fetch(url,opts);
+          await new Promise(resolve=>{window.releaseA=resolve});
+          return response;
+        }
+        return fetch(url,opts);
+      };
+    }""")
+    get("#encoder-file-input").set_input_files(a)
+    page.wait_for_function("() => !!window.releaseA")
+    get("#encoder-file-input").set_input_files(directory / "Dunes.mp4")
+    expect(get("#encoder-analysis-status")).to_have_text("Анализ завершён")
+    with page.expect_response("**/api/imports/*") as removed:
+        page.evaluate("window.releaseA()")
+    assert removed.value.ok
+    expect(get("#encoder-analysis-grid")).to_contain_text("Dunes.mp4")
+    assert len(list((directory / "data/imports").iterdir())) == 1
+    submissions = []
+    page.on("request", lambda r: submissions.append(r.url) if r.url.endswith("/api/encoder/jobs") else None)
+    get("#encoder-start").evaluate("b=>{b.click();b.click()}")
+    expect(get("#encoder-result strong")).to_have_count(1)
+    assert len(submissions) == 1
+    assert not list((directory / "data/work").iterdir())
+    get("#encoder-mode").select_option("encoder_compress_target")
+    get("#encoder-target-size").fill("1")
+    get("#encoder-start").click()
+    expect(get("#encoder-result strong")).to_have_count(2)
+    get("#tab-converter").click()
+    select.set_input_files(directory / "Studio.WAV")
+    get("#converter-provider").select_option("colab")
+    get("#pack-video").check()
+    with page.expect_response("**/api/handoffs/colab") as packed:
+        get("#queue-colab").click()
+    items = packed.value.json()["manifest"]["items"]
+    assert [i["job"]["type"] for i in items] == ["convert", "encoder_compress_target"]
+    expect(get("#queue-handoff")).to_contain_text("BatchConv.json")
+    get("#converter-provider").select_option("local")
+    get("#clear-button").click()
+    get("#tab-encoder").click()
+    get("#encoder-colab-open").click()
+    expect(get("#encoder-handoff")).to_contain_text("BatchConv.ipynb")
+    get("#language-button").click()
+    expect(get("#encoder-analysis-status")).to_have_text("Analysis complete")
+    expect(get("#encoder-result strong")).to_have_count(2)
+    get("#tab-history").click()
+    expect(get(".history-card")).to_have_count(5)
+    page.reload()
+    expect(get("#tab-history")).to_have_text("History")
+    assert not errors, errors
+    if os.getenv("BATCHCONV_SCREENSHOTS"):
+        page.set_viewport_size({"width": 400, "height": 830})
+        get("#language-button").click()
+        select.set_input_files([directory / name for name in ("Studio.WAV", "Снимок.png", "Dunes.mp4")])
+        get(".item-profile").nth(1).select_option("image_to_webp")
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path="docs/converter.png")
+        get("#tab-encoder").click()
+        get("#encoder-file-input").set_input_files(directory / "Dunes.mp4")
+        expect(get("#encoder-analysis-status")).to_have_text("Анализ завершён")
+        page.evaluate("document.querySelector('#encoder-analysis-panel').scrollIntoView()")
+        page.screenshot(path="docs/encoder.png")
+        get("#theme-button").click()
+        get("#language-button").click()
+        get("#tab-history").click()
+        expect(get(".history-card")).to_have_count(5)
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path="docs/history.png")
+
+
+def exercise_bridge_contract(browser, base, app, directory):
+    """Browser-side contract check only. This does not run Java, SAF or MediaStore."""
+    page = browser.new_page(viewport={"width": 320, "height": 760})
+    try:
+        page.add_init_script(
+            """
+            window.events=[];
+            window.AndroidBridge={
+                getPreference:()=>"",
+                setPreference:()=>{},
+                getApiToken:()=>"""
+            + json.dumps(app.config["APP_TOKEN"])
+            + """,
+                uiReady:()=>window.events.push("ready"),
+                saveColabHandoff:()=>window.batchConvHandoffSaved(false),
+                openColabNotebook:()=>window.events.push("opened"),
+                exportResult:(id,name,mime)=>window.events.push([name,mime])
+            };
+            """
+        )
+        page.goto(base)
+        page.wait_for_function("events.includes('ready')")
+        page.locator("#converter-provider").select_option("colab")
+        page.locator("#file-input").set_input_files(directory / "Снимок.png")
+        page.locator("#queue-colab").click()
+        expect(page.locator("#queue-handoff button")).to_be_disabled()
+        assert "opened" not in page.evaluate("events")
+        page.evaluate("""() => {
+            for(const name of ["frame.jpg","prev.mp3","prev.ogg","silent.mkv"])saveResult("checked",name);
+        }""")
+        assert page.evaluate("events.slice(-4)") == [
+            ["frame.jpg", "image/jpeg"],
+            ["prev.mp3", "audio/mpeg"],
+            ["prev.ogg", "audio/ogg"],
+            ["silent.mkv", "video/x-matroska"],
+        ]
+    finally:
+        page.close()
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        app = create_app(Settings.for_desktop(directory / "data"))
+        with make_server("127.0.0.1", 0, app, threaded=True) as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+                    try:
+                        page = browser.new_page(viewport={"width": 320, "height": 760})
+                        base = f"http://127.0.0.1:{server.server_port}"
+                        exercise(page, base, directory)
+                        exercise_bridge_contract(browser, base, app, directory)
+                    finally:
+                        browser.close()
+            finally:
+                server.shutdown()
+                worker.join()
+                app.extensions["batchconv_manager"].close()
+    print(
+        "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract"
+    )
+
+
+if __name__ == "__main__":
+    main()

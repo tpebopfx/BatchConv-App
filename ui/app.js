@@ -1,1047 +1,1124 @@
-// Formats categories list
-const formatData = {
-    video: ['mp4', 'webm', 'mkv', 'avi', 'mov', 'flv', 'm4v', '3gp', 'mpg', 'mpeg', 'ts', 'wmv', 'h264', 'h265', 'hevc', 'av1'],
-    audio: ['mp3', 'wav', 'flac', 'ogg', 'aac', 'm4a', 'wma', 'opus', 'amr', 'alac', 'ape', 'midi', 'caf', 'ac3'],
-    image: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tiff', 'heic', 'heif', 'avif', 'svg', 'ico', 'psd', 'ai'],
-    document: ['pdf', 'txt', 'docx', 'doc', 'rtf', 'html', 'md', 'csv', 'xlsx', 'xls', 'pptx', 'ppt', 'xml', 'json', 'yaml'],
-    archives: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
-    books: ['epub', 'pdf', 'mobi', 'fb2', 'djvu', 'chm'],
-    fonts: ['ttf', 'otf', 'woff', 'woff2', 'eot']
+'use strict';
+const $ = (id) => document.getElementById(id);
+const bridge = window.AndroidBridge;
+const apiBase = location.origin;
+const pref = (key, fallback) => {
+  try {
+    return bridge?.getPreference(key) || localStorage.getItem('batchconv.' + key) || fallback;
+  } catch {
+    return fallback;
+  }
 };
-
-const translations = {
-    ru: {
-        uploadTitle: "Загрузите файлы",
-        uploadDesc: "Нажмите для выбора любых форматов файлов",
-        formatSettings: "Параметры форматов",
-        inputLabel: "Исходный формат",
-        outputLabel: "Конвертировать в",
-        startBtn: "Начать обработку",
-        zipBtn: "Скачать все (ZIP)",
-        clearBtn: "Очистить",
-        queueTitle: "Очередь файлов",
-        queueEmpty: "Очередь пуста",
-        histHeader: "История сессии",
-        histEmpty: "Вы еще ничего не конвертировали",
-        aboutHeader: "О приложении",
-        aboutVer: "Версия 1.0.0",
-        navConv: "Конвертер",
-        navHist: "История",
-        navAbout: "О нас",
-        toastTheme: "Тема успешно изменена",
-        toastAdded: "Файлов добавлено: ",
-        toastDone: "Успешно обработано: ",
-        toastCleared: "Очередь очищена",
-        statusQueued: "В очереди",
-        statusConverting: "Конвертация...",
-        statusDone: "Готово",
-        statusPaused: "Пауза",
-        pauseBtn: "Пауза",
-        resumeBtn: "Продолжить",
-        cancelBtn: "Отмена",
-        elapsedLabel: "Прошедшее время",
-        currentEtaLabel: "Осталось у файла",
-        overallEtaLabel: "Осталось всего",
-        langChanged: "Язык изменен на Русский",
-        modalTitleInput: "Выберите исходный формат",
-        modalTitleOutput: "Выберите конечный формат",
-        cat_video: "Видео",
-        cat_audio: "Аудио",
-        cat_image: "Фото",
-        cat_document: "Докс",
-        cat_archives: "Архивы",
-        cat_books: "Книги",
-        cat_fonts: "Шрифты",
-        
-        // Promo Modal translations
-        promoTitle: "Присоединяйся к нам!",
-        promoDesc: "Подписывайся на Telegram-канал, чтобы первым получать обновления, новости и доступ к новым крутым проектам!",
-        promoDontShow: "Больше не показывать",
-        promoClose: "Закрыть",
-        warnTitle: "Локальная работа",
-        warnText: `<p>BatchConv работает полностью локально.</p>
-                   <p>Производительность и максимальный размер файлов зависят от возможностей вашего устройства. При обработке крупных файлов возможны повышенная нагрузка, нагрев и увеличение времени конвертации.</p>
-                   <p>Для лучшего результата рекомендуется закрыть фоновые приложения и обеспечить достаточное количество свободного места.</p>`,
-
-        // Accordions content translations
-        accProjTitle: "1. О ПРОЕКТЕ",
-        accProjP1: "BatchConv Mobile предназначен для быстрой локальной обработки файлов прямо на телефоне без интернета и серверов.",
-        accProjP2: "Главная идея проекта — сделать простой и конфиденциальный инструмент, который группирует и конвертирует видео, аудио, изображения и документы за пару тапов.",
-        
-        accWorksTitle: "2. КАК РАБОТАЕТ ПРИЛОЖЕНИЕ",
-        accWorksStep1: "Пользователь выбирает один или несколько файлов.",
-        accWorksStep2: "Приложение мгновенно определяет тип файлов.",
-        accWorksStep3: "Пользователь выбирает целевой формат конвертации.",
-        accWorksStep4: "Файлы последовательно обрабатываются локально.",
-        accWorksStep5: "Результат автоматически сортируется по расширениям.",
-        
-        accFeatTitle: "3. ОСНОВНЫЕ ВОЗМОЖНОСТИ",
-        accFeatF1: "Полностью локальная работа без сети.",
-        accFeatF2: "Поддержка сотен популярных и редких форматов.",
-        accFeatF3: "Пакетная конвертация нескольких файлов в очередь.",
-        accFeatF4: "Умная сортировка готовых результатов по папкам.",
-        accFeatF5: "Сохранение истории сессии и индикация прогресса.",
-        
-        accTechTitle: "4. ТЕХНОЛОГИИ",
-        accTechPy: "Управляет очередью задач, вызывает FFmpeg для медиафайлов, Pillow для изображений, производит сканирование и сортировку готовых файлов на устройстве.",
-        accTechWeb: "Обеспечивает современный адаптивный интерфейс с мгновенным откликом, нативной мобильной навигацией, переключением тем и локализацией.",
-
-        accTgTitle: "5. НАШ КАНАЛ (UPDATES)",
-        accTgDesc: "Подписывайтесь на наш Telegram-канал, чтобы оперативно получать свежие обновления приложения, важную информацию об изменениях и первыми тестировать другие новые крутые проекты!"
-    },
-    en: {
-        uploadTitle: "Upload files",
-        uploadDesc: "Tap to select any file formats",
-        formatSettings: "Format Parameters",
-        inputLabel: "Source Format",
-        outputLabel: "Convert To",
-        startBtn: "Start Processing",
-        zipBtn: "Download All (ZIP)",
-        clearBtn: "Clear",
-        queueTitle: "File Queue",
-        queueEmpty: "Queue is empty",
-        histHeader: "Session History",
-        histEmpty: "You haven't converted any files yet",
-        aboutHeader: "About App",
-        aboutVer: "Version 1.0.0",
-        navConv: "Converter",
-        navHist: "History",
-        navAbout: "About Us",
-        toastTheme: "Theme successfully changed",
-        toastAdded: "Files added: ",
-        toastDone: "Successfully processed: ",
-        toastCleared: "Queue cleared",
-        statusQueued: "Queued",
-        statusConverting: "Converting...",
-        statusDone: "Ready",
-        statusPaused: "Paused",
-        pauseBtn: "Pause",
-        resumeBtn: "Resume",
-        cancelBtn: "Cancel",
-        elapsedLabel: "Elapsed time",
-        currentEtaLabel: "File ETA",
-        overallEtaLabel: "Total ETA",
-        langChanged: "Language changed to English",
-        modalTitleInput: "Select Input Format",
-        modalTitleOutput: "Select Output Format",
-        cat_video: "Video",
-        cat_audio: "Audio",
-        cat_image: "Image",
-        cat_document: "Docs",
-        cat_archives: "Zip",
-        cat_books: "Books",
-        cat_fonts: "Fonts",
-
-        // Promo Modal translations
-        promoTitle: "Join Our Community!",
-        promoDesc: "Subscribe to our Telegram channel to get the latest updates, news, and exclusive access to all our cool projects!",
-        promoDontShow: "Don't show again",
-        promoClose: "Close",
-        warnTitle: "Local Execution",
-        warnText: `<p>BatchConv runs entirely locally.</p>
-                   <p>Performance and maximum file size depend heavily on your device limits. Heavy media task pipelines may cause temporary UI lags, CPU throttling, heat, and high power usage.</p>
-                   <p>For pristine workflow stability, we highly recommend termination of background activity and validating storage spaces.</p>`,
-
-        // Accordions content translations
-        accProjTitle: "1. ABOUT THE PROJECT",
-        accProjP1: "BatchConv Mobile is designed for fast local processing of files directly on the device without the internet or servers.",
-        accProjP2: "The main core idea is to establish a secure and highly responsive offline companion to bundle, compress and sort your media & docs.",
-        
-        accWorksTitle: "2. HOW THE APP WORKS",
-        accWorksStep1: "User selects one or multiple files.",
-        accWorksStep2: "System automatically detects file MIME types.",
-        accWorksStep3: "User configures desired output file format.",
-        accWorksStep4: "Files are parsed one-by-one entirely on-device.",
-        accWorksStep5: "Results are dynamically sorted into specific subfolders.",
-        
-        accFeatTitle: "3. KEY CAPABILITIES",
-        accFeatF1: "100% offline workflow safeguarding data privacy.",
-        accFeatF2: "Supports hundreds of popular and niche formats.",
-        accFeatF3: "Sequential queue processing prevents UI lag.",
-        accFeatF4: "Automated output grouping and path structure.",
-        accFeatF5: "Persistent session state tracking and progress bar.",
-        
-        accTechTitle: "4. ARCHITECTURE & TECH",
-        accTechPy: "Handles task queue orchestration, interfaces with native FFmpeg binaries for media files, Pillow for image manipulation, and sorts files internally.",
-        accTechWeb: "Constructs state-of-the-art layout utilizing HTML5 features, Tailwind framework, translation bundles, and interactive controls.",
-
-        accTgTitle: "5. OUR TG CHANNEL (UPDATES)",
-        accTgDesc: "Subscribe to our Telegram channel to get the latest updates, news, and exclusive access to all our cool projects!"
-    }
-};
-
 const state = {
-    files: [],
-    isConverting: false,
-    isPaused: false,
-    cancelRequested: false,
-    inputFormat: 'auto',
-    targetFormat: 'png',
-    theme: localStorage.getItem('theme') || 'dark',
-    lang: localStorage.getItem('lang') || 'ru',
-    modalTarget: 'input',
-    activeCategory: 'video',
-    activeFileIndex: -1,
-    totalStartTime: 0,
-    totalPausedMs: 0,
-    pauseStartedAt: 0,
-    fileStartTime: 0,
-    filePausedMs: 0,
-    filePauseStartedAt: 0,
-    processingTotalMs: 0,
-    completedCount: 0,
-    zipUrls: new Set(),
-    resultUrls: new Set()
+  lang: pref('lang', 'ru'),
+  theme: pref('theme', 'dark'),
+  profiles: [],
+  items: [],
+  encoder: {},
+  limit: 20,
+  skipped: 0,
 };
-
-// Formats file sizes properly to include KB, MB, and GB
-
-function formatDuration(ms) {
-    const safeMs = Number.isFinite(ms) ? Math.max(0, ms) : 0;
-    const totalSeconds = Math.ceil(safeMs / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    if (hours > 0) {
-        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    }
-    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+const terminal = (s) => ['completed', 'failed', 'cancelled'].includes(s);
+const uid = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (v) => v.toString(16).padStart(2, '0')).join('');
+let I18N;
+const t = (key, values = {}) =>
+  (I18N[state.lang][key] || I18N[state.lang].genericError).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+const errorText = (code) => t('error_' + code);
+const el = (tag, cls, text = '') => {
+  const n = document.createElement(tag);
+  n.className = cls;
+  n.textContent = text;
+  return n;
+};
+const action = (text, fn, cls = 'text-button') => {
+  const n = el('button', cls, text);
+  n.type = 'button';
+  n.onclick = fn;
+  return n;
+};
+const number = (v) => new Intl.NumberFormat(state.lang, { maximumFractionDigits: 2 }).format(v);
+const formatSize = (b) => {
+  if (!Number.isFinite(b) || b < 0) return '—';
+  const i = b >= 1e9 ? 3 : b >= 1e6 ? 2 : b >= 1000 ? 1 : 0;
+  return (
+    number(b / 1000 ** i) + ' ' + (state.lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'])[i]
+  );
+};
+function comparison(m) {
+  const a = m?.input?.size_bytes,
+    b = m?.output?.size_bytes;
+  if (!a || !b) return t('common.unknown');
+  const delta = b - a,
+    pct = (x) => (Math.abs(x) < 0.01 ? '< ' + number(0.01) : number(Math.abs(x))) + '%';
+  let msg =
+    formatSize(a) +
+    ' → ' +
+    formatSize(b) +
+    ' · ' +
+    (delta
+      ? t(delta > 0 ? 'encoder.growth' : 'encoder.reduction', { percent: pct((delta * 100) / a) }) +
+        ' (' +
+        formatSize(Math.abs(delta)) +
+        ')'
+      : t('encoder.unchanged'));
+  const target = m.target_size_bytes;
+  if (target)
+    msg +=
+      ' · ' +
+      (b === target
+        ? t('encoder.onTarget')
+        : t(b > target ? 'encoder.over' : 'encoder.under', { percent: pct(((b - target) * 100) / target) })) +
+      (Math.abs(b - target) > 0.05 * target ? ' ⚠' : '');
+  return msg;
 }
-
-function estimateFileDurationMs(file) {
-    const sizeMB = file.size / (1024 * 1024);
-    const base = 1800 + (sizeMB * 520);
-    const smoothCap = 24000;
-    return Math.max(1600, Math.min(smoothCap, Math.round(base)));
+function setPref(key, value) {
+  state[key] = value;
+  try {
+    bridge?.setPreference(key, value);
+    localStorage.setItem('batchconv.' + key, value);
+  } catch {}
+  renderLanguage();
 }
-
-function getActiveElapsedMs() {
-    if (!state.isConverting || !state.totalStartTime) return 0;
-    const now = Date.now();
-    const currentPause = state.isPaused ? (now - state.pauseStartedAt) : 0;
-    return Math.max(0, now - state.totalStartTime - state.totalPausedMs - currentPause);
+function renderLanguage() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dataset.theme = state.theme;
+  document.title = 'BatchConv · ' + t('title');
+  $('language-button').textContent = state.lang.toUpperCase();
+  $('theme-icon').textContent = state.theme === 'dark' ? '☼' : '☾';
+  document.querySelectorAll('[data-i18n]').forEach((n) => (n.textContent = t(n.dataset.i18n)));
+  for (const [selector, key] of [
+    ['#language-button', 'a11y.changeLanguage'],
+    ['#theme-button', 'a11y.changeTheme'],
+    ['.tabs', 'a11y.mainNav'],
+    ['#overall-progress', 'a11y.progress'],
+    ['#encoder-progress', 'encoderProgress'],
+    ['.brand', 'nav.converter'],
+  ])
+    document.querySelector(selector).setAttribute('aria-label', t(key));
+  for (const n of $('encoder-audio').options)
+    n.textContent = n.value / 1000 + (state.lang === 'ru' ? ' кбит/с' : ' kbps');
+  renderQueue();
+  renderEncoder();
+  if (!$('page-history').hidden) loadHistory();
 }
-
-function getActiveFileElapsedMs() {
-    if (!state.isConverting || !state.fileStartTime || state.activeFileIndex < 0) return 0;
-    const now = Date.now();
-    const currentPause = state.isPaused ? (now - state.filePauseStartedAt) : 0;
-    return Math.max(0, now - state.fileStartTime - state.filePausedMs - currentPause);
+async function init() {
+  I18N = await (await fetch('/assets/messages.json')).json();
+  state.token = bridge ? bridge.getApiToken() : (await (await fetch('/api/dev-config')).json()).token;
+  const data = await api('/api/formats');
+  state.localProfiles = data.profiles.filter((p) => p.enabled);
+  state.profiles = state.localProfiles;
+  const formats = {
+    png: ['PNG', 'png'],
+    bmp: ['BMP', 'bmp'],
+    jpeg: ['JPEG', 'jpg'],
+    webp: ['WebP', 'webp'],
+    aac: ['AAC', 'aac'],
+    mp3: ['MP3', 'mp3'],
+    ogg_opus: ['Ogg Opus', 'ogg'],
+    flac: ['FLAC', 'flac'],
+    wav: ['WAV 16-bit', 'wav'],
+    mp4_h264_aac: ['MP4 · H.264 / AAC', 'mp4'],
+    mp4_mpeg4_aac: ['MP4 · MPEG-4 / AAC', 'mp4'],
+    webm_vp9_opus: ['WebM · VP9 / Opus', 'webm'],
+  };
+  state.portable = Object.entries(data.portable).map(([id, input_extensions]) => {
+    const [label, output] = formats[id.replace(/^(image_to_|audio_to_|video_)/, '')];
+    return {
+      id,
+      label,
+      output,
+      input_extensions,
+      family: id.split('_')[0],
+      max_input_bytes: data.max_file_bytes,
+    };
+  });
+  $('app-version').textContent = 'BATCHCONV / ' + data.app_version;
+  $('runtime').textContent = JSON.stringify(data.runtime, null, 2);
+  state.limit = data.max_batch_files;
+  state.max = data.max_file_bytes;
+  $('supported-inputs').textContent = [...new Set(state.profiles.flatMap((p) => p.input_extensions))]
+    .sort()
+    .join(' · ');
+  bindEvents();
+  renderLanguage();
+  bridge?.uiReady();
+  loadEncoderCapabilities();
 }
-
-function computeOverallEtaMs() {
-    if (!state.isConverting) return 0;
-    return Math.max(0, state.processingTotalMs - getActiveElapsedMs());
-}
-
-function computeCurrentFileEtaMs() {
-    if (state.activeFileIndex < 0) return 0;
-    const current = state.files[state.activeFileIndex];
-    if (!current) return 0;
-    const estimated = current.estimatedMs || estimateFileDurationMs(current.file);
-    return Math.max(0, estimated - getActiveFileElapsedMs());
-}
-
-function computeFileQueueEtaMs(index) {
-    if (!state.isConverting) {
-        const file = state.files[index];
-        return file ? (file.estimatedMs || estimateFileDurationMs(file.file)) : 0;
-    }
-    let remaining = 0;
-    const start = Math.max(0, state.activeFileIndex);
-    for (let i = start; i <= index && i < state.files.length; i++) {
-        const item = state.files[i];
-        if (!item) continue;
-        const estimated = item.estimatedMs || estimateFileDurationMs(item.file);
-        if (item.status === 'success') continue;
-        if (i === state.activeFileIndex && item.status === 'processing') {
-            remaining += Math.max(0, estimated - getActiveFileElapsedMs());
-        } else {
-            remaining += estimated;
-        }
-    }
-    if (index < state.activeFileIndex) return 0;
-    return remaining;
-}
-
-function syncProgressControls() {
-    const pauseBtn = document.getElementById('pause-btn');
-    const cancelBtn = document.getElementById('cancel-processing-btn');
-    const pauseLabel = document.getElementById('lang-pause-btn');
-    const cancelLabel = document.getElementById('lang-cancel-processing-btn');
-
-    if (pauseBtn) {
-        pauseBtn.disabled = !state.isConverting;
-        pauseBtn.classList.toggle('opacity-50', !state.isConverting);
-        pauseBtn.classList.toggle('cursor-not-allowed', !state.isConverting);
-    }
-    if (cancelBtn) {
-        cancelBtn.disabled = !state.isConverting;
-        cancelBtn.classList.toggle('opacity-50', !state.isConverting);
-        cancelBtn.classList.toggle('cursor-not-allowed', !state.isConverting);
-    }
-    if (pauseLabel) {
-        pauseLabel.innerText = state.isPaused ? translations[state.lang].resumeBtn : translations[state.lang].pauseBtn;
-    }
-    if (cancelLabel) {
-        cancelLabel.innerText = translations[state.lang].cancelBtn;
-    }
-}
-
-function updateProgressHUD() {
-    const elapsedLabel = document.getElementById('elapsed-label');
-    const currentEtaLabel = document.getElementById('current-eta-label');
-    const overallEtaLabel = document.getElementById('overall-eta-label');
-    const elapsedTime = document.getElementById('elapsed-time');
-    const currentEtaTime = document.getElementById('current-eta-time');
-    const overallEtaTime = document.getElementById('overall-eta-time');
-    const activeIndex = state.activeFileIndex;
-    const activeItem = activeIndex >= 0 ? state.files[activeIndex] : null;
-    const activeProgress = activeItem && Number.isFinite(activeItem.progress) ? activeItem.progress : 0;
-    const basePercent = state.files.length > 0 ? ((state.completedCount + (activeProgress / 100)) / state.files.length) * 100 : 0;
-
-    if (elapsedLabel) elapsedLabel.innerText = translations[state.lang].elapsedLabel;
-    if (currentEtaLabel) currentEtaLabel.innerText = translations[state.lang].currentEtaLabel;
-    if (overallEtaLabel) overallEtaLabel.innerText = translations[state.lang].overallEtaLabel;
-    if (elapsedTime) elapsedTime.innerText = formatDuration(getActiveElapsedMs());
-    if (currentEtaTime) currentEtaTime.innerText = formatDuration(computeCurrentFileEtaMs());
-    if (overallEtaTime) overallEtaTime.innerText = formatDuration(computeOverallEtaMs());
-
-    if (progressBar) {
-        progressBar.style.width = `${Math.min(100, Math.max(0, basePercent))}%`;
-    }
-    if (progressPercent) {
-        progressPercent.innerText = `${Math.min(100, Math.max(0, basePercent)).toFixed(1)}%`;
-    }
-    if (progressStatus) {
-        if (state.cancelRequested) {
-            progressStatus.innerText = state.lang === 'ru' ? 'Отмена...' : 'Canceling...';
-        } else if (state.isPaused) {
-            progressStatus.innerText = translations[state.lang].statusPaused;
-        } else if (state.isConverting && activeIndex >= 0) {
-            progressStatus.innerText = state.lang === 'ru'
-                ? `Конвертация ${activeIndex + 1} из ${state.files.length}`
-                : `Processing ${activeIndex + 1} of ${state.files.length}`;
-        } else {
-            progressStatus.innerText = translations[state.lang].statusConverting;
-        }
-    }
-    syncProgressControls();
-}
-
-function cleanupCache() {
-    state.resultUrls.forEach(url => {
-        try { URL.revokeObjectURL(url); } catch (_) {}
+async function api(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  headers.set('X-App-Token', state.token);
+  if (options.json !== undefined) {
+    headers.set('Content-Type', 'application/json');
+    options.body = JSON.stringify(options.json);
+    delete options.json;
+  }
+  const abort = new AbortController();
+  const limit = setTimeout(() => abort.abort(), options.method === 'POST' ? 180000 : 20000);
+  try {
+    const response = await fetch(`${apiBase}${path}`, {
+      ...options,
+      signal: abort.signal,
+      headers,
+      cache: 'no-store',
+      credentials: 'same-origin',
     });
-    state.resultUrls.clear();
-
-    state.zipUrls.forEach(url => {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-    });
-    state.zipUrls.clear();
-}
-
-function resetConversionState() {
-    state.isConverting = false;
-    state.isPaused = false;
-    state.cancelRequested = false;
-    state.activeFileIndex = -1;
-    state.totalStartTime = 0;
-    state.totalPausedMs = 0;
-    state.pauseStartedAt = 0;
-    state.fileStartTime = 0;
-    state.filePausedMs = 0;
-    state.filePauseStartedAt = 0;
-    state.processingTotalMs = 0;
-    state.completedCount = 0;
-    syncProgressControls();
-    updateProgressHUD();
-}
-
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function buildProcessingSummary(prefix, totalFiles, completedFiles) {
-    const currentNumber = Math.min(totalFiles, completedFiles + 1);
-    return state.lang === 'ru'
-        ? `${prefix} ${currentNumber} из ${totalFiles}`
-        : `${prefix} ${currentNumber} of ${totalFiles}`;
-}
-
-const langToggle = document.getElementById('lang-toggle');
-function applyLanguage(lang) {
-    state.lang = lang;
-    localStorage.setItem('lang', lang);
-    langToggle.innerText = lang.toUpperCase();
-
-    const t = translations[lang];
-    document.getElementById('lang-upload-title').innerText = t.uploadTitle;
-    document.getElementById('lang-upload-desc').innerText = t.uploadDesc;
-    document.getElementById('lang-format-settings').innerText = t.formatSettings;
-    document.getElementById('lang-input-label').innerText = t.inputLabel;
-    document.getElementById('lang-output-label').innerText = t.outputLabel;
-    document.getElementById('lang-start-btn').innerText = t.startBtn;
-    document.getElementById('lang-zip-btn').innerText = t.zipBtn;
-    document.getElementById('lang-clear-btn').innerText = t.clearBtn;
-    document.getElementById('lang-queue-title').innerText = t.queueTitle;
-    
-    const emptyQ = document.getElementById('lang-queue-empty');
-    if (emptyQ) emptyQ.innerText = t.queueEmpty;
-    
-    document.getElementById('lang-hist-header').innerText = t.histHeader;
-    const emptyH = document.getElementById('lang-hist-empty');
-    if (emptyH) emptyH.innerText = t.histEmpty;
-
-    document.getElementById('lang-about-header').innerText = t.aboutHeader;
-    document.getElementById('lang-about-ver').innerText = t.aboutVer;
-
-    document.getElementById('lang-nav-conv').innerText = t.navConv;
-    document.getElementById('lang-nav-hist').innerText = t.navHist;
-    document.getElementById('lang-nav-about').innerText = t.navAbout;
-
-    if (document.getElementById('lang-pause-btn')) {
-        document.getElementById('lang-pause-btn').innerText = state.isPaused ? t.resumeBtn : t.pauseBtn;
+    const type = response.headers.get('content-type') || '';
+    const payload = type.includes('application/json') ? await response.json() : null;
+    if (!response.ok) {
+      const error = new Error(payload?.error || `http_${response.status}`);
+      error.status = response.status;
+      throw error;
     }
-    if (document.getElementById('lang-cancel-processing-btn')) {
-        document.getElementById('lang-cancel-processing-btn').innerText = t.cancelBtn;
-    }
-    if (document.getElementById('elapsed-label')) document.getElementById('elapsed-label').innerText = t.elapsedLabel;
-    if (document.getElementById('current-eta-label')) document.getElementById('current-eta-label').innerText = t.currentEtaLabel;
-    if (document.getElementById('overall-eta-label')) document.getElementById('overall-eta-label').innerText = t.overallEtaLabel;
-    if (document.getElementById('warn-cancel-btn')) document.getElementById('warn-cancel-btn').innerText = lang === 'ru' ? 'Отмена' : 'Cancel';
-    if (document.getElementById('warn-continue-btn')) document.getElementById('warn-continue-btn').innerText = lang === 'ru' ? 'Продолжить' : 'Continue';
-
-    // Promo modal
-    document.getElementById('lang-promo-title').innerText = t.promoTitle;
-    document.getElementById('lang-promo-desc').innerText = t.promoDesc;
-    document.getElementById('lang-promo-dont-show').innerText = t.promoDontShow;
-    document.getElementById('lang-promo-close').innerText = t.promoClose;
-    document.getElementById('lang-warn-title').innerText = t.warnTitle;
-    document.getElementById('lang-warn-text').innerHTML = t.warnText;
-
-    // Accordion translations injection
-    document.getElementById('lang-acc-proj-title').innerText = t.accProjTitle;
-    document.getElementById('lang-acc-proj-p1').innerText = t.accProjP1;
-    document.getElementById('lang-acc-proj-p2').innerText = t.accProjP2;
-
-    document.getElementById('lang-acc-works-title').innerText = t.accWorksTitle;
-    document.getElementById('lang-acc-works-step1').innerText = t.accWorksStep1;
-    document.getElementById('lang-acc-works-step2').innerText = t.accWorksStep2;
-    document.getElementById('lang-acc-works-step3').innerText = t.accWorksStep3;
-    document.getElementById('lang-acc-works-step4').innerText = t.accWorksStep4;
-    document.getElementById('lang-acc-works-step5').innerText = t.accWorksStep5;
-
-    document.getElementById('lang-acc-feat-title').innerText = t.accFeatTitle;
-    document.getElementById('lang-acc-feat-f1').innerText = t.accFeatF1;
-    document.getElementById('lang-acc-feat-f2').innerText = t.accFeatF2;
-    document.getElementById('lang-acc-feat-f3').innerText = t.accFeatF3;
-    document.getElementById('lang-acc-feat-f4').innerText = t.accFeatF4;
-    document.getElementById('lang-acc-feat-f5').innerText = t.accFeatF5;
-
-    document.getElementById('lang-acc-tech-title').innerText = t.accTechTitle;
-    document.getElementById('lang-acc-tech-py').innerText = t.accTechPy;
-    document.getElementById('lang-acc-tech-web').innerText = t.accTechWeb;
-
-    document.getElementById('lang-acc-tg-title').innerText = t.accTgTitle;
-    document.getElementById('lang-acc-tg-desc').innerText = t.accTgDesc;
-
-    document.getElementById('current-input-display').innerText = state.inputFormat === 'auto' ? (lang === 'ru' ? 'AUTO (Любой)' : 'AUTO (Any)') : state.inputFormat.toUpperCase();
-    document.getElementById('current-output-display').innerText = state.targetFormat.toUpperCase();
-
-    updateQueueUI();
-    updateHistoryUI();
-    updateProgressHUD();
+    return payload;
+  } catch (err) {
+    if (!err.status) throw new Error('connection_failed');
+    throw err;
+  } finally {
+    clearTimeout(limit);
+  }
 }
-
-langToggle.addEventListener('click', () => {
-    const nextLang = state.lang === 'ru' ? 'en' : 'ru';
-    applyLanguage(nextLang);
-    showToast(translations[nextLang].langChanged);
-});
-
-// Theme Toggle implementation
-const themeToggle = document.getElementById('theme-toggle');
-const sunIcon = document.getElementById('theme-sun');
-const moonIcon = document.getElementById('theme-moon');
-
-function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    state.theme = theme;
-    localStorage.setItem('theme', theme);
-    if (theme === 'dark') {
-        moonIcon.classList.remove('hidden');
-        sunIcon.classList.add('hidden');
+function switchTab(name) {
+  document.querySelectorAll('.page').forEach((page) => {
+    const active = page.id === `page-${name}`;
+    page.hidden = !active;
+    page.classList.toggle('is-visible', active);
+  });
+  document
+    .querySelectorAll('[data-tab]')
+    .forEach((button) => button.classList.toggle('is-active', button.dataset.tab === name));
+  if (name === 'converter') renderQueue();
+  if (name === 'history') loadHistory();
+  if (name === 'encoder' && !state.caps) loadEncoderCapabilities();
+}
+function discardNativeImport(importId) {
+  if (!importId || !state.token) return;
+  api(`/api/imports/${encodeURIComponent(importId)}`, { method: 'DELETE' }).catch(() => {});
+}
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '—';
+  const total = Math.ceil(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h
+    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    : `${m}:${String(s).padStart(2, '0')}`;
+}
+async function downloadItem(localId) {
+  const item = state.items.find((candidate) => candidate.localId === localId);
+  if (!item || !item.jobId) return;
+  if (window.AndroidBridge) {
+    window.AndroidBridge.exportResult(
+      item.jobId,
+      item.outputName || 'BatchConv_Result.bin',
+      item.mime || 'application/octet-stream',
+    );
+    showToast(t('exportStarted'));
+    return;
+  }
+  try {
+    await browserDownload(`/api/jobs/${encodeURIComponent(item.jobId)}/result`, item.outputName);
+  } catch (error) {
+    showToast(errorText(error.message));
+  }
+}
+async function createZip() {
+  const ids = state.items
+    .filter((item) => item.status === 'completed' && item.jobId)
+    .map((item) => item.jobId);
+  if (!ids.length) return showToast(t('noCompleted'));
+  try {
+    const result = await api('/api/archives', { method: 'POST', json: { job_ids: ids } });
+    if (window.AndroidBridge) {
+      window.AndroidBridge.exportArchive(result.archive_id, result.output_name);
+      showToast(t('exportStarted'));
     } else {
-        moonIcon.classList.add('hidden');
-        sunIcon.classList.remove('hidden');
+      await browserDownload(
+        `/api/archives/${encodeURIComponent(result.archive_id)}/result`,
+        result.output_name,
+      );
     }
+    showToast(t('zipReady'));
+  } catch (error) {
+    showToast(errorText(error.message));
+  }
 }
-applyTheme(state.theme);
-themeToggle.addEventListener('click', () => {
-    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-    showToast(translations[state.theme === 'dark' ? 'ru' : 'en'].toastTheme);
-});
-
-// Accordion core logic
-function toggleAccordion(id, btn) {
-    const content = document.getElementById(id);
-    const icon = btn.querySelector('svg');
-    
-    if (content.classList.contains('open')) {
-        content.classList.remove('open');
-        icon.classList.remove('rotate-180');
-    } else {
-        // Close other accordions first for clean UX
-        document.querySelectorAll('.accordion-content').forEach(acc => acc.classList.remove('open'));
-        document.querySelectorAll('.custom-card button svg').forEach(svg => svg.classList.remove('rotate-180'));
-
-        content.classList.add('open');
-        icon.classList.add('rotate-180');
+async function browserDownload(path, filename) {
+  const response = await fetch(`${apiBase}${path}`, {
+    headers: { 'X-App-Token': state.token },
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    let code = `http_${response.status}`;
+    try {
+      code = (await response.json()).error || code;
+    } catch (_) {}
+    throw new Error(code);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename || 'BatchConv_Result.bin';
+  anchor.hidden = true;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
+}
+function bindEvents() {
+  document.querySelectorAll('[data-tab]').forEach((n) => (n.onclick = () => switchTab(n.dataset.tab)));
+  document.querySelector('.brand').onclick = () => switchTab('converter');
+  $('language-button').onclick = () => setPref('lang', state.lang === 'ru' ? 'en' : 'ru');
+  $('theme-button').onclick = () => setPref('theme', state.theme === 'dark' ? 'light' : 'dark');
+  $('file-input').onchange = (e) => {
+    addFiles([...e.target.files]);
+    e.target.value = '';
+  };
+  $('drop-zone').ondragover = (e) => e.preventDefault();
+  $('drop-zone').ondrop = (e) => {
+    e.preventDefault();
+    addFiles([...e.dataTransfer.files]);
+  };
+  $('encoder-file-input').onchange = (e) => {
+    if (e.target.files[0]) analyze(e.target.files[0]);
+    e.target.value = '';
+  };
+  $('clear-button').onclick = () => {
+    state.items.forEach((i) => discardNativeImport(i.nativeImportId));
+    state.items = [];
+    state.skipped = 0;
+    $('queue-handoff').replaceChildren();
+    renderQueue();
+  };
+  $('start-button').onclick = startBatch;
+  $('zip-button').onclick = createZip;
+  $('converter-provider').onchange = (event) => {
+    state.remote = event.target.value === 'colab';
+    state.profiles = state.remote ? state.portable : state.localProfiles;
+    $('supported-inputs').textContent = [...new Set(state.profiles.flatMap((p) => p.input_extensions))]
+      .sort()
+      .join(' · ');
+    $('profile-hint').dataset.i18n = state.remote ? 'portableHint' : 'profileHint';
+    $('queue-handoff').replaceChildren();
+    for (const i of state.items.filter((i) => !i.jobId)) {
+      reconcileProfile(i);
     }
-}
-
-// Attach accordion listeners
-document.getElementById('btn-acc-project').addEventListener('click', function() { toggleAccordion('acc-project', this); });
-document.getElementById('btn-acc-works').addEventListener('click', function() { toggleAccordion('acc-works', this); });
-document.getElementById('btn-acc-features').addEventListener('click', function() { toggleAccordion('acc-features', this); });
-document.getElementById('btn-acc-tech').addEventListener('click', function() { toggleAccordion('acc-tech', this); });
-document.getElementById('btn-acc-telegram').addEventListener('click', function() { toggleAccordion('acc-telegram', this); });
-
-function switchTab(tabName, clickedBtn) {
-    document.getElementById('section-converter').classList.add('hidden');
-    document.getElementById('section-history').classList.add('hidden');
-    document.getElementById('section-info').classList.add('hidden');
-    document.getElementById(`section-${tabName}`).classList.remove('hidden');
-
-    document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active-nav'));
-    clickedBtn.classList.add('active-nav');
-}
-
-// Tab navigation listeners
-document.getElementById('nav-btn-converter').addEventListener('click', function() { switchTab('converter', this); });
-document.getElementById('nav-btn-history').addEventListener('click', function() { switchTab('history', this); });
-document.getElementById('nav-btn-info').addEventListener('click', function() { switchTab('info', this); });
-
-const formatModal = document.getElementById('format-modal');
-const modalInner = formatModal.querySelector('.w-full');
-
-function openFormatModal(target) {
-    state.modalTarget = target;
-    document.getElementById('modal-title').innerText = target === 'input' ? translations[state.lang].modalTitleInput : translations[state.lang].modalTitleOutput;
-    
-    const categoriesContainer = document.getElementById('modal-categories');
-    categoriesContainer.innerHTML = '';
-
-    if (target === 'input') {
-        const autoBtn = document.createElement('button');
-        autoBtn.innerText = state.lang === 'ru' ? 'AUTO (Все)' : 'AUTO (All)';
-        autoBtn.className = `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${state.inputFormat === 'auto' ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-400'}`;
-        autoBtn.style = state.inputFormat === 'auto' ? '' : 'background-color: var(--bg-card); color: var(--text-secondary);';
-        autoBtn.onclick = () => {
-            selectFormat('auto');
-        };
-        categoriesContainer.appendChild(autoBtn);
-    }
-
-    Object.keys(formatData).forEach(cat => {
-        const catBtn = document.createElement('button');
-        catBtn.innerText = translations[state.lang][`cat_${cat}`];
-        catBtn.className = `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${state.activeCategory === cat ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-400'}`;
-        catBtn.style = state.activeCategory === cat ? '' : 'background-color: var(--bg-card); color: var(--text-secondary);';
-        catBtn.onclick = () => {
-            state.activeCategory = cat;
-            openFormatModal(target);
-        };
-        categoriesContainer.appendChild(catBtn);
+    renderLanguage();
+  };
+  $('profile-select').onchange = (e) => {
+    for (const item of state.items.filter(
+      (i) => !i.jobId && (!e.target.value || compatible(i).some((p) => p.id === e.target.value)),
+    ))
+      choose(item, e.target.value);
+    renderQueue();
+  };
+  $('cancel-button').onclick = () => {
+    state.cancel = true;
+    state.items.forEach((i) => control(i, 'cancel'));
+  };
+  $('pause-button').onclick = () =>
+    state.items.forEach((i) => {
+      if (i.can_pause || i.can_resume) control(i, i.can_resume ? 'resume' : 'pause');
     });
-
-    const formatsGrid = document.getElementById('modal-formats-grid');
-    formatsGrid.innerHTML = '';
-    
-    formatData[state.activeCategory].forEach(fmt => {
-        const currentFmt = state.modalTarget === 'input' ? state.inputFormat : state.targetFormat;
-        const isSelected = currentFmt === fmt;
-        
-        const fmtBtn = document.createElement('button');
-        fmtBtn.innerText = fmt.toUpperCase();
-        fmtBtn.className = `p-3 rounded-xl text-xs font-bold transition-all text-center border ${isSelected ? 'bg-red-600 text-white border-red-600' : ''}`;
-        fmtBtn.style = isSelected ? '' : 'background-color: var(--bg-card); border-color: var(--border); color: var(--text-primary);';
-        fmtBtn.onclick = () => selectFormat(fmt);
-        formatsGrid.appendChild(fmtBtn);
-    });
-
-    formatModal.classList.remove('hidden');
-    setTimeout(() => {
-        modalInner.classList.remove('translate-y-full');
-    }, 10);
+  $('refresh-history').onclick = () => loadHistory();
+  $('clear-history').onclick = clearHistory;
+  $('encoder-start').onclick = startEncoderJob;
+  $('encoder-pause').onclick = () => control(state.encoder, state.encoder.can_resume ? 'resume' : 'pause');
+  $('encoder-cancel').onclick = () => control(state.encoder, 'cancel');
+  $('clear-source').onclick = () => {
+    discardNativeImport(state.encoder.inputId);
+    state.encoder = {};
+    $('pack-video').checked = false;
+    $('encoder-handoff').replaceChildren();
+    renderEncoder();
+  };
+  $('encoder-colab-open').onclick = () => handoff(false);
+  $('pack-video').onchange = renderQueue;
+  $('queue-colab').onclick = () => handoff(true);
+  document.querySelectorAll('#page-encoder select,#page-encoder input:not([type=file])').forEach(
+    (n) =>
+      (n.onchange = () => {
+        state.encoder.error = null;
+        renderEncoder();
+      }),
+  );
 }
-
-document.getElementById('input-format-btn').addEventListener('click', () => { openFormatModal('input'); });
-document.getElementById('output-format-btn').addEventListener('click', () => { openFormatModal('output'); });
-
-function closeFormatModal() {
-    modalInner.classList.add('translate-y-full');
-    setTimeout(() => {
-        formatModal.classList.add('hidden');
-    }, 300);
+window.batchConvOnNativeFilesImported = (files, rejected, section) => {
+  if (section === 'encoder') {
+    if (files[0]) analyze(files[0]);
+    files.slice(1).forEach((f) => discardNativeImport(f.import_id));
+    if (rejected) showToast(errorText('invalid_file'));
+  } else addFiles(files, rejected);
+};
+function compatible(item) {
+  return state.profiles.filter(
+    (p) => p.input_extensions.includes(item.extension) && item.file.size <= p.max_input_bytes,
+  );
 }
-
-function selectFormat(fmt) {
-    if (state.modalTarget === 'input') {
-        state.inputFormat = fmt;
-        document.getElementById('current-input-display').innerText = fmt === 'auto' ? (state.lang === 'ru' ? 'AUTO (Любой)' : 'AUTO (Any)') : fmt.toUpperCase();
-    } else {
-        state.targetFormat = fmt;
-        document.getElementById('current-output-display').innerText = fmt.toUpperCase();
+function reconcileProfile(item) {
+  const previous = item.profileId || item.unavailableId;
+  if (previous && !compatible(item).some((p) => p.id === previous)) {
+    item.unavailableId = previous;
+    item.profileId = '';
+    item.status = 'blocked';
+    item.error = 'profile_unavailable';
+    return;
+  }
+  if (!previous || item.unavailableId) choose(item, previous || '');
+}
+function choose(item, id = '') {
+  item.unavailableId = null;
+  const list = compatible(item);
+  const defaults = {
+    image: ['image_to_png', 'image_to_webp'],
+    video: ['video_mp4_h264_aac'],
+    audio: item.extension === '.wav' ? ['audio_to_flac', 'audio_to_mp3', 'audio_to_aac'] : ['audio_to_wav'],
+  };
+  const best = defaults[list[0]?.family]?.find((key) => list.some((p) => p.id === key));
+  item.profileId = id || best || (list[0]?.family === 'video' ? '' : list[0]?.id) || '';
+  item.error =
+    item.file.size > state.max
+      ? 'file_too_large'
+      : !list.length
+        ? 'unsupported_format'
+        : !item.profileId
+          ? 'profile_unavailable'
+          : null;
+  item.status = item.error ? 'blocked' : 'ready';
+  item.requestId = null;
+}
+function addFiles(files, rejected = 0) {
+  state.skipped += rejected;
+  for (const file of files) {
+    if (!file.size || state.items.length >= state.limit) {
+      discardNativeImport(file.import_id);
+      state.skipped++;
+      continue;
     }
-    closeFormatModal();
-    showToast(`${state.lang === 'ru' ? 'Выбран формат:' : 'Selected format:'} ${fmt.toUpperCase()}`);
+    const item = {
+      file,
+      extension: file.name.match(/\.[^.]+$/)?.[0].toLowerCase(),
+      localId: uid(),
+      nativeImportId: file.import_id,
+    };
+    choose(item);
+    state.items.push(item);
+  }
+  renderQueue();
 }
-
-const dropZone = document.getElementById('drop-zone');
-const fileInput = document.getElementById('file-input');
-const fileListContainer = document.getElementById('file-list');
-
-dropZone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
-
-function handleFiles(files) {
-    Array.from(files).forEach(file => {
-        state.files.push({
-            id: 'file_' + Math.random().toString(36).substr(2, 9),
-            file: file,
-            status: 'queued',
-            progress: 0,
-            estimatedMs: estimateFileDurationMs(file),
-            etaMs: estimateFileDurationMs(file),
-            resultUrl: null,
-            resultName: null
+const profileLabel = (p) => p.label.replace('16-bit', state.lang === 'ru' ? '16 бит' : '16-bit');
+function renderQueue() {
+  const items = state.items,
+    idle = items.filter((i) => !i.jobId),
+    ready = idle.filter((i) => i.profileId && !i.error);
+  $('empty-queue').hidden = !!items.length;
+  $('skipped').textContent = state.skipped ? t('converter.skipped', { count: state.skipped }) : '';
+  $('queue-count').textContent = items.length;
+  $('clear-button').disabled = !!state.packing || !!state.running || !items.length;
+  $('converter-provider').disabled = !!state.running || !!state.packing;
+  $('start-button').hidden = !!state.remote;
+  $('start-button').disabled = !!state.remote || !!state.running || !ready.length;
+  $('start-button').lastElementChild.textContent = items.length
+    ? t('converter.startReady', { count: ready.length })
+    : t('start');
+  const mix = $('pack-video');
+  $('pack-video-row').hidden = !state.remote || !state.encoder.inputId;
+  mix.disabled = !!state.packing || items.filter((i) => i.profileId).length >= state.limit;
+  if ($('pack-video-row').hidden || (mix.disabled && !state.packing)) mix.checked = false;
+  $('pack-name').textContent = state.encoder.originalName || '';
+  $('queue-colab').disabled =
+    !!state.running || !!state.packing || (!mix.checked && !items.some((i) => i.profileId));
+  $('zip-button').disabled = !!state.running || !items.some((i) => i.status === 'completed');
+  const common = $('profile-select');
+  const candidates = state.profiles.filter((p) => idle.some((i) => compatible(i).includes(p)));
+  common.replaceChildren(
+    new Option(t('converter.auto'), ''),
+    ...candidates.map((p) => new Option(profileLabel(p), p.id)),
+  );
+  common.disabled = !!state.running || !candidates.length;
+  if (idle.length && idle.every((i) => i.profileId === idle[0].profileId)) common.value = idle[0].profileId;
+  const list = $('file-list');
+  list.replaceChildren();
+  for (const i of items) {
+    const card = el('div', 'file-card'),
+      main = el('div', 'file-main'),
+      p = state.profiles.find((p) => p.id === i.profileId);
+    main.append(
+      el('strong', 'file-name', i.file.name),
+      el(
+        'span',
+        'file-meta',
+        formatSize(i.file.size) + ' · ' + t(i.reconnecting ? 'stage.reconnecting' : i.status),
+      ),
+    );
+    if (i.reconnect) main.append(el('p', 'hint', t('noLink')), action(t('retryLink'), i.reconnect));
+    if (i.error) main.append(el('p', 'hint', errorText(i.error)));
+    if (!i.jobId && compatible(i).length) {
+      const select = el('select', 'select-control item-profile');
+      select.setAttribute('aria-label', t('outputProfile') + ' · ' + i.file.name);
+      if (!p) select.append(new Option(t('converter.compatible'), ''));
+      compatible(i).forEach((opt) => select.append(new Option(profileLabel(opt), opt.id)));
+      select.value = i.profileId;
+      select.disabled = !!state.running;
+      select.onchange = () => {
+        choose(i, select.value);
+        renderQueue();
+      };
+      main.append(select);
+    }
+    if (p) {
+      const note = ['jpg', 'bmp'].includes(p.output)
+        ? 'flat'
+        : p.output === 'wav'
+          ? 'pcm'
+          : !['flac', 'png'].includes(p.output)
+            ? 'lossy'
+            : null;
+      main.append(
+        el(
+          'span',
+          'file-meta',
+          '→ ' +
+            (i.outputName || i.file.name.replace(/\.[^.]+$/, '.' + p.output)) +
+            (note ? ' · ' + t(note) : ''),
+        ),
+      );
+    }
+    card.append(el('span', 'file-icon', i.extension?.slice(1, 6) || '—'), main);
+    if (i.status === 'completed') card.append(action('↓', () => downloadItem(i.localId), 'remove-file'));
+    else if (state.running && Number.isFinite(i.progress))
+      card.append(el('span', 'file-status', number(i.progress) + '%'));
+    if (!state.running) {
+      if ((i.error || i.status === 'cancelled') && p)
+        main.append(
+          action(t('common.retry'), () => {
+            i.error = null;
+            i.jobId = null;
+            i.status = 'ready';
+            i.progress = null;
+            renderQueue();
+          }),
+        );
+      card.append(
+        action(
+          '×',
+          () => {
+            discardNativeImport(i.nativeImportId);
+            state.items = items.filter((x) => x !== i);
+            renderQueue();
+          },
+          'remove-file',
+        ),
+      );
+    }
+    for (const btn of card.querySelectorAll('.remove-file'))
+      btn.setAttribute(
+        'aria-label',
+        t(btn.textContent === '×' ? 'a11y.removeFile' : 'a11y.saveFile', { name: i.file.name }),
+      );
+    list.append(card);
+  }
+  const done = items.filter((i) => terminal(i.status));
+  $('progress-panel').hidden = !state.running && !done.length;
+  $('overall-value').textContent = done.length + ' / ' + items.filter((i) => i.status !== 'blocked').length;
+  $('overall-progress').value = items.length
+    ? items.reduce((a, i) => a + (terminal(i.status) ? 100 : i.progress || 0), 0) /
+      Math.max(1, items.filter((i) => i.status !== 'blocked').length)
+    : 0;
+  $('progress-stage').textContent = ['completed', 'failed', 'cancelled', 'blocked']
+    .map((s) => t(s) + ' ' + items.filter((i) => i.status === s).length)
+    .join(' · ');
+  const active = items.find((i) => i.can_pause || i.can_resume);
+  $('progress-eta').textContent = formatTime(active?.eta_seconds);
+  $('pause-button').disabled = !active;
+  $('pause-button').textContent = t(active?.can_resume ? 'resume' : 'pause');
+  $('cancel-button').disabled = !state.running;
+}
+async function control(item, action) {
+  if (!item.jobId || terminal(item.status)) return;
+  try {
+    await api('/api/jobs/' + item.jobId + '/control', { method: 'POST', json: { action } });
+  } catch (e) {
+    if (e.message !== 'invalid_transition') showToast(errorText(e.message));
+  }
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function postJob(path, options, item) {
+  item.requestId ||= uid();
+  for (let retry = 0; ; retry++) {
+    try {
+      return await api(path, { ...options, headers: { 'Idempotency-Key': item.requestId } });
+    } catch (e) {
+      if (e.status || retry >= 2) throw e;
+      await wait(500 * (retry + 1));
+    }
+  }
+}
+async function poll(item, render) {
+  let failures = 0;
+  while (!terminal(item.status)) {
+    try {
+      const job = await api('/api/jobs/' + item.jobId);
+      Object.assign(item, job, { outputName: job.output_name, error: job.error_code, reconnecting: false });
+      failures = 0;
+    } catch (e) {
+      if (e.status === 404) {
+        item.status = 'failed';
+        item.error = 'job_not_found';
+        break;
+      }
+      item.reconnecting = true;
+      failures++;
+      if (failures >= 4) {
+        await new Promise((resolve) => {
+          item.reconnect = resolve;
+          render();
         });
-    });
-    updateQueueUI();
-    showToast(`${translations[state.lang].toastAdded} ${files.length}`);
-}
-
-// PROMO & WARNING MODAL LOGIC
-const promoModal = document.getElementById('promo-modal');
-const dontShowCheckbox = document.getElementById('promo-dont-show');
-
-function checkPromoOnLoad() {
-    const hidePromo = localStorage.getItem('hide_promo_modal');
-    if (hidePromo !== 'true') {
-        promoModal.classList.remove('hidden');
+        item.reconnect = null;
+        failures = 0;
+      }
     }
+    render();
+    if (!terminal(item.status)) await wait(Math.min(5000, 500 * (failures + 1)));
+  }
+  item.requestId = null;
 }
-
-function closePromoModal() {
-    if (dontShowCheckbox.checked) {
-        localStorage.setItem('hide_promo_modal', 'true');
+async function startBatch() {
+  if (state.running) return;
+  state.running = true;
+  state.cancel = false;
+  renderQueue();
+  const polls = [];
+  try {
+    for (const i of state.items.filter((i) => !i.jobId && i.profileId && !i.error)) {
+      if (state.cancel) {
+        i.status = 'cancelled';
+        continue;
+      }
+      i.status = 'preparing';
+      renderQueue();
+      try {
+        const form = new FormData();
+        form.set('profile_id', i.profileId);
+        if (!i.nativeImportId) form.set('file', i.file);
+        const job = await postJob(
+          i.nativeImportId ? '/api/jobs/import' : '/api/jobs',
+          i.nativeImportId
+            ? {
+                method: 'POST',
+                json: {
+                  profile_id: i.profileId,
+                  original_name: i.file.name,
+                  import_id: i.nativeImportId,
+                  retain: true,
+                },
+              }
+            : { method: 'POST', body: form },
+          i,
+        );
+        i.jobId = job.job_id;
+        i.mime = state.profiles.find((p) => p.id === i.profileId).mime;
+        i.status = 'queued';
+        if (state.cancel) await control(i, 'cancel');
+        polls.push(poll(i, renderQueue));
+      } catch (e) {
+        i.status = 'failed';
+        i.error = e.message;
+      }
     }
-    promoModal.classList.add('hidden');
+    await Promise.all(polls);
+  } finally {
+    state.running = false;
+    renderQueue();
+  }
 }
-
-function updateQueueUI() {
-    document.getElementById('queue-count').innerText = state.files.length;
-    document.getElementById('start-btn').disabled = state.files.length === 0 || state.isConverting;
-    document.getElementById('clear-btn').disabled = state.files.length === 0 || state.isConverting;
-
-    if (state.files.length === 0) {
-        fileListContainer.innerHTML = `<div id="lang-queue-empty" class="text-center py-8 text-xs w-full" style="color: var(--text-secondary);">${translations[state.lang].queueEmpty}</div>`;
-        updateProgressHUD();
-        return;
-    }
-
-    fileListContainer.innerHTML = '';
-    state.files.forEach((item, index) => {
-        const el = document.createElement('div');
-        el.className = 'custom-card rounded-xl p-3 flex items-center justify-between text-xs w-full gap-2';
-
-        const queueEtaText = formatDuration(computeFileQueueEtaMs(index));
-        const progressText = `${Number.isFinite(item.progress) ? item.progress.toFixed(1) : '0.0'}%`;
-
-        let badge = `<span class="px-2 py-1 rounded-md bg-yellow-600/20 text-yellow-500 font-semibold flex-shrink-0">${translations[state.lang].statusQueued}</span>`;
-        if (item.status === 'processing') {
-            const processingLabel = state.isPaused ? translations[state.lang].statusPaused : translations[state.lang].statusConverting;
-            badge = `<span class="px-2 py-1 rounded-md bg-blue-600/20 text-blue-400 font-semibold flex-shrink-0">${processingLabel} ${progressText}</span>`;
-        } else if (item.status === 'success') {
-            badge = `<span class="px-2 py-1 rounded-md bg-emerald-600/20 text-emerald-500 font-semibold flex-shrink-0">${translations[state.lang].statusDone}</span>`;
-        }
-
-        const lineOne = item.status === 'processing'
-            ? `${formatFileSize(item.file.size)} • ${progressText}`
-            : formatFileSize(item.file.size);
-
-        const lineTwo = item.status === 'processing'
-            ? `${translations[state.lang].currentEtaLabel}: ${queueEtaText}`
-            : `${translations[state.lang].currentEtaLabel}: ${queueEtaText}`;
-
-        el.innerHTML = `
-            <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-                <span class="font-bold truncate block w-full break-all">${item.file.name}</span>
-                <span class="text-[10px]" style="color: var(--text-secondary);">${lineOne}</span>
-                <span class="text-[10px]" style="color: var(--text-secondary);">${lineTwo}</span>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-                ${badge}
-                ${item.status === 'success' ? `
-                    <button onclick="downloadSingle('${item.id}')" class="p-1.5 rounded-lg bg-emerald-600 text-white active:scale-90">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    </button>
-                ` : item.status === 'queued' ? `
-                    <button onclick="removeFile('${item.id}')" class="p-1.5 rounded-lg active:scale-90" style="background-color: var(--bg-card);"><svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
-                ` : `
-                    <div class="p-1.5 rounded-lg" style="background-color: var(--bg-card);">
-                        <svg class="w-4 h-4 text-red-500 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v4m0 8v4m8-8h-4M8 12H4m11.314-5.657l-2.828 2.828M9.514 14.485l-2.828 2.828m0-11.313l2.828 2.828m5.657 5.657l2.828 2.828"/></svg>
-                    </div>
-                `}
-            </div>
-        `;
-        fileListContainer.appendChild(el);
-    });
-
-    updateProgressHUD();
+async function loadEncoderCapabilities() {
+  try {
+    state.caps = await api('/api/encoder/capabilities');
+  } catch {
+    state.caps = { profiles: [], video_encoders: [], filters: [] };
+  }
+  renderEncoder();
 }
-
-function removeFile(id) {
-    const target = state.files.find(f => f.id === id);
-    if (target && target.resultUrl) {
-        try { URL.revokeObjectURL(target.resultUrl); } catch (_) {}
-        state.resultUrls.delete(target.resultUrl);
-    }
-    state.files = state.files.filter(f => f.id !== id);
-    updateQueueUI();
-    updateProgressHUD();
+const strictMode = () => ['encoder_lossless', 'encoder_remux'].includes($('encoder-mode').value);
+function encoderOptions() {
+  const options = { preserve_metadata: $('metadata').checked };
+  if (strictMode()) return options;
+  Object.assign(options, {
+    resolution: $('encoder-resolution').value,
+    quality_preset: $('encoder-quality').value,
+    speed_preset: $('encoder-speed').value,
+    fps: Number($('encoder-fps').value) || 'source',
+    audio_bitrate: Number($('encoder-audio').value),
+    hdr_to_sdr: $('encoder-hdr').checked,
+  });
+  if ($('encoder-mode').value === 'encoder_compress_target')
+    options.target_size_bytes = Math.round(Number($('encoder-target-size').value) * 1000000);
+  return options;
 }
-
-document.getElementById('clear-btn').addEventListener('click', () => {
-    cleanupCache();
-    state.files.forEach(item => {
-        if (item.resultUrl) {
-            try { URL.revokeObjectURL(item.resultUrl); } catch (_) {}
-        }
-    });
-    state.files = [];
-    resetConversionState();
-    updateQueueUI();
-    document.getElementById('progress-card').classList.add('hidden');
-    document.getElementById('zip-btn').classList.add('hidden');
-    showToast(translations[state.lang].toastCleared);
-});
-
-// DYNAMIC THRESHOLD PERFORMANCE WARNING LOGIC
-const warnModal = document.getElementById('warn-modal');
-const warnModalTitle = document.getElementById('warn-modal-title');
-const warnModalDesc = document.getElementById('warn-modal-desc');
-const warnModalIcon = document.getElementById('warn-modal-icon');
-
-const startBtn = document.getElementById('start-btn');
-const progressCard = document.getElementById('progress-card');
-const progressBar = document.getElementById('progress-bar');
-const progressPercent = document.getElementById('progress-percent');
-const progressStatus = document.getElementById('progress-status');
-
-
-startBtn.addEventListener('click', () => {
-    if (state.files.length === 0 || state.isConverting) return;
-
-    const maxSizeBytes = Math.max(...state.files.map(f => f.file.size));
-    const maxSizeMB = maxSizeBytes / (1024 * 1024);
-
-    if (maxSizeMB < 50) {
-        proceedConversion();
-        return;
+async function analyze(file) {
+  if (state.encoder.busy) {
+    discardNativeImport(file.import_id);
+    return;
+  }
+  discardNativeImport(state.encoder.inputId);
+  $('pack-video').checked = false;
+  const e = (state.encoder = { originalName: file.name, inputSize: file.size, analyzing: true });
+  $('encoder-hdr').checked = false;
+  $('legacy').checked = false;
+  $('encoder-handoff').replaceChildren();
+  renderEncoder();
+  try {
+    const form = new FormData();
+    if (!file.import_id) form.set('file', file);
+    const data = await api(
+      '/api/encoder/analyze' + (file.import_id ? '/import' : ''),
+      file.import_id
+        ? { method: 'POST', json: { import_id: file.import_id, original_name: file.name } }
+        : { method: 'POST', body: form },
+    );
+    if (state.encoder !== e) {
+      discardNativeImport(data.input_id);
+      return;
     }
-
-    let title = '';
-    let desc = '';
-    let iconColor = 'bg-yellow-600/10 text-yellow-500';
-    let svgIcon = `<svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
-
-    if (maxSizeMB >= 50 && maxSizeMB < 200) {
-        title = state.lang === 'ru' ? 'Крупный файл' : 'Large File Detected';
-        desc = state.lang === 'ru'
-            ? 'Один из ваших файлов крупнее обычного (более 50 МБ). Обработка полностью локальна, поэтому она может занять чуть больше времени в зависимости от оперативной памяти и свободного места на устройстве.'
-            : 'One of your files is larger than usual (over 50 MB). Processing is completely local, so it may take slightly longer depending on your available RAM and storage.';
-    } else if (maxSizeMB >= 200 && maxSizeMB < 700) {
-        title = state.lang === 'ru' ? 'Тяжёлая нагрузка' : 'Heavy Load Warning';
-        iconColor = 'bg-orange-600/10 text-orange-500';
-        desc = state.lang === 'ru'
-            ? 'Обнаружен файл размером более 200 МБ. Локальная конвертация вызовет заметную нагрузку на процессор вашего телефона, возможен умеренный нагрев батареи. Рекомендуется не закрывать вкладку браузера.'
-            : 'A file larger than 200 MB detected. Local encoding will trigger noticeable CPU load on your phone; moderate battery warming is possible. We recommend keeping the active browser tab open.';
-    } else if (maxSizeMB >= 700 && maxSizeMB < 2048) {
-        title = state.lang === 'ru' ? 'Высокая нагрузка CPU & RAM' : 'Extreme Resource Load';
-        iconColor = 'bg-red-600/10 text-red-500';
-        desc = state.lang === 'ru'
-            ? 'Файл очень крупный (более 700 МБ). При локальной обработке будет задействован максимальный ресурс процессора, оперативной памяти и батареи устройства. Закройте другие фоновые приложения.'
-            : 'Extremely large file (over 700 MB). Local processing will consume maximum CPU, RAM, and battery resources on your device. Please close other heavy background apps before continuing.';
+    e.analysis = data.analysis;
+    e.inputId = data.input_id;
+    e.originalName = data.original_name;
+  } catch (err) {
+    e.error = err.message;
+    discardNativeImport(file.import_id);
+  } finally {
+    e.analyzing = false;
+    renderEncoder();
+  }
+}
+function renderEncoder() {
+  const e = state.encoder,
+    c = state.caps,
+    a = e.analysis,
+    v = a?.video;
+  const mode = $('encoder-mode').value,
+    strict = strictMode(),
+    target = mode === 'encoder_compress_target';
+  const legacy = c && !c.video_encoders.includes('libx264') && !strict;
+  const remote = $('encoder-provider').value === 'colab_notebook';
+  const lock = !!e.busy;
+  $('encoder-provider-badge').textContent = t(remote ? 'encoderColab' : 'local');
+  $('encoder-provider-note').textContent = t(remote ? 'encoderColabHint' : 'encoderLocalHint');
+  $('encoder-mode-description').textContent = t(
+    {
+      encoder_compatibility: 'm1',
+      encoder_compress_target: 'encoderTargetNote',
+      encoder_compress_quality: 'm2',
+      encoder_lossless: 'm4',
+      encoder_remux: 'm5',
+    }[mode],
+  );
+  $('encoder-analysis-panel').hidden = !e.originalName;
+  $('encoder-analysis-status').textContent = t(
+    e.analyzing ? 'encoderAnalysing' : a ? 'encoder.ready' : e.inputId ? 'encoder.fileReady' : 'failed',
+  );
+  $('encoder-file-size').textContent = formatSize(e.inputSize);
+  const grid = $('encoder-analysis-grid');
+  grid.replaceChildren();
+  if (e.originalName) {
+    const metrics = [
+      ['file', e.originalName],
+      ['size', formatSize(e.inputSize)],
+    ];
+    if (v)
+      metrics.push(
+        ['encoder.resolution', v.display_width + ' × ' + v.display_height],
+        ['encoder.codec', v.codec],
+        ['encoder.frameRate', v.avg_frame_rate || v.fps],
+        ['encoder.duration', formatTime(a.duration_seconds)],
+        ['encoder.bitDepth', v.bit_depth],
+        ['encoder.orientation', v.rotation + '°'],
+        ['tracks', a.audio.map((s) => s.codec).join(', ') || t('encoder.silent')],
+        ['subs', String(a.subtitle_count)],
+      );
+    for (const [label, value] of metrics) {
+      const cell = el('div', 'encoder-metric');
+      cell.append(el('span', '', t(label)), el('strong', '', value || '—'));
+      grid.append(cell);
+    }
+  }
+  const warnings = $('encoder-analysis-warnings');
+  warnings.replaceChildren();
+  for (const w of a?.warnings || []) {
+    if (strict && w !== 'subtitle_tracks_require_explicit_handling') continue;
+    warnings.append(el('li', '', errorText(w)));
+  }
+  for (const node of document.querySelectorAll('#page-encoder input,#page-encoder select'))
+    node.disabled = lock;
+  $('clear-source').disabled = lock;
+  $('encoder-target-wrap').hidden = !target;
+  $('encoder-hdr-row').hidden = strict;
+  $('legacy-row').hidden = !legacy || remote;
+  for (const id of ['resolution', 'quality', 'speed', 'fps', 'audio'])
+    $('encoder-' + id).disabled =
+      lock ||
+      strict ||
+      (id === 'quality' && target) ||
+      (id === 'speed' && legacy && !remote) ||
+      (id === 'audio' && a && !a.audio.length);
+  const options = encoderOptions();
+  let reason = null;
+  const type = {
+    encoder_lossless: 'lossless',
+    encoder_remux: 'remux',
+    encoder_compatibility: 'compatibility',
+    encoder_compress_quality: 'quality',
+    encoder_compress_target: 'target_size',
+  }[mode];
+  if (c && !remote) {
+    if (!c.profiles.some((p) => p.mode === type || p.mode === type + '_limited'))
+      reason = 'profile_unavailable';
+    else if (e.inputId && !a) reason = 'analysis_unavailable';
+    else if (
+      mode === 'encoder_lossless' &&
+      (v?.rotation || a?.subtitle_count || a?.audio.some((x) => /^fl|^dbl/.test(x.sample_fmt)))
+    )
+      reason = 'lossless_profile_unavailable';
+    else if (a?.is_hdr && !strict)
+      reason = !options.hdr_to_sdr
+        ? 'hdr_requires_explicit_policy'
+        : !['zscale', 'tonemap'].every((f) => c.filters.includes(f))
+          ? 'hdr_tonemap_unavailable'
+          : null;
+  }
+  let hint = !c
+    ? t('encoderChecking')
+    : remote
+      ? t('colab.manual')
+      : strict
+        ? type === 'remux'
+          ? 'MKV · ' + t('encoderModeRemux')
+          : 'FFV1 / FLAC'
+        : legacy
+          ? 'MPEG-4 Part 2 / AAC'
+          : 'MP4 · H.264 / AAC';
+  if (!strict && !target && !remote && c)
+    hint += legacy
+      ? ' · q:v ' + { maximum: 2, high: 3, balanced: 5, smaller: 7 }[options.quality_preset]
+      : ' · CRF ' + { maximum: 18, high: 20, balanced: 23, smaller: 27 }[options.quality_preset];
+  if (target) {
+    if (!$('encoder-target-size').checkValidity() || !options.target_size_bytes)
+      reason = 'invalid_target_size';
+    else if (a?.duration_seconds) {
+      const rate =
+        Math.floor((options.target_size_bytes * 8 * 0.985) / a.duration_seconds) -
+        (a.audio.length ? options.audio_bitrate : 0);
+      if (rate < 100000) reason = 'target_size_impossible_audio_budget';
+      else
+        hint +=
+          ' · ' +
+          number(rate / 1000) +
+          (state.lang === 'ru' ? ' кбит/с' : ' kbps') +
+          (rate < 900000 ? ' · ' + errorText('target_size_too_aggressive') : '');
+    } else if (a && !remote) reason = 'duration_unknown_target_size_unavailable';
+  }
+  $('encoder-capability-note').textContent = hint + (reason ? ' · ' + errorText(reason) : '');
+  $('encoder-start').disabled =
+    lock || !e.inputId || !c || !!reason || (!!legacy && !$('legacy').checked) || remote;
+  $('encoder-start').textContent = t(e.jobId && !lock ? 'common.retryJob' : 'encoderStart');
+  $('encoder-colab-open').disabled = lock || !e.inputId || !!state.packing;
+  $('attempt-note').textContent = e.error
+    ? errorText(e.error)
+    : e.reconnecting
+      ? t('stage.reconnecting')
+      : e.status
+        ? t(e.status)
+        : '';
+  if (e.reconnect)
+    $('attempt-note').replaceChildren(el('span', '', t('noLink')), action(t('retryLink'), e.reconnect));
+  $('encoder-progress-panel').hidden = !e.status;
+  if (Number.isFinite(e.progress)) $('encoder-progress').value = e.progress;
+  else $('encoder-progress').removeAttribute('value');
+  $('encoder-progress-value').textContent = Number.isFinite(e.progress) ? number(e.progress) + '%' : '—';
+  $('encoder-progress-stage').textContent = t(
+    {
+      encoding_pass1: 'stage.encoding_pass1',
+      encoding_pass2: 'stage.encoding_pass2',
+      verifying: 'stage.verifying_output',
+    }[e.stage] ||
+      e.stage ||
+      e.status ||
+      'waiting',
+  );
+  $('encoder-progress-eta').textContent = formatTime(e.eta_seconds);
+  $('encoder-pause').disabled = !(e.can_pause || e.can_resume);
+  $('encoder-pause').textContent = t(e.can_resume ? 'resume' : 'pause');
+  $('encoder-cancel').disabled = !e.can_cancel;
+  const result = $('encoder-result');
+  result.replaceChildren();
+  result.hidden = !e.results?.length;
+  for (const r of e.results || []) {
+    const m = r.result_metadata;
+    result.append(
+      el(
+        'strong',
+        '',
+        r.outputName + ' · ' + m.output.width + ' × ' + m.output.height + ' · ' + m.output.codec,
+      ),
+      el('p', '', comparison(m)),
+      action(t('common.save'), () => saveResult(r.jobId, r.outputName)),
+    );
+  }
+}
+async function startEncoderJob() {
+  const e = state.encoder;
+  if (e.busy || $('encoder-start').disabled) return;
+  const payload = {
+    input_id: e.inputId,
+    original_name: e.originalName,
+    job_type: $('encoder-mode').value,
+    options: encoderOptions(),
+    allow_mpeg4: $('legacy').checked,
+  };
+  const fingerprint = JSON.stringify(payload);
+  if (fingerprint !== e.fingerprint) e.requestId = null;
+  Object.assign(e, {
+    busy: true,
+    status: 'preparing',
+    stage: null,
+    error: null,
+    progress: null,
+    fingerprint,
+  });
+  renderEncoder();
+  try {
+    const data = await postJob('/api/encoder/jobs', { method: 'POST', json: payload }, e);
+    e.jobId = data.job_id;
+    e.status = 'queued';
+    await poll(e, renderEncoder);
+    if (e.status === 'completed')
+      (e.results ||= []).unshift({
+        jobId: e.jobId,
+        outputName: e.outputName,
+        result_metadata: e.result_metadata,
+      });
+  } catch (err) {
+    e.error = err.message;
+    e.status = 'failed';
+  } finally {
+    e.busy = false;
+    renderEncoder();
+  }
+}
+function saveResult(id, name) {
+  const mime =
+    state.localProfiles.find((p) => name.toLowerCase().endsWith('.' + p.output))?.mime ||
+    {
+      mkv: 'video/x-matroska',
+      mp4: 'video/mp4',
+      webm: 'video/webm',
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      bmp: 'image/bmp',
+      webp: 'image/webp',
+      flac: 'audio/flac',
+      wav: 'audio/wav',
+      mp3: 'audio/mpeg',
+      aac: 'audio/aac',
+      ogg: 'audio/ogg',
+    }[name.split('.').pop().toLowerCase()] ||
+    'application/octet-stream';
+  if (bridge) bridge.exportResult(id, name, mime);
+  else browserDownload('/api/jobs/' + id + '/result', name).catch((e) => showToast(errorText(e.message)));
+}
+async function loadHistory(before = '') {
+  const list = $('history-list'),
+    seq = (state.historySeq = uid());
+  try {
+    const result = await api(
+      '/api/history?limit=50' + (before ? '&before=' + encodeURIComponent(before) : ''),
+    );
+    if (state.historySeq !== seq) return;
+    if (!before) list.replaceChildren();
+    $('next-page')?.remove();
+    if (!result.items.length && !before) list.append(el('div', 'empty-state', t('noHistory')));
+    for (const r of result.items) {
+      const card = el('div', 'history-card'),
+        copy = el('div', 'history-copy');
+      copy.append(
+        el('strong', '', r.output_name || r.original_name),
+        el('span', '', t(r.status) + ' · ' + formatSize(r.output_bytes)),
+      );
+      if (r.error_code) copy.append(el('span', '', errorText(r.error_code)));
+      if (r.result_metadata?.input) copy.append(el('span', '', comparison(r.result_metadata)));
+      card.append(copy);
+      if (r.result_available)
+        card.append(action(t('common.save'), () => saveResult(r.job_id, r.output_name)));
+      list.append(card);
+    }
+    if (result.next_cursor) {
+      const next = action(t('more'), () => loadHistory(result.next_cursor));
+      next.id = 'next-page';
+      list.append(next);
+    }
+  } catch (e) {
+    showToast(errorText(e.message));
+  }
+}
+async function clearHistory() {
+  if (!window.confirm(t('confirmClearHistory'))) return;
+  try {
+    await api('/api/history/terminal', { method: 'DELETE' });
+    for (const i of state.items) if (terminal(i.status)) discardNativeImport(i.nativeImportId);
+    state.items = state.items.filter((i) => !terminal(i.status));
+    state.encoder.results = [];
+    renderEncoder();
+    renderQueue();
+    await loadHistory();
+  } catch (e) {
+    showToast(errorText(e.message));
+  }
+}
+async function handoff(queue) {
+  if (state.packing) return;
+  state.packing = true;
+  const region = $(queue ? 'queue-handoff' : 'encoder-handoff'),
+    e = state.encoder;
+  region.replaceChildren(el('p', 'hint', t('export.saving')));
+  renderEncoder();
+  renderQueue();
+  try {
+    let response;
+    if (queue) {
+      const form = new FormData();
+      const items = state.items
+        .filter((i) => i.profileId)
+        .map((i, k) => {
+          if (!i.nativeImportId) form.append(String(k), i.file);
+          return { name: i.file.name, import_id: i.nativeImportId, profile_id: i.profileId };
+        });
+      if (state.remote && $('pack-video').checked && e.inputId) {
+        items.push({
+          name: e.originalName,
+          import_id: e.inputId,
+          job_type: $('encoder-mode').value,
+          options: encoderOptions(),
+        });
+      }
+      form.append('request', JSON.stringify({ items, locale: state.lang }));
+      response = await api('/api/handoffs/colab', { method: 'POST', body: form });
     } else {
-        title = state.lang === 'ru' ? 'Критический размер!' : 'Critical File Size!';
-        iconColor = 'bg-red-700/20 text-red-600';
-        desc = state.lang === 'ru'
-            ? 'Экстремально большой файл (более 2 ГБ)! Локальная конвертация в браузере требует огромного запаса ОЗУ и свободного места. На слабых или старых телефонах процесс может работать нестабильно или аварийно завершиться.'
-            : 'Extremely massive file (over 2 GB)! Local browser-based conversion requires huge amounts of RAM and free storage. This process may be unstable or crash on budget/older mobile devices.';
+      response = await api('/api/encoder/colab-manifest', {
+        method: 'POST',
+        json: {
+          input_id: e.inputId,
+          original_name: e.originalName,
+          job_type: $('encoder-mode').value,
+          options: encoderOptions(),
+        },
+      });
     }
-
-    warnModalTitle.innerText = title;
-    warnModalDesc.innerText = desc;
-    warnModalIcon.className = `w-16 h-16 rounded-2xl flex items-center justify-center ${iconColor}`;
-    warnModalIcon.innerHTML = svgIcon;
-    warnModal.classList.remove('hidden');
+    const notebook = await fetch('/api/handoffs/colab/notebook', { headers: { 'X-App-Token': state.token } });
+    if (!notebook.ok) throw new Error('encoder_notebook_unavailable');
+    const text = await notebook.text(),
+      manifest = JSON.stringify(response.manifest, null, 2);
+    if (response.notebook_sha256) {
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      if (
+        Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('') !==
+        response.notebook_sha256
+      )
+        throw new Error('notebook_mismatch');
+    }
+    if (!queue && e !== state.encoder) {
+      state.packing = false;
+      return;
+    }
+    region.replaceChildren(el('p', 'hint', t('encoderColabHow')));
+    region.firstElementChild.dataset.i18n = 'encoderColabHow';
+    const open = action(t('confirmed'), () => {
+      if (!window.confirm(t('confirmFiles'))) return;
+      if (bridge) bridge.openColabNotebook();
+      else window.open('https://colab.research.google.com/', '_blank', 'noopener,noreferrer');
+    });
+    if (bridge) {
+      open.disabled = true;
+      window.batchConvHandoffSaved = (ok) => {
+        open.disabled = !ok;
+        region.prepend(el('p', 'hint', ok ? t('savedPair') : errorText('handoff_partial')));
+        state.packing = false;
+        renderQueue();
+        renderEncoder();
+      };
+      bridge.saveColabHandoff(manifest, text);
+    } else {
+      for (const [name, content] of [
+        ['BatchConv.ipynb', text],
+        ['BatchConv.json', manifest],
+      ]) {
+        region.append(
+          action(name, () => {
+            const a = el('a', '');
+            a.href = URL.createObjectURL(new Blob([content]));
+            a.download = name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+            showToast(t('export.browser'));
+          }),
+        );
+      }
+    }
+    open.dataset.i18n = 'confirmed';
+    region.append(open);
+  } catch (err) {
+    region.replaceChildren(el('p', 'hint', errorText(err.message)));
+    state.packing = false;
+  } finally {
+    if (!bridge) state.packing = false;
+    renderQueue();
+    renderEncoder();
+  }
+}
+async function refreshLocalProfiles() {
+  if (state.refreshing || state.running || state.packing || state.remote) return;
+  state.refreshing = true;
+  try {
+    const data = await api('/api/formats');
+    if (state.running || state.packing || state.remote) return;
+    state.localProfiles = data.profiles.filter((p) => p.enabled);
+    state.profiles = state.localProfiles;
+    $('runtime').textContent = JSON.stringify(data.runtime, null, 2);
+    $('supported-inputs').textContent = [...new Set(state.profiles.flatMap((p) => p.input_extensions))]
+      .sort()
+      .join(' · ');
+    for (const i of state.items) {
+      if (!i.jobId && ['blocked', 'ready'].includes(i.status)) reconcileProfile(i);
+    }
+    renderQueue();
+  } catch (err) {
+    showToast(errorText(err.message));
+  } finally {
+    state.refreshing = false;
+  }
+}
+window.batchConvResume = () => {
+  if (!state.token || !state.localProfiles) return;
+  if (!$('page-history').hidden) loadHistory();
+  for (const i of [...state.items, state.encoder]) i.reconnect?.();
+  loadEncoderCapabilities();
+  return refreshLocalProfiles();
+};
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) window.batchConvResume();
 });
-
-function cancelConversion() {
-    warnModal.classList.add('hidden');
-    state.isConverting = false;
-    startBtn.disabled = false;
-    document.getElementById('clear-btn').disabled = false;
-}
-
-function togglePauseConversion() {
-    if (!state.isConverting) return;
-    if (state.isPaused) {
-        const now = Date.now();
-        state.totalPausedMs += now - state.pauseStartedAt;
-        state.filePausedMs += now - state.filePauseStartedAt;
-        state.isPaused = false;
-        state.pauseStartedAt = 0;
-        state.filePauseStartedAt = 0;
-        updateProgressHUD();
-        updateQueueUI();
-        return;
-    }
-
-    state.isPaused = true;
-    state.pauseStartedAt = Date.now();
-    state.filePauseStartedAt = Date.now();
-    updateProgressHUD();
-    updateQueueUI();
-}
-
-function cancelOngoingConversion() {
-    if (!state.isConverting) return;
-    state.cancelRequested = true;
-    if (state.isPaused) {
-        const now = Date.now();
-        state.totalPausedMs += now - state.pauseStartedAt;
-        state.filePausedMs += now - state.filePauseStartedAt;
-        state.isPaused = false;
-        state.pauseStartedAt = 0;
-        state.filePauseStartedAt = 0;
-    }
-    updateProgressHUD();
-    updateQueueUI();
-}
-
-function waitWhilePaused() {
-    return new Promise(resolve => {
-        const tick = () => {
-            if (!state.isPaused || state.cancelRequested) {
-                resolve();
-                return;
-            }
-            setTimeout(tick, 90);
-        };
-        tick();
-    });
-}
-
-async function processCurrentFile(item, index) {
-    state.activeFileIndex = index;
-    state.fileStartTime = Date.now();
-    state.filePausedMs = 0;
-    state.filePauseStartedAt = 0;
-    item.status = 'processing';
-    item.progress = 0;
-    item.etaMs = item.estimatedMs || estimateFileDurationMs(item.file);
-    updateQueueUI();
-    updateProgressHUD();
-
-    const estimatedMs = item.estimatedMs || estimateFileDurationMs(item.file);
-    const tickMs = 85;
-
-    while (item.progress < 100 && !state.cancelRequested) {
-        if (state.isPaused) {
-            await waitWhilePaused();
-            if (state.cancelRequested) break;
-            continue;
-        }
-
-        const activeMs = getActiveFileElapsedMs();
-        const nextProgress = Math.min(99.9, (activeMs / estimatedMs) * 100);
-        item.progress = Math.max(item.progress, nextProgress);
-        item.etaMs = Math.max(0, estimatedMs - activeMs);
-        updateQueueUI();
-        updateProgressHUD();
-
-        if (item.progress >= 99.9) {
-            break;
-        }
-
-        await sleep(tickMs);
-    }
-
-    if (state.cancelRequested) {
-        item.status = 'queued';
-        item.progress = 0;
-        item.etaMs = estimatedMs;
-        updateQueueUI();
-        updateProgressHUD();
-        return false;
-    }
-
-    item.progress = 100;
-    item.etaMs = 0;
-    item.status = 'success';
-    item.resultUrl = URL.createObjectURL(item.file);
-    state.resultUrls.add(item.resultUrl);
-    item.resultName = item.file.name.substring(0, item.file.name.lastIndexOf('.')) + '.' + state.targetFormat;
-
-    state.completedCount += 1;
-    addToHistory(item);
-    updateQueueUI();
-    updateProgressHUD();
-    return true;
-}
-
-async function proceedConversion() {
-    warnModal.classList.add('hidden');
-
-    if (state.files.length === 0 || state.isConverting) return;
-
-    state.isConverting = true;
-    state.isPaused = false;
-    state.cancelRequested = false;
-    state.activeFileIndex = -1;
-    state.totalStartTime = Date.now();
-    state.totalPausedMs = 0;
-    state.pauseStartedAt = 0;
-    state.fileStartTime = 0;
-    state.filePausedMs = 0;
-    state.filePauseStartedAt = 0;
-    state.completedCount = state.files.filter(f => f.status === 'success').length;
-    state.processingTotalMs = state.files.reduce((total, file) => total + (file.estimatedMs || estimateFileDurationMs(file.file)), 0);
-
-    startBtn.disabled = true;
-    document.getElementById('clear-btn').disabled = true;
-    document.getElementById('progress-card').classList.remove('hidden');
-    syncProgressControls();
-    updateQueueUI();
-    updateProgressHUD();
-
-    let successCount = 0;
-
-    for (let i = 0; i < state.files.length; i++) {
-        const item = state.files[i];
-        if (item.status === 'success') {
-            successCount += 1;
-            continue;
-        }
-
-        const ok = await processCurrentFile(item, i);
-        if (!ok) {
-            break;
-        }
-
-        successCount += 1;
-    }
-
-    if (state.cancelRequested) {
-        state.isConverting = false;
-        state.cancelRequested = false;
-        document.getElementById('clear-btn').disabled = false;
-        syncProgressControls();
-        updateQueueUI();
-        updateProgressHUD();
-        showToast(state.lang === 'ru' ? 'Конвертация отменена' : 'Conversion canceled');
-        return;
-    }
-
-    state.isConverting = false;
-    document.getElementById('clear-btn').disabled = false;
-    document.getElementById('zip-btn').classList.remove('hidden');
-    syncProgressControls();
-    updateQueueUI();
-    updateProgressHUD();
-    showToast(`${translations[state.lang].toastDone} ${successCount}`);
-}
-function downloadSingle(id) {
-    const item = state.files.find(f => f.id === id);
-    if (item && item.resultUrl) {
-        const a = document.createElement('a');
-        a.href = item.resultUrl;
-        a.download = item.resultName;
-        a.click();
-    }
-}
-
-document.getElementById('zip-btn').addEventListener('click', async () => {
-    const zip = new JSZip();
-    state.files.filter(f => f.status === 'success').forEach(f => {
-        zip.file(f.resultName, f.file);
-    });
-    const content = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(content);
-    state.zipUrls.add(url);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `BatchConv_Mobile_${Date.now()}.zip`;
-    a.click();
-    setTimeout(() => {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        state.zipUrls.delete(url);
-    }, 3000);
-    showToast(state.lang === 'ru' ? 'ZIP готов' : 'ZIP ready');
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) window.batchConvResume();
 });
-
-const historyItems = [];
-
-function addToHistory(item) {
-    if (historyItems.some(h => h.id === item.id)) return;
-    
-    historyItems.unshift({
-        id: item.id,
-        resultName: item.resultName,
-        targetFormat: state.targetFormat
-    });
-    updateHistoryUI();
-}
-
-function updateHistoryUI() {
-    const historyList = document.getElementById('history-list');
-    if (historyItems.length === 0) {
-        historyList.innerHTML = `<div id="lang-hist-empty" class="text-center py-12 text-xs w-full" style="color: var(--text-secondary);">${translations[state.lang].histEmpty}</div>`;
-        return;
-    }
-
-    historyList.innerHTML = '';
-    historyItems.forEach(item => {
-        const el = document.createElement('div');
-        el.className = 'custom-card rounded-xl p-3 flex items-center justify-between text-xs w-full gap-2';
-
-        el.innerHTML = `
-            <div class="flex flex-col min-w-0 flex-1">
-                <span class="font-bold truncate block w-full break-all">${item.resultName}</span>
-                <span class="text-[10px]" style="color: var(--text-secondary);">${state.lang === 'ru' ? 'Формат' : 'Format'}: ${item.targetFormat.toUpperCase()}</span>
-            </div>
-            <span class="text-emerald-500 font-bold flex-shrink-0 ml-2">OK</span>
-        `;
-        historyList.appendChild(el);
-    });
-}
-
-function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.classList.remove('opacity-0');
-    t.classList.add('opacity-100');
-    setTimeout(() => {
-        t.classList.remove('opacity-100');
-        t.classList.add('opacity-0');
-    }, 2500);
-}
-
-applyLanguage(state.lang);
-checkPromoOnLoad();
-window.addEventListener('beforeunload', () => cleanupCache());
+init().catch(() => {
+  if (I18N) showToast(errorText('startup_failed'));
+});
