@@ -9,7 +9,7 @@
 | ID | Приоритет | Статус | Требование | Доказательства или контроль | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | CI-01 | P0 | VERIFIED | Устранить 19 ошибок Ruff в Python и notebook (04). | Ruff, QA-002…003 | После правок повторять генерацию и линтер |
-| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 133 теста без пропусков | Сохранять lock и контроль пропусков при обновлениях |
+| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 143 теста без пропусков | Сохранять lock и контроль пропусков при обновлениях |
 | CI-03 | P0 | VERIFIED | Переписать сборку SQL в HistoryDatabase, проверить миграции и Bandit (05). | QA-006, QA-100, test_migration_preserves_v1_and_rolls_back | Проверено в SQLite на ПК. Обновление Android отдельно в REL-01 |
 | SEC-01 | P0 | BLOCKED | Проверить предупреждение ImageMath, закрыть выбор декодеров и ввести проверку зависимостей (06). | QA-007…008, [ПК](docs/evidence/actions-8/desktop-audit.json) и [APK](docs/evidence/actions-8/android-audit.json) №8 | KI-01. Нужна исправленная версия и повторный аудит |
 | SEC-02 | P0 | IMPLEMENTED | Обновить реальный Android-рецепт Pillow, проверить ARM64-модули и их версии (07). | APK, SBOM, _imaging, _webp | KI-02. После чистой сборки проверить импорт на устройстве ARM64 |
@@ -43,7 +43,7 @@
 | ID | Приоритет | Статус | Требование | Проверки | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | ADD-01 | P1 | IMPLEMENTED | Автоматический размер исходника и отдельный выбор результата | test_size_preview_matches_plan, test_new_resolution_real_output_and_colab, scripts.ui_check | Подтвердить APK на устройстве и ручную сессию Colab |
-| ADD-02 | P1 | IMPLEMENTED | Боковая навигация и точные адреса GitHub и Telegram | scripts.ui_addendum, test_only_project_links_from_an_explicit_android_gesture | KI-02. Проверить внешние приложения, возврат и кнопку Назад на Android |
+| ADD-02 | P1 | IMPLEMENTED | Боковая навигация и точные адреса GitHub и Telegram | scripts.ui_addendum, ProjectLinkTest.java, test_only_project_links_from_an_explicit_android_gesture | KI-02. Проверить внешние приложения, отсутствие обработчика, копирование и возврат на Android |
 | ADD-03 | P1 | IMPLEMENTED | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, scripts.ui_addendum, 46 карточек и 56 файлов | KI-02. Проверить чтение в WebView без сети, правовая проверка KI-03 |
 | ADD-04 | P1 | IMPLEMENTED | Приветственное окно с запоминанием выбора | scripts.ui_addendum, повторный запуск, модель смены порта, отмена отключения | KI-02. Проверить SharedPreferences после перезапуска процесса |
 
@@ -68,7 +68,7 @@
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №7 и №8, 133 из 133 |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №9, 143 из 143 · [отчёт](docs/evidence/actions-9.xml) |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |

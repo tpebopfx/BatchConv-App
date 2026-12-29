@@ -263,7 +263,7 @@ def main() -> int:
         if not expected.issubset({Path(p).name for p in libraries}):
             raise SystemExit("Missing media libraries")
         classes = b"".join(archive.read(n) for n in archive.namelist() if n.endswith(".dex"))
-        for cls in (b"BatchConvBridge;", b"BatchConvWebViewClient;", b"DocumentTransfers;"):
+        for cls in (b"BatchConvBridge;", b"BatchConvWebViewClient;", b"DocumentTransfers;", b"ProjectLink;"):
             if cls not in classes:
                 raise SystemExit("Missing bridge class")
         if not libraries:

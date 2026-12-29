@@ -1,5 +1,9 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## §10.3 · Если нет браузера
+
+База `609f2d8`. Дополнены ProjectLink.java, BatchConvBridge.java, BatchConvWebViewClient.java, ui/app.js, проверка APK, тесты Java и Python, документация, матрица и трекер. javac c API 36, scripts/test_transfers.sh и 7 профильных тестов прошли. Временная модель Android на JVM проверила три ссылки, шесть отказов, выбор языка и темы, запись в буфер после нажатия и проверку значений hideWelcome. Для базы [№9](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812) пройдены [143 теста](docs/evidence/actions-9.xml), Chromium и минимальная установка, аудит ПК выявил KI-01. Локальные JUnit FFmpeg 6 и 7 содержат те же 143 успешных случая. Общая оболочка вернула 1. Локальный APK 609f2d8 с повторным использованием нативных библиотек прошёл проверку 56 текстов. Дождаться итога №9, отдельно повторить регрессию и Actions с новой обработкой ссылок. KI-02 требует устройство. [Дополнение №1](docs/TECHNICAL_SPEC.md).
+
 ## ADD-02…04 · Меню, лицензии и приветствие
 
 База `e0a21d3`. Обновлены ui, BatchConvBridge.java, BatchConvWebViewClient.java, scripts/quality.sh, три сценария ui_*, tests/test_frontend_security.py, трекер, CONTRIBUTING.md и DECISIONS.md. Пройдены три сценария Chromium, включая 46 карточек, повтор при 503, RU/EN, две темы, ширину 320 и 768 px, модель двух портов. Пройдены 8 тестов безопасности и каталога, javac --release 8, bash scripts/test_transfers.sh, Ruff, node --check и actionlint. Далее полный pytest, диагностика APK и GitHub Actions. Проверки на физическом устройстве открыты. [Дополнение №1](docs/TECHNICAL_SPEC.md).

@@ -1276,7 +1276,7 @@ async function handoff(queue) {
     const open = action(t('confirmed'), () => {
       if (!window.confirm(t('confirmFiles'))) return;
       if (bridge) bridge.openColabNotebook();
-      else window.open('https://colab.research.google.com/', '_blank', 'noopener,noreferrer');
+      else window.open('https://colab.research.google.com/#create=true', '_blank', 'noopener,noreferrer');
     });
     if (bridge) {
       saveHandoffPair(region, open, manifest, text);

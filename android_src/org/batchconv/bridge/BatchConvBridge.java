@@ -42,7 +42,6 @@ import java.util.regex.Pattern;
 public final class BatchConvBridge extends WebChromeClient implements PythonActivity.ActivityResultListener {
     private int pickerCode = -1;
     private static final int MAX_TEXT_EXPORT_BYTES = 256 * 1024;
-    private static final String COLAB_NOTEBOOK_URL = "https://colab.research.google.com/#create=true";
     private static final Pattern SAFE_ID = Pattern.compile("^[a-f0-9]{32}$");
     private static final int MAX_IMPORT_FILES = 20;
     private static final long MAX_IMPORT_FILE_BYTES = 500L * 1024L * 1024L;
@@ -286,12 +285,7 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     @JavascriptInterface
     public void openColabNotebook() {
         activity.runOnUiThread(() -> {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(COLAB_NOTEBOOK_URL));
-                activity.startActivity(intent);
-            } catch (Exception error) {
-                showToast("No browser is available to open Google Colab.");
-            }
+            if (!closed) BatchConvWebViewClient.openExternal(activity, ProjectLink.COLAB);
         });
     }
 
@@ -557,7 +551,6 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
             case "File saved.": return "Файл сохранён.";
             case "Invalid archive.": return "Архив недоступен.";
             case "Invalid conversion result.": return "Результат недоступен.";
-            case "No browser is available to open Google Colab.": return "Не найден браузер для Colab.";
             case "Save failed. Check the destination for a partial file.": return "Ошибка сохранения. Проверь, не остался ли неполный файл.";
             case "Could not remove an incomplete download.": return "Не удалось удалить неполный файл из загрузок.";
             case "Save cancelled.": return "Сохранение отменено.";

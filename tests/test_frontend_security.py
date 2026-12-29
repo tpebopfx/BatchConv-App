@@ -85,10 +85,16 @@ def test_only_project_links_from_an_explicit_android_gesture():
     client = (folder / "BatchConvWebViewClient.java").read_text()
     html = (ROOT / "ui/index.html").read_text()
     links = {"https://github.com/tpebopfx/BatchConv-App", "https://t.me/tpebopfx_live"}
-    assert set(re.findall(r'"(https?://[^"]+)"', client)) == links
+    addresses = (folder / "ProjectLink.java").read_text()
+    assert set(re.findall(r'"(https?://[^"]+)"', addresses)) == links | {
+        "https://colab.research.google.com/#create=true"
+    }
+    assert "new Intent(Intent.ACTION_VIEW, Uri.parse(link.url))" in client
     assert set(re.findall(r'href="(https?://[^"]+)"', html)) == links
     assert "request.isForMainFrame()" in client
-    assert "request.hasGesture() && !request.isRedirect()" in client
-    assert "if (userSelected &&" in client and "handleUrl(url, false)" in client
+    assert "request.hasGesture(), request.isRedirect()" in client
+    assert "ProjectLink.fromNavigation(value, gesture, redirect)" in client
+    assert "handleUrl(url, false, false)" in client
     bridge = (folder / "BatchConvBridge.java").read_text()
+    assert "BatchConvWebViewClient.openExternal(activity, ProjectLink.COLAB)" in bridge
     assert '"hideWelcome".equals(key) && ("1".equals(value) || "0".equals(value))' in bridge
