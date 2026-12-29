@@ -5,6 +5,7 @@ import os
 import subprocess
 import tempfile
 import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -14,6 +15,15 @@ from werkzeug.serving import make_server
 
 from batchconv.api import create_app
 from batchconv.settings import Settings
+
+
+def wait_for_state(page, predicate, *, arg=None, timeout=30):
+    """Poll via the automation protocol. In-page eval is prohibited by the application CSP."""
+    deadline = time.monotonic() + timeout
+    while not page.evaluate(predicate, arg):
+        if time.monotonic() >= deadline:
+            raise AssertionError(f"Timed out waiting for {predicate}")
+        time.sleep(0.05)
 
 
 def media(path, *args):
@@ -162,7 +172,7 @@ def exercise(page, base, directory):
       };
     }""")
     get("#encoder-file-input").set_input_files(a)
-    page.wait_for_function("() => !!window.releaseA")
+    wait_for_state(page, "() => !!window.releaseA", timeout=45)
     get("#encoder-file-input").set_input_files(directory / "Dunes.mp4")
     expect(get("#encoder-analysis-status")).to_have_text("Анализ завершён")
     with page.expect_response("**/api/imports/*") as removed:
@@ -242,7 +252,7 @@ def exercise_bridge_contract(browser, base, app, directory):
                 getApiToken:()=>"""
             + json.dumps(app.config["APP_TOKEN"])
             + """,
-                uiReady:()=>window.events.push("ready"),
+                uiReady:()=>{window.events.push("ready");document.documentElement.dataset.bridgeReady="true"},
                 saveColabHandoff:(json,book)=>{
                   window.pair=[json,book];
                   window.batchConvHandoffSaved(false, true, false, false);
@@ -258,7 +268,8 @@ def exercise_bridge_contract(browser, base, app, directory):
         )
         page.goto(base)
         page.locator("#welcome-continue").click()
-        page.wait_for_function("events.includes('ready')")
+        expect(page.locator("html")).to_have_attribute("data-bridge-ready", "true")
+        assert "ready" in page.evaluate("events")
         page.locator("#converter-provider").select_option("colab")
         page.locator("#file-input").set_input_files(directory / "Снимок.png")
         page.locator("#queue-colab").click()

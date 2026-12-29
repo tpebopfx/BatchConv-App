@@ -191,12 +191,12 @@ def native(browser, app, urls):
             + """;
         window.AndroidBridge={
             getPreference:k=>window.values[k]||"",setPreference:(k,v)=>{window.values[k]=v},
-            uiReady:()=>window.ready=true,getApiToken:()=>"""
+            uiReady:()=>document.documentElement.dataset.bridgeReady="true",getApiToken:()=>"""
             + json.dumps(app.config["APP_TOKEN"])
             + """};"""
         )
         page.goto(url)
-        page.wait_for_function("window.ready")
+        expect(page.locator("html")).to_have_attribute("data-bridge-ready", "true")
         if i == 0:
             check_links(page.locator("#welcome"), native=True)
             page.locator("#hide-welcome").check()

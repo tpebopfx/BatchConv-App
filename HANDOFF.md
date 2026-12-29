@@ -19,7 +19,7 @@
 - `609f2d8` изменил ui, BatchConvBridge.java, BatchConvWebViewClient.java, scripts/quality.sh, три сценария Chromium и тесты безопасности. В [№9](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812) успешны минимальная установка, 143 теста, JVM и Chromium. Обнаружена KI-01.
 - `9c316a0` добавил ProjectLink.java и ProjectLinkTest.java, проверку в scripts/test_transfers.sh, DEX и tests/test_frontend_security.py. Изменены оба класса Android и ui/app.js. Локально дважды по 143 теста, проверены сборка с готовыми библиотеками и обработка ссылок на модели Android.
 - Сценарий scripts/ui_check.py теперь закрывает повторное приветствие при создании снимков. Обновлены README, CONTRIBUTING, CHANGELOG, RELEASE_NOTES, KNOWN_ISSUES, docs/QA и 7 изображений. Все три сценария Chromium пройдены. Подробности в [протоколе](TEST_REPORT.md).
-- Следить за итогом №9. После завершения запустить build-android.yml для ветки с 9c316a0 и новыми тестами, сверить отчёты, сохранить точный SHA. Блокировки KI-01, KI-02, KI-03, KI-07 остаются.
+- В №9 для 609f2d8 пройдены сборка и инспекция APK, оба аудита заблокированы KI-01. Отчёты в docs/evidence/actions-9. При повторной проверке 0e31d9a в scripts/ui_check.py, ui_transitions.py и ui_addendum.py заменено нестабильное ожидание Playwright через eval. Три прогона и 10 повторов смены порта прошли. Далее проверить новый SHA в Actions. Блокировки KI-01, KI-02, KI-03, KI-07 остаются.
 
 ## История до дополнения №1
 

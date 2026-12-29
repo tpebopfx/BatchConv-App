@@ -19,6 +19,16 @@
 - `buildozer -v android debug`, `bash scripts/verify_android.sh debug`, `sha256sum -c SHA256SUMS` прошли с повторным использованием готовых нативных библиотек. SHA-256 локального APK 609f2d8 — `fc0d383ceb4f294690a19975d87f04a6355d3b3dc1ab61377ebc29bdce8f33f2`. Для 9c316a0 — `d170fccebd21d03209df57d942d9b0fd24a64e1f9e7432d9bc94f3e43b9f2d3e`. Проверены CRC и побайтно 66 ресурсов из ui, LICENSES и colab в обоих APK. Обнаружены 18 библиотек Python и 135 ELF. `python -m scripts.audit_android` для 9c316a0 вернул 1, одна находка KI-01. `python -m pip --no-cache-dir index versions Pillow` показал 13.0.0.
 - Физический Android, настоящий системный выбор, реальный запуск внешних приложений и буфер обмена, официальная сессия Google Colab, подпись владельца и выпуск не проверены. Сведения о сборках разных SHA разделены ниже.
 
+### Повторная проверка из ZIP 0e31d9a
+
+При распаковке сверены 185 файлов, CRC и воспроизводимость генерации блокнота. 143 из 143 pytest, Bandit, ui_check и ui_transitions прошли. В ui_addendum один прогон завершился ошибкой EvalError при ожидании window.ready, потому что script-src запрещает eval. В трёх сценариях ожидание переведено на DOM-атрибут готовности и опрос через протокол автоматизации. Политика CSP приложения не менялась. После исправления все три сценария прошли. Смена порта с имитацией JS-моста дополнительно проверена 10 раз из 10.
+
+## 29.12.2026 · [GitHub Actions №9](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812)
+
+Коммит `609f2d8e17e2c29d3af9299316c1b057b644b8db`. Успешны минимальная установка, [143 из 143 тестов](docs/evidence/actions-9.xml) за 52,736 с, JVM, три сценария Chromium, Bandit, [сборка и инспекция ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812/job/162509081359), включая 56 текстов и индекс. Итог **failure**. В [аудите ПК](docs/evidence/actions-9/desktop-audit.json) и [аудите APK](docs/evidence/actions-9/android-audit.json) единственная находка — CVE-2026-137940 в Pillow 13.0.0, список исправленных версий пуст. Выгрузка APK пропущена.
+
+В [описи](docs/evidence/actions-9/components.cdx.json) указан SHA-256 `37e7e7a1d15bea2f51351c61484572e1cb14d88a361986cb63d86231feaf9d5a`. Перечни 18 Python-библиотек и 135 ELF совпали с локальной упаковкой этого SHA. Одинаковые хеши у 55 ELF из 135. SHA-256 трёх архивов с отчётами совпали с digest GitHub.
+
 ## 29.12.2026 · [GitHub Actions №8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585)
 
 Ветка feature/tz3, head_sha `dd2c44affdbad0fcfac04a416f442021f249dd06`. Успешны минимальная установка, [Quality / tests](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585/job/162343460865) и подготовка SDK. На GitHub пройдено 133 из 133 тестов pytest за 51,446 с без пропусков и ошибок. Успешны также тесты на JVM и оба прогона Chromium. [JUnit без имени узла](docs/evidence/actions-8.xml). Сборка и статическая проверка ARM64 прошли. **Итог всего процесса — failure** из-за двух обязательных аудитов. Проверки не отключались, выдача приложения пропущена.

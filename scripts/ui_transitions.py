@@ -17,7 +17,7 @@ from werkzeug.serving import make_server
 import batchconv.jobs as jobs
 from batchconv.api import create_app
 from batchconv.settings import Settings
-from scripts.ui_check import media
+from scripts.ui_check import media, wait_for_state
 
 
 def check_language(page, messages):
@@ -72,7 +72,7 @@ def check_encoder(page, root, manager):
     page.on("request", lambda r: attempts.append(r.method) if r.url.endswith("/api/encoder/jobs") else None)
     with patch.object(jobs, "run_ffmpeg", paced):
         get("#encoder-start").evaluate("b=>{b.click();b.click()}")
-        page.wait_for_function("() => state.encoder.progress>0 && state.encoder.can_pause")
+        wait_for_state(page, "() => state.encoder.progress>0 && state.encoder.can_pause")
         jid = page.evaluate("state.encoder.jobId")
         assert attempts == ["POST"] and list(manager._jobs) == [jid]
         assert [p.name for p in (root / "data/work").iterdir()] == [jid]
@@ -93,7 +93,7 @@ def check_encoder(page, root, manager):
         assert job["eta_seconds"] == eta and job["process"] is process
         assert page.evaluate("state.encoder.jobId") == jid
         get("#encoder-pause").click()
-        page.wait_for_function("v => state.encoder.progress>v && state.encoder.can_pause", arg=percent)
+        wait_for_state(page, "v => state.encoder.progress>v && state.encoder.can_pause", arg=percent)
         with manager._lock:
             assert job["stage"] == "encoding_pass1" and job["process"] is process
             elapsed = job["elapsed_seconds"]
@@ -139,8 +139,9 @@ def check_partial(page, root):
     get("#file-input").set_input_files([*good, corrupt, root / "motion.mp4"])
     expect(get(".file-card")).to_have_count(5)
     get("#start-button").click()
-    page.wait_for_function(
-        "() => state.items.filter(i=>i.status==='completed').length === 3 && state.items.some(i=>i.status==='failed') && state.items[4].can_cancel"
+    wait_for_state(
+        page,
+        "() => state.items.filter(i=>i.status==='completed').length === 3 && state.items.some(i=>i.status==='failed') && state.items[4].can_cancel",
     )
     get("#cancel-button").click()
     expect(get("#zip-button")).to_be_enabled()
