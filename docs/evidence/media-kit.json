@@ -1,0 +1,170 @@
+{
+  "environment": "Linux x86_64 FFmpeg 7.1.5, API test client",
+  "commit": "13c08e31932a2241fd325e935e9a1eed0294ae29",
+  "cases": [
+    {
+      "input": "truncated.mp4",
+      "sha256": "bd357fe39aadef60cf3c76e5b48e9d3fb850239123757b3e1cc68f5e42c242e8",
+      "stage": "analysis",
+      "rejected": "no_video_stream",
+      "elapsed_s": 0.14
+    },
+    {
+      "input": "damaged.mp4",
+      "sha256": "46511f4ae00635abf7acc93cb54965805a7c036db8a4d4120d43a5131685c738",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "display": [
+        1280,
+        720
+      ],
+      "seconds": 5.0,
+      "codec": "h264",
+      "stage": "encoding",
+      "rejected": "ffmpeg_failed",
+      "elapsed_s": 1.65
+    },
+    {
+      "input": "rotation.mp4",
+      "sha256": "4af995d2852f4b767c3d67916f3a6f17104b08ec67dc8fbed81bd8e93ede36a1",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "display": [
+        720,
+        1280
+      ],
+      "seconds": 5.0,
+      "codec": "h264",
+      "duration_gap_s": 0.013,
+      "target": "480p",
+      "result": [
+        480,
+        854
+      ],
+      "frames": 120,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 2.76
+    },
+    {
+      "input": "portrait-vfr.mp4",
+      "sha256": "72f5cfe910000b2dcc8d1090cebd18eac1e8814606046934e995be7c57bd17cf",
+      "dimensions": [
+        540,
+        960
+      ],
+      "display": [
+        540,
+        960
+      ],
+      "seconds": 8.0,
+      "codec": "h264",
+      "duration_gap_s": 0.0,
+      "target": "480p",
+      "result": [
+        480,
+        854
+      ],
+      "frames": 192,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 3.37
+    },
+    {
+      "input": "hlg-10bit.mp4",
+      "sha256": "17fe10b423a1f9a2e86c08fa56cb47ab2464b605bd9680b9448e1679662328f7",
+      "dimensions": [
+        640,
+        360
+      ],
+      "display": [
+        640,
+        360
+      ],
+      "seconds": 4.0,
+      "codec": "hevc",
+      "before_consent": "hdr_requires_explicit_policy",
+      "tone_map": "bt709",
+      "target": "source",
+      "result": [
+        640,
+        360
+      ],
+      "frames": 80,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 2.42
+    },
+    {
+      "input": "pq-10bit.mp4",
+      "sha256": "fd6de0449aede6ef3562c2741a01263b1487382c6ecce26cc84b31033e92223c",
+      "dimensions": [
+        640,
+        360
+      ],
+      "display": [
+        640,
+        360
+      ],
+      "seconds": 4.0,
+      "codec": "hevc",
+      "before_consent": "hdr_requires_explicit_policy",
+      "tone_map": "bt709",
+      "target": "source",
+      "result": [
+        640,
+        360
+      ],
+      "frames": 80,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 2.6
+    },
+    {
+      "input": "4k-hevc.mp4",
+      "sha256": "fd71708b7feb366398101f2824b4dc059109fa1ee1b85c2d4a58a75eeb09084c",
+      "dimensions": [
+        3840,
+        2160
+      ],
+      "display": [
+        3840,
+        2160
+      ],
+      "seconds": 4.0,
+      "codec": "hevc",
+      "duration_gap_s": 0.01,
+      "target": "1080p",
+      "result": [
+        1920,
+        1080
+      ],
+      "frames": 96,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 8.33
+    },
+    {
+      "input": "long-30min-vfr.mp4",
+      "sha256": "20c0459244063495aa4a56dc26d720f0a839579f7fbc59e096dfb351fd7164d3",
+      "dimensions": [
+        320,
+        180
+      ],
+      "display": [
+        320,
+        180
+      ],
+      "seconds": 1800.0,
+      "codec": "h264",
+      "duration_gap_s": 0.083333,
+      "target": "source",
+      "result": [
+        320,
+        180
+      ],
+      "frames": 17280,
+      "max_pts_delta_us": 0,
+      "elapsed_s": 68.38
+    }
+  ]
+}

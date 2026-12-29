@@ -110,7 +110,7 @@
 | QA-042 | SAF-01 | P1 | VERIFIED | Выбрать 21 небольшой файл | scripts/ui_check.py · 21 файла в Chromium |
 | QA-043 | SAF-01 | P1 | BLOCKED | Провайдер не сообщает SIZE | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
 | QA-044 | SAF-01 | P1 | BLOCKED | Прервать чтение провайдера в середине | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
-| QA-045 | SAF-01 | P1 | IMPLEMENTED | Проверить границы 524 288 000 и 524 288 001 байт при достаточном месте | Реальное устройство · DocumentTransfersTest и запись на диск с тестовым провайдером на JVM, KI-13 |
+| QA-045 | SAF-01 | P1 | IMPLEMENTED | Проверить границы 524 288 000 и 524 288 001 байт при достаточном месте | Реальное устройство · DocumentTransfersTest и запись на диск с тестовым провайдером на JVM. Реальные MP4 через Flask 200 и 413. Нужна проверка SAF по [инструкции](docs/GALAXY_A05S.md), KI-13 |
 | QA-046 | SAF-01 | P1 | VERIFIED | Использовать длинное имя с кириллицей, эмодзи и несколькими точками | test_upload_mismatch_animated_and_unicode + Chromium, 320 px |
 | QA-047 | ENC-03 | P1 | VERIFIED | Успешный анализ браузерного MP4 | scripts/ui_check.py · Chromium |
 | QA-048 | ENC-03 | P1 | BLOCKED | Успешный нативный анализ | Реальное устройство · KI-02 |
@@ -177,4 +177,4 @@
 | QA-109 | CLOUD-01 | P1 | VERIFIED | Передать манифест с неизвестным ключом или противоречивым расширением | test_schema_and_worker_reject_malformed_v1 · обе проверки |
 | QA-110 | CLOUD-01 | P1 | VERIFIED | Выполнить второй notebook-запуск в той же сессии | test_notebook_replay, адаптер локальной загрузки |
 | QA-111 | CLOUD-02 | P1 | VERIFIED | Передать v2 с PNG, WAV и MP4 при ошибке одного элемента | test_schema_v2_partial_and_duplicates |
-| QA-112 | CLOUD-02 | P1 | BLOCKED | Пройти ручной цикл в чистой официальной сессии Colab | Официальная сессия · KI-07 |
+| QA-112 | CLOUD-02 | P1 | BLOCKED | Пройти ручной цикл в чистой официальной сессии Colab | Официальная сессия · KI-07. [Четыре локальных прогона JSON v1 и v2](docs/evidence/handoff-desktop.json), [процедура](docs/COLAB_ACCEPTANCE.md) |

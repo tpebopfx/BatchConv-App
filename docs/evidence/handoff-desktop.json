@@ -1,0 +1,63 @@
+{
+  "environment": "Linux x86_64, python -I, google.colab.files I/O replaced with local copies only, NO Google runtime",
+  "project": "13c08e31932a2241fd325e935e9a1eed0294ae29",
+  "notebook_sha256": "b87930bac9f77fbd47efbefd774314a3b75d4c229846475785aeffbfe3c493f5",
+  "scenarios": [
+    {
+      "schema": 1,
+      "scenario": "normal",
+      "bytes": 915176,
+      "output": [
+        "h264",
+        "aac",
+        854,
+        480
+      ]
+    },
+    {
+      "schema": 2,
+      "scenario": "reverse-order",
+      "bytes": 530749,
+      "statuses": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "archive": [
+        ".jpg",
+        ".mp3",
+        ".mp4"
+      ]
+    },
+    {
+      "schema": 2,
+      "scenario": "changed-byte",
+      "bytes": 515756,
+      "error": "source_checksum_mismatch",
+      "statuses": [
+        "failed",
+        "completed",
+        "completed"
+      ],
+      "archive": [
+        ".mp3",
+        ".mp4"
+      ]
+    },
+    {
+      "schema": 2,
+      "scenario": "retry",
+      "bytes": 530749,
+      "statuses": [
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "archive": [
+        ".jpg",
+        ".mp3",
+        ".mp4"
+      ]
+    }
+  ]
+}

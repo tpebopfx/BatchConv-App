@@ -74,6 +74,8 @@ python main.py
 | --- | --- |
 | Начать работу | [Регламент](AGENTS.md) · [Вклад в проект](CONTRIBUTING.md) · [Архитектура](ARCHITECTURE.md) |
 | Проверить сборку | [GitHub Actions и Android](README_APK.md) · [Сценарии ТЗ](docs/ACCEPTANCE.md) · [Безопасность](SECURITY.md) |
+| Испытать на устройстве | [Galaxy A05s](docs/GALAXY_A05S.md) · [Передача в Colab](docs/COLAB_ACCEPTANCE.md) · [Нагрузочные испытания](docs/evidence/encoder-stress.json) |
+| Проверить условия выпуска | [Предупреждения компилятора](docs/BUILD_WARNINGS.md) · [Подпись APK](docs/SIGNING.md) · [Исходники и права](docs/LICENSE_REVIEW.md) |
 | Подготовить выпуск | [План](ROADMAP.md) · [Заметки RU / EN](RELEASE_NOTES.md) · [Компоненты и лицензии](LICENSES/THIRD_PARTY_NOTICES.txt) |
 
 Включение libx264 в диагностический вариант FFmpeg влечёт обязательства GPL. Разрешение на распространение приложения и состав соответствующих исходников проверяются до выпуска.
