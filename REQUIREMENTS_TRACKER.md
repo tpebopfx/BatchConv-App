@@ -68,7 +68,7 @@
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №9, 143 из 143 · [отчёт](docs/evidence/actions-9.xml) |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №10, 143 из 143 · [отчёт](docs/evidence/actions-10.xml) |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |

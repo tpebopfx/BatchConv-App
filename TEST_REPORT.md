@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## 29.12.2026 · [GitHub Actions №10](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363)
+
+Ветка feature/tz3, head_sha `65c9faec2bc294ba84b48bbd25adb8114707643d`. Успешны минимальная установка, [Quality / tests](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363/job/162519941481), обе проверки JVM и три сценария Chromium. [JUnit](docs/evidence/actions-10.xml) содержит 143 из 143 за 54,216 с без ошибок и пропусков. Bandit не нашёл замечаний уровня medium и выше. [Аудит ПК](docs/evidence/actions-10/desktop-audit.json) проверил 8 зависимостей, обнаружил CVE-2026-137940 в Pillow 13.0.0 без указания исправленной версии. Сборка ARM64 в работе.
+
+Из ZIP 65c9fae сверены 188 файлов побайтно, CRC и контрольная сумма. Пройдены check_progress, Ruff, node --check, actionlint, JVM, повторная генерация Colab. В служебной команде после успешной генерации неверно завершился блок Python. Исправленная команда прошла. Из распакованного ZIP выполнены `python -m pytest -q` (143 из 143 за 133,18 с), Bandit, `python -m scripts.ui_check`, `python -m scripts.ui_transitions` и `python -m scripts.ui_addendum`. Все три сценария прошли с включённой CSP. Файлы приложения совпадают с локально собранным 9c316a0.
+
 ## 29.12.2026 · [Дополнение №1](docs/TECHNICAL_SPEC.md)
 
 Исходный снимок перед изменениями — 50136a0. Хеш повторного вложения ТЗ совпал с указанным в дополнении. 29 задач основного ТЗ и 4 дополнения проверяет `python scripts/check_progress.py`. Сохранена матрица 112 сценариев.
