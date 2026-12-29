@@ -1,15 +1,17 @@
 # Передача работы
 
-## §10.3 · Если нет браузера
-
-База `609f2d8`. Дополнены ProjectLink.java, BatchConvBridge.java, BatchConvWebViewClient.java, ui/app.js, проверка APK, тесты Java и Python, документация, матрица и трекер. javac c API 36, scripts/test_transfers.sh и 7 профильных тестов прошли. Временная модель Android на JVM проверила три ссылки, шесть отказов, выбор языка и темы, запись в буфер после нажатия и проверку значений hideWelcome. Для базы [№9](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812) пройдены [143 теста](docs/evidence/actions-9.xml), Chromium и минимальная установка, аудит ПК выявил KI-01. Локальные JUnit FFmpeg 6 и 7 содержат те же 143 успешных случая. Общая оболочка вернула 1. Локальный APK 609f2d8 с повторным использованием нативных библиотек прошёл проверку 56 текстов. Дождаться итога №9, отдельно повторить регрессию и Actions с новой обработкой ссылок. KI-02 требует устройство. [Дополнение №1](docs/TECHNICAL_SPEC.md).
-
 ## Откуда продолжать
 
 1. Прочитайте AGENTS.md, этот файл, DEVELOPMENT_STATUS.md и REQUIREMENTS_TRACKER.md. Сверьте факты с TEST_REPORT.md. Не начинайте заново с GitHub 1.0.0.
 2. Работайте в ветке `feature/tz3` репозитория `tpebopfx/BatchConv-App`. В этой среде её рабочее дерево — `/workspace/BatchConv-App-tz3`. Проверьте `git status -sb`, `git log -5 --oneline`, изменения и состояние ветки на GitHub. Владельцем разрешён push в рабочую ветку. Не меняйте main и не создавайте релиз.
 3. В GitHub снимок `cc5e36b0e9afac2db104295aedbab01601c7becd` совпадает по дереву файлов с локальным `6c1b6a0`. Ранние идентификаторы из [журнала](docs/QA.md) относятся к отдельной истории импорта архива в `BatchConv-App-Enhanced`. Не отправляйте эту независимую историю поверх ветки GitHub.
-4. Предыдущий проверенный в [GitHub Actions №10](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363) коммит — `65c9faec2bc294ba84b48bbd25adb8114707643d`. Последние изменения кода приложения — `9c316a0`. Сверьте отличия `git diff --stat 65c9fae HEAD` и head_sha запуска. Не приписывайте результат другого коммита кандидату.
+4. Последний проверенный в [GitHub Actions №11](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567) коммит — `ea6fcef287ed86f56da234df277964c68c3b7f06`. Последние изменения приложения — `9c316a0`. Сверьте `git diff --stat ea6fcef HEAD`. Последующий коммит с документами и отчётами не получал отдельного запуска.
+
+## Где остановились
+
+Сборка ARM64 и проверка APK в №11 прошли. Падение №10 из-за загрузки Apache Ant устранено. Все 143 теста, обе проверки JVM и три сценария Chromium успешны. Полный CI завершился с **failure** из-за CVE-2026-137940 в Pillow 13.0.0 на ПК и в APK. На момент последней проверки исправленной версии нет. APK не выгружен. Отчёты сохранены в docs/evidence/actions-11 и actions-11.xml. Обновлены TEST_REPORT.md, DEVELOPMENT_STATUS.md, REQUIREMENTS_TRACKER.md, KNOWN_ISSUES.md, DELIVERY_REPORT.md, docs/QA.md и docs/ACCEPTANCE.md.
+
+При возобновлении сверьте состояние зависимостей и доступность устройств. Продолжайте по разделу «Следующие действия» ниже. Для ADD-01…04 остались проверки на устройстве. Исходная матрица по-прежнему содержит 81 подтверждённый сценарий из 112.
 
 ## Дополнение №1 · 29.12.2026
 
@@ -19,7 +21,7 @@
 - `609f2d8` изменил ui, BatchConvBridge.java, BatchConvWebViewClient.java, scripts/quality.sh, три сценария Chromium и тесты безопасности. В [№9](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812) успешны минимальная установка, 143 теста, JVM и Chromium. Обнаружена KI-01.
 - `9c316a0` добавил ProjectLink.java и ProjectLinkTest.java, проверку в scripts/test_transfers.sh, DEX и tests/test_frontend_security.py. Изменены оба класса Android и ui/app.js. Локально дважды по 143 теста, проверены сборка с готовыми библиотеками и обработка ссылок на модели Android.
 - Сценарий scripts/ui_check.py теперь закрывает повторное приветствие при создании снимков. Обновлены README, CONTRIBUTING, CHANGELOG, RELEASE_NOTES, KNOWN_ISSUES, docs/QA и 7 изображений. Все три сценария Chromium пройдены. Подробности в [протоколе](TEST_REPORT.md).
-- В №9 для 609f2d8 пройдены сборка и инспекция APK, оба аудита заблокированы KI-01. Отчёты в docs/evidence/actions-9. При повторной проверке 0e31d9a в scripts/ui_check.py, ui_transitions.py и ui_addendum.py заменено нестабильное ожидание Playwright через eval. Три прогона и 10 повторов смены порта прошли. Для 65c9fae прошли все 143 теста и три сценария Chromium в Actions и из ZIP на ПК. В docs/evidence сохранены JUnit и аудит ПК №10. В №10 остановка на недоступной загрузке Apache Ant 1.9.4. Для устранения изменены scripts/prepare_android.sh, buildozer.spec и README_APK.md. В CI используется системный Ant из Ubuntu. На ПК проверены пакет 1.10.14, выбор пути без сети, 9 тестов, bash -n и actionlint. Следующий шаг — новый запуск с исправленной подготовкой. Блокировки KI-01, KI-02, KI-03, KI-07 остаются.
+- В №9 для 609f2d8 пройдены сборка и инспекция APK, оба аудита заблокированы KI-01. Отчёты в docs/evidence/actions-9. При повторной проверке 0e31d9a в scripts/ui_check.py, ui_transitions.py и ui_addendum.py заменено нестабильное ожидание Playwright через eval. Три прогона и 10 повторов смены порта прошли. Для 65c9fae прошли все 143 теста и три сценария Chromium в Actions и из ZIP на ПК. В docs/evidence сохранены JUnit и аудит ПК №10. В №10 остановка на недоступной загрузке Apache Ant 1.9.4. Для устранения изменены scripts/prepare_android.sh, buildozer.spec и README_APK.md. В CI используется системный Ant из Ubuntu. На ПК проверены пакет 1.10.14, выбор пути без сети, 9 тестов, bash -n и actionlint. В ea6fcef на GitHub подтверждено использование системного Ant 1.10.14 без загрузки с archive.apache.org. Блокировки KI-01, KI-02, KI-03, KI-07 остаются.
 
 ## История до дополнения №1
 

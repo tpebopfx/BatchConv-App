@@ -6,7 +6,7 @@
 | Этап ТЗ | Состояние | Что подтверждено |
 | --- | --- | --- |
 | 1. Входные данные | VERIFIED | Проверены хеши повторных вложений, сохранён снимок. [Журнал](docs/QA.md) |
-| 2. Качество | BLOCKED | В №9 и №10 прошли 143 из 143. На ПК проверены FFmpeg 6.1.1 и 7.1.5. Открыта KI-01 |
+| 2. Качество | BLOCKED | В №9, №10 и №11 прошли 143 из 143. На ПК проверены FFmpeg 6.1.1 и 7.1.5. Открыта KI-01 |
 | 3. Оболочка Android | BLOCKED | На ПК и в GitHub Actions собран и статически проверен ARM64 debug. Нет подключённого Android для испытаний |
 | 4. Медиа и очередь | IN_PROGRESS | На ПК проверены смешанный пакет, повтор, отмена, геометрия и верификация потоков. Остаются сложные входы и физическое устройство |
 | 5. RU/EN и Colab | IN_PROGRESS | Проверены Chromium и локальный worker. Нужны системные диалоги и официальная сессия Google |
@@ -25,7 +25,7 @@
 | ADD-03 · e0a21d3, 609f2d8 | 46 карточек и поиск, раскрытие без внешних запросов, повтор после ошибки, сверка 56 уведомлений внутри локального APK |
 | ADD-04 · 609f2d8 | Приветствие при повторном запуске, отключение и повторное включение, проверка двух портов с моделью Android |
 
-В `9c316a0` локально прошли 143 из 143 с обеими версиями FFmpeg. Снимки обновлены в README, после исправления scripts/ui_check.py пройдены три сценария Chromium. Команды, результаты и изменения файлов приведены в [протоколе](TEST_REPORT.md) и [передаче](HANDOFF.md). После 0e31d9a из трёх браузерных сценариев исключена зависимость ожидания от eval. 10 из 10 повторов смены порта прошли. Код тестов проверен в №10 для 65c9fae и из ZIP. Сбой загрузки Ant в №10 исправлен в scripts/prepare_android.sh и buildozer.spec. Подробности в README_APK.md и TEST_REPORT.md. Нужна повторная проверка на GitHub.
+В `9c316a0` локально прошли 143 из 143 с обеими версиями FFmpeg. Снимки обновлены в README, после исправления scripts/ui_check.py пройдены три сценария Chromium. Команды, результаты и изменения файлов приведены в [протоколе](TEST_REPORT.md) и [передаче](HANDOFF.md). После 0e31d9a из трёх браузерных сценариев исключена зависимость ожидания от eval. 10 из 10 повторов смены порта прошли. Код тестов проверен в №10 для 65c9fae и из ZIP. Сбой загрузки Ant в №10 исправлен в scripts/prepare_android.sh и buildozer.spec. Подробности в README_APK.md и TEST_REPORT.md. В №11 для ea6fcef подтверждены использование системного Ant 1.10.14, чистая сборка и проверка APK. Дальнейшие шаги перечислены в [передаче](HANDOFF.md).
 
 ## Исправления Android
 
@@ -35,6 +35,7 @@
 
 | Проверенный код | Итог |
 | --- | --- |
+| [№11 · ea6fcef](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567) | [143 теста](docs/evidence/actions-11.xml), три сценария Chromium, JVM и чистая сборка ARM64 успешны. [Опись](docs/evidence/actions-11/components.cdx.json) и проверка 56 текстов подтверждены. Аудиты [ПК](docs/evidence/actions-11/desktop-audit.json) и [APK](docs/evidence/actions-11/android-audit.json) заблокированы KI-01. APK не выгружен |
 | [№10 · 65c9fae](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363) | Минимальная установка, [143 теста](docs/evidence/actions-10.xml), Chromium и JVM прошли. [Аудит ПК](docs/evidence/actions-10/desktop-audit.json) заблокирован KI-01. Загрузка Ant 1.9.4 прервалась до компиляции, проверки APK и аудита Android |
 | [№9 · 609f2d8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52526118812) | 143 из 143, три сценария Chromium, ARM64 и сверка 56 текстов прошли. Два аудита заблокированы KI-01, выдача APK пропущена |
 | [№8 · dd2c44a](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585) | Чистая сборка и инспекция ARM64 прошли. Оба аудита заблокированы KI-01. APK не выгружен. Сохранены [JUnit](docs/evidence/actions-8.xml), [опись](docs/evidence/actions-8/components.cdx.json), отчёты [ПК](docs/evidence/actions-8/desktop-audit.json) и [Android](docs/evidence/actions-8/android-audit.json) |

@@ -1,5 +1,28 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## 29.12.2026 · [GitHub Actions №11](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567)
+
+Проверена ветка `feature/tz3`, head_sha `ea6fcef287ed86f56da234df277964c68c3b7f06`. **Итог процесса — failure.** Успешны минимальная установка, тесты, сборка и статическая проверка APK. Оба обязательных аудита заблокированы KI-01. Шаг передачи APK пропущен. Стабильность версии не подтверждена.
+
+| Проверка | Результат |
+| --- | --- |
+| [Тесты](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567/job/162525020777) | [JUnit](docs/evidence/actions-11.xml) — 143 из 143 за 40,162 с, 0 пропусков и ошибок. Пройдены Ruff, две проверки JVM, три сценария Chromium. В отчёте Bandit 0 находок уровня medium и выше |
+| [Подготовка Android и сборка](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567/job/162526487407) | В журнале Ant 1.10.14, Buildozer нашёл /usr/share/ant. Нет обращения к старому архиву. Сбой №10 устранён. buildozer и verify_android.sh завершились с успехом |
+| [Опись APK](docs/evidence/actions-11/components.cdx.json) | ARM64, minSdk 24, targetSdk 36, versionCode 102410400, подпись v2, разрешение INTERNET, резервное копирование отключено. Проверены 135 ELF, 18 библиотек Python, каталог и 56 файлов лицензий |
+| [ПК](docs/evidence/actions-11/desktop-audit.json) и [APK](docs/evidence/actions-11/android-audit.json) | 8 пакетов ПК и 17 поставляемых дистрибутивов PyPI в APK. Модуль android 1.0 принадлежит p4a. Единственная находка в обоих аудитах — Pillow 13.0.0, CVE-2026-137940. fix_versions пуст. Повторная проверка `python -m pip --no-cache-dir index versions pillow` после возобновления показала 13.0.0 |
+
+В отчёте GitHub для APK указан SHA-256 `53942e435ab5676b09d7cfd963ee1f3d6cb463acd72753b57a35bf43a7204dc1`. Бинарный файл GitHub недоступен для независимой проверки. Три доступных архива отчётов получены через gh api. Сверены CRC, размер и SHA-256 с digest GitHub. Из JUnit удалено имя узла.
+
+```text
+245fd0e4f9b79f22845e55fffafba8fd270b7d2ee7b51f231731fc6f291aad32  checks.zip
+373d4a26eedff69e945cc93edd2a0b7235492ce8918012fc496314686cc60d70  audit.zip
+b5eadeb1f59d92c07ffa902edf2e39f4902ee74f7431bc5f609ba45c225c54b7  android-dependencies.zip
+```
+
+В №9 и №11 совпали версии всех 18 библиотек, состав 135 ELF и хеши 133 из них. Различаются libcrypto.so и libpython3.14.so. Это разные коммиты. У локальной упаковки 9c316a0 совпали 55 хешей с №11. Побайтовая воспроизводимость остаётся открытой. Предупреждения Cython, Gradle и LAME учтены в KI-12. Реальные Android-диалоги, запуск кодеков и официальная сессия Colab остаются в плане приёмки. Отчётный коммит после ea6fcef изменяет только документацию и её доказательства.
+
+После восстановления среды проверены ветки и head_sha. Проверка `python scripts/check_progress.py` подтвердила 33 задачи, 112 сценариев и 5 пунктов P2. Пройдены 26 тестов командой `python -m pytest -q -k 'progress or catalog or frontend_security or audit or android_apk'`. Отчёты и снимки сверены с исходными файлами.
+
 ## 29.12.2026 · [GitHub Actions №10](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363)
 
 Ветка feature/tz3, head_sha `65c9faec2bc294ba84b48bbd25adb8114707643d`. Успешны минимальная установка, [Quality / tests](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363/job/162519941481), обе проверки JVM и три сценария Chromium. [JUnit](docs/evidence/actions-10.xml) содержит 143 из 143 за 54,216 с без ошибок и пропусков. Bandit не нашёл замечаний уровня medium и выше. [Аудит ПК](docs/evidence/actions-10/desktop-audit.json) проверил 8 зависимостей, обнаружил CVE-2026-137940 в Pillow 13.0.0 без указания исправленной версии. [Сборка ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52529773363/job/162521555194) завершилась с ошибкой сети при обращении к archive.apache.org за Apache Ant 1.9.4. Возник URLError с errno 101. В этом запуске не было проверки APK и аудита Android. Итог **failure**.
