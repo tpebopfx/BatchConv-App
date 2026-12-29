@@ -1324,3 +1324,139 @@ def test_new_resolution_real_output_and_colab(client, tmp_path, preset):
     check_schema(batch([encoder_item(src, mode, opts)], "ru"), 2)
     result = run_encoder(job, clip, tmp_path)
     assert [result["output"]["width"], result["output"]["height"]] == size
+
+
+@pytest.mark.parametrize(
+    "fault,code,http",
+    [
+        (MemoryError, "insufficient_memory", 503),
+        (lambda: OSError(12, "private allocator detail"), "insufficient_memory", 503),
+        (lambda: OSError(28, "private storage detail"), "insufficient_storage", 507),
+    ],
+)
+def test_resource_failure_recovery(fault, code, http, client, video, monkeypatch, tmp_path):
+    import batchconv.jobs as jobs
+
+    def fail(*args, **kwargs):
+        raise fault()
+
+    initial = video.read_bytes()
+    with monkeypatch.context() as patch:
+        patch.setattr("batchconv.api.analyze_video", fail)
+        reply = client.post("/api/encoder/analyze", data={"file": (io.BytesIO(initial), video.name)})
+        assert reply.status_code == http and reply.json == {"error": code}
+        assert not list((tmp_path / "imports").iterdir())
+    req = select(client, video)
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, "run_ffmpeg", fail)
+        job = client.post("/api/encoder/jobs", json=req).json["job_id"]
+        record = finish(client, job)
+        assert record["status"] == "failed" and record["error_code"] == code
+        assert "private " not in str(record)
+        assert client.get(f"/api/jobs/{job}/result").status_code == 409
+        assert not list((tmp_path / "work").iterdir())
+        assert not list((tmp_path / "results").iterdir())
+    retry = client.post("/api/encoder/jobs", json=req).json["job_id"]
+    assert finish(client, retry)["status"] == "completed"
+    url = f"/api/jobs/{retry}/result"
+    good = client.get(url).data
+    with monkeypatch.context() as patch:
+        patch.setattr(zipfile.ZipFile, "write", fail)
+        reply = client.post("/api/archives", json={"job_ids": [retry]})
+        assert reply.status_code == http and reply.json == {"error": code}
+        assert not list((tmp_path / "archives").iterdir())
+    assert client.get(url).data == good and good
+    assert client.post("/api/archives", json={"job_ids": [retry]}).status_code == 201
+    assert video.read_bytes() == initial
+
+
+def test_encoder_space_boundary(client, video, monkeypatch, tmp_path):
+    import shutil
+
+    size = video.stat().st_size
+    free = shutil.disk_usage(tmp_path)
+    for offset, expected in ((-1, 507), (0, 200), (1, 200)):
+        monkeypatch.setattr(
+            shutil, "disk_usage", lambda path, offset=offset: free._replace(free=1024 + size + offset)
+        )
+        with video.open("rb") as stream:
+            reply = client.post("/api/encoder/analyze", data={"file": (stream, video.name)})
+        assert reply.status_code == expected, reply.json
+        if offset == -1:
+            assert reply.json["error"] == "insufficient_storage"
+            assert not list((tmp_path / "imports").iterdir())
+
+
+@pytest.mark.parametrize("two_pass", [False, True])
+def test_damaged_source_never_publishes_result(tmp_path, client, two_pass):
+    src = ff(
+        tmp_path / "damaged.mp4",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=s=240x160:d=2:r=15",
+        "-c:v",
+        "libx264",
+        "-movflags",
+        "+faststart",
+    )
+    packets = json.loads(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_packets", "-select_streams", "v:0", "-of", "json", str(src)]
+        )
+    )["packets"]
+    pkt = packets[len(packets) // 2]
+    with src.open("r+b") as file:
+        file.seek(int(pkt["pos"]))
+        file.write(bytes(int(pkt["size"])))
+    damaged = src.read_bytes()
+    req = select(client, src)
+    if two_pass:
+        req.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
+    job = client.post("/api/encoder/jobs", json=req).json["job_id"]
+    result = finish(client, job)
+    assert result["status"] == "failed" and result["error_code"] == "ffmpeg_failed"
+    assert client.get(f"/api/jobs/{job}/result").status_code == 409
+    assert not list((tmp_path / "work").iterdir()) and not list((tmp_path / "results").iterdir())
+    assert src.read_bytes() == damaged
+
+
+@pytest.mark.parametrize("transfer", ["smpte2084", "arib-std-b67"])
+def test_real_10bit_hdr_to_sdr(tmp_path, registry, transfer, monkeypatch):
+    from batchconv.encoder import detect_encoder_filters
+
+    if not {"zscale", "tonemap"}.issubset(detect_encoder_filters(registry.ffmpeg_path)):
+        pytest.fail("Requires zscale and tonemap in reference FFmpeg")
+    src = ff(
+        tmp_path / "ten.mp4",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=s=320x180:d=1:r=24",
+        "-pix_fmt",
+        "yuv420p10le",
+        "-c:v",
+        "libx265",
+        "-x265-params",
+        f"pools=none:frame-threads=2:log-level=error:colorprim=bt2020:transfer={transfer}:colormatrix=bt2020nc",
+        "-color_primaries",
+        "bt2020",
+        "-color_trc",
+        transfer,
+        "-colorspace",
+        "bt2020nc",
+    )
+    v = analyze_video(src, src.name)
+    assert v["is_hdr"] and v["video"]["pixel_format"] == "yuv420p10le"
+    with src.open("rb") as file:
+        d = describe_source(src.name, file)
+    plan = build_colab_manifest(
+        src.name, d["size_bytes"], "encoder_compatibility", {"hdr_to_sdr": True}, d["sha256"]
+    )
+    output = Path(run_encoder(plan, src, tmp_path / "exports")["output_path"])
+    data = analyze_video(output, output.name)
+    assert not data["is_hdr"] and data["video"]["color_transfer"] == "bt709"
+    assert data["video"]["pixel_format"] == "yuv420p"
+    monkeypatch.setattr("batchconv.encoder.detect_encoder_filters", lambda _: set())
+    with pytest.raises(EncoderError, match="hdr_tonemap_unavailable"):
+        build_encoder_profile(registry, v, "encoder_compatibility", {"hdr_to_sdr": True})

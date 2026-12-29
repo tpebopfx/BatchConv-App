@@ -123,6 +123,8 @@ def run_ffmpeg(
         # Progress flags are inserted immediately before the output path or null sink.
         command[-1:-1] = ["-progress", "pipe:1", "-nostats"]
 
+    # Fail instead of silently skipping damaged input packets in either pass.
+    command[1:1] = ["-xerror", "-err_detect", "crccheck+explode"]
     started = time.monotonic()
     paused_total = 0.0
     pause_started: float | None = None
@@ -132,7 +134,7 @@ def run_ffmpeg(
         command,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
         errors="replace",
@@ -162,6 +164,28 @@ def run_ffmpeg(
             except queue.Full:
                 pass
 
+    # With -loglevel error, even a successful exit can hide decoder failures.
+    # Drain bounded chunks to avoid blocking FFmpeg. Keep only the public code.
+    error_code = None
+
+    def read_diagnostics() -> None:
+        nonlocal error_code
+        tail = ""
+        try:
+            while chunk := process.stderr.read(4096):
+                message = tail + chunk.lower()
+                if "no space left on device" in message or "disk quota exceeded" in message:
+                    error_code = "insufficient_storage"
+                elif "cannot allocate memory" in message or "out of memory" in message:
+                    error_code = "insufficient_memory"
+                elif error_code is None and chunk.strip():
+                    error_code = "ffmpeg_failed"
+                tail = message[-32:]
+        except (OSError, ValueError):
+            error_code = "ffmpeg_failed"
+
+    diagnostics = threading.Thread(target=read_diagnostics, name="batchconv-ffmpeg-errors", daemon=True)
+    diagnostics.start()
     reader = threading.Thread(target=read_progress, name="batchconv-ffmpeg-progress", daemon=True)
     reader.start()
     progress_values: dict[str, str] = {}
@@ -228,14 +252,18 @@ def run_ffmpeg(
         return_code = process.wait(timeout=5)
         if cancel_event.is_set():
             raise InterruptedError("cancelled")
-        if return_code != 0:
-            raise RuntimeError("ffmpeg_failed")
+        diagnostics.join(timeout=2)
+        if return_code != 0 or error_code or diagnostics.is_alive():
+            raise RuntimeError(error_code or "ffmpeg_failed")
     finally:
         if process.poll() is None:
             _terminate_process(process, grace_seconds=3)
+        reader.join(timeout=1)
+        diagnostics.join(timeout=1)
         if process.stdout:
             process.stdout.close()
-        reader.join(timeout=1)
+        if process.stderr:
+            process.stderr.close()
 
 
 def _terminate_process(process: subprocess.Popen, grace_seconds: float = 3.0) -> None:

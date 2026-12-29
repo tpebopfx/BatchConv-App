@@ -32,7 +32,7 @@ from .encoder import (
 )
 from .formats import FormatRegistry
 from .handoff import PROFILES, batch, converter_item, describe_source, encoder_item
-from .jobs import JobManager, path_is_inside, safe_display_name
+from .jobs import JobManager, path_is_inside, resource_error, safe_display_name
 from .requests import Attempts
 from .settings import Settings
 
@@ -251,6 +251,10 @@ def create_app(
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.errorhandler(MemoryError)
+    def out_of_memory(_error):
+        return jsonify(error="insufficient_memory"), 503
+
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(_error):
         return jsonify(error="file_too_large", message="The selected file exceeds the configured limit."), 413
@@ -412,6 +416,8 @@ def create_app(
             return jsonify(error=exc.code, detail=exc.detail), status
         except Exception as exc:
             shutil.rmtree(folder, ignore_errors=True)
+            if code := resource_error(exc):
+                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
             app.logger.info("Encoder analysis upload failed (%s)", type(exc).__name__)
             return jsonify(error="analysis_failed"), 400
 
@@ -485,6 +491,8 @@ def create_app(
         except queue.Full:
             return jsonify(error="queue_full"), 409
         except Exception as exc:
+            if code := resource_error(exc):
+                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
             app.logger.info("Encoder job creation failed (%s)", type(exc).__name__)
             return jsonify(error="encoder_job_failed"), 500
 
@@ -669,6 +677,8 @@ def create_app(
             return jsonify(error="queue_full"), 409
         except Exception as exc:
             shutil.rmtree(job_dir, ignore_errors=True)
+            if code := resource_error(exc):
+                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
             app.logger.warning("Job creation failed (%s)", type(exc).__name__)
             return jsonify(error="internal_error"), 500
 
@@ -732,6 +742,8 @@ def create_app(
             # A full queue must not discard an import; the user can retry the request.
             return jsonify(error="queue_full"), 409
         except Exception as exc:
+            if code := resource_error(exc):
+                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
             app.logger.warning("Native import enqueue failed (%s)", type(exc).__name__)
             return jsonify(error="internal_error"), 500
 
@@ -830,7 +842,7 @@ def create_app(
             return jsonify(error="invalid_job_ids"), 400
         archive_id, result = manager.create_archive(job_ids)
         if not archive_id:
-            return jsonify(error=result), 409
+            return jsonify(error=result), {"insufficient_storage": 507, "insufficient_memory": 503}.get(result, 409)
         app.extensions["batchconv_archives"][archive_id] = result
         return jsonify(archive_id=archive_id, status="completed", output_name="BatchConv_Converted.zip"), 201
 

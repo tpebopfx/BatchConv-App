@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-29",
+  "environment": "Linux x86_64, parallel test workloads, sampled child VmHWM",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1",
+  "cases": [
+    {
+      "case": "fullhd",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "elapsed_seconds": 61.36,
+      "frames": 1350,
+      "input_bytes": 14414446,
+      "max_pts_difference_us": 0,
+      "media_seconds": 45,
+      "observed_phases": [
+        "completed",
+        "encoding_pass1",
+        "encoding_pass2",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 11019073,
+      "sampled_child_peak_kib": 291524,
+      "stream_duration_difference_s": 0.013,
+      "target_bytes": 12000000,
+      "target_deviation_percent": -8.17
+    },
+    {
+      "case": "uhd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "elapsed_seconds": 10.97,
+      "frames": 144,
+      "input_bytes": 6539796,
+      "max_pts_difference_us": 0,
+      "media_seconds": 6,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 2360219,
+      "sampled_child_peak_kib": 669872,
+      "stream_duration_difference_s": 0.016,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "portrait",
+      "dimensions": [
+        480,
+        854
+      ],
+      "elapsed_seconds": 8.28,
+      "frames": 288,
+      "input_bytes": 4128328,
+      "max_pts_difference_us": 0,
+      "media_seconds": 12,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 1241369,
+      "sampled_child_peak_kib": 205644,
+      "stream_duration_difference_s": 0.043333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "long",
+      "dimensions": [
+        320,
+        180
+      ],
+      "elapsed_seconds": 117.63,
+      "frames": 17280,
+      "input_bytes": 26285450,
+      "max_pts_difference_us": 0,
+      "media_seconds": 1800,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "preparing",
+        "verifying"
+      ],
+      "output_bytes": 38719593,
+      "sampled_child_peak_kib": 79568,
+      "stream_duration_difference_s": 0.083333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    }
+  ]
+}

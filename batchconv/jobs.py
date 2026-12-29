@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import errno
 import logging
 import os
 import queue
 import shutil
 import signal
+import sqlite3
 import subprocess
 import threading
 import time
@@ -25,6 +27,17 @@ from .verification import verify_profile
 
 def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def resource_error(exc: Exception) -> str | None:
+    """Map only confirmed resource failures. Never expose paths or raw driver errors."""
+    if isinstance(exc, MemoryError) or isinstance(exc, OSError) and exc.errno == errno.ENOMEM:
+        return "insufficient_memory"
+    if isinstance(exc, OSError) and exc.errno in (errno.ENOSPC, errno.EDQUOT):
+        return "insufficient_storage"
+    if isinstance(exc, sqlite3.Error) and getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
+        return "insufficient_storage"
+    return None
 
 
 def safe_display_name(name: str) -> str:
@@ -536,7 +549,7 @@ class JobManager:
                         self._persist(current)
                 return
             # Do not leak paths, FFmpeg stderr, or stack traces through the public API.
-            code = (
+            code = resource_error(exc) or (
                 str(exc)
                 if str(exc)
                 in {
@@ -550,6 +563,7 @@ class JobManager:
                     "output_verification_failed",
                     "empty_output",
                     "insufficient_storage",
+                    "insufficient_memory",
                     "result_verification_failed",
                     "profile_unavailable",
                     "unknown_converter",
@@ -622,14 +636,15 @@ class JobManager:
                 output = self.settings.data_dir / output_relpath
                 if path_is_inside(self.settings.result_dir, output):
                     output.unlink(missing_ok=True)
+            code = resource_error(error) or "internal_error"
             job.update(
                 {
                     "status": "failed",
                     "stage": "failed",
                     "progress": None,
                     "eta_seconds": None,
-                    "error_code": "internal_error",
-                    "error_message": self._friendly_error("internal_error"),
+                    "error_code": code,
+                    "error_message": self._friendly_error(code),
                     "process": None,
                     "source_path": None,
                     "updated_at": utc_now(),
@@ -678,6 +693,7 @@ class JobManager:
             "image_too_large": "The image exceeds the safe pixel limit for this device.",
             "ffmpeg_unavailable": "The media engine is unavailable in this build.",
             "conversion_timeout": "Conversion exceeded the configured time limit.",
+            "insufficient_memory": "Not enough RAM. Close other apps or choose a smaller file.",
             "insufficient_storage": "There is not enough free space to finish this conversion.",
             "output_verification_failed": "The generated file could not be decoded after conversion.",
             "animated_image_unsupported": "Animated images are not supported by this conversion profile.",
@@ -901,9 +917,9 @@ class JobManager:
                 if archive.testzip() is not None:
                     raise OSError("bad CRC")
             return archive_id, archive_path
-        except Exception:
+        except Exception as exc:
             archive_path.unlink(missing_ok=True)
-            return None, "archive_creation_failed"
+            return None, resource_error(exc) or "archive_creation_failed"
 
     def close(self, timeout: float = 8.0) -> None:
         self._stop_event.set()

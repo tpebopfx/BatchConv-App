@@ -15,13 +15,14 @@ ruff check .
 python scripts/check_progress.py
 node --check ui/app.js
 bash scripts/test_transfers.sh
+python -m scripts.pressure_check
 python scripts/generate.py
 git diff --exit-code -- colab ui
 python -m pytest -q --junitxml=reports/tests.xml
 python - <<'PY'
 from xml.etree.ElementTree import parse
 tests = parse('reports/tests.xml').findall('.//testcase')
-if len(tests) < 143 or any(t.find(tag) is not None for t in tests for tag in ("skipped", "error", "failure")):
+if len(tests) < 156 or any(t.find(tag) is not None for t in tests for tag in ("skipped", "error", "failure")):
     raise SystemExit("Expected the full regression suite without skips or failures")
 PY
 bandit -r batchconv main.py colab -ll -f json -o reports/bandit.json

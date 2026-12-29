@@ -55,3 +55,37 @@ def test_verification_timeout_cleans_up(monkeypatch, tmp_path):
     with pytest.raises(subprocess.TimeoutExpired):
         verify_media_output("ffmpeg", media, 0.1, processes.append)
     assert processes[0].poll() is not None
+
+
+@pytest.mark.parametrize(
+    "message,code",
+    [
+        ("x" * 4090 + "No space left on device", "insufficient_storage"),
+        ("Cannot allocate memory", "insufficient_memory"),
+        ("decoder error", "ffmpeg_failed"),
+    ],
+    ids=["disk-split", "oom", "decoder"],
+)
+def test_encoder_rejects_stderr_even_on_zero_exit(message, code, monkeypatch, tmp_path):
+    from batchconv.converters import run_ffmpeg
+
+    launch = subprocess.Popen
+
+    def simulate(cmd, **kwargs):
+        assert "-xerror" in cmd and "crccheck+explode" in cmd
+        return launch([sys.executable, "-c", f"import sys;sys.stderr.write({message!r})"], **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", simulate)
+    with pytest.raises(RuntimeError, match=f"^{code}$"):
+        run_ffmpeg(
+            "ffmpeg",
+            tmp_path / "in",
+            tmp_path / "out",
+            None,
+            10,
+            threading.Event(),
+            lambda *_: None,
+            threading.Event(),
+            lambda _: None,
+            command_override=["ffmpeg", "-i", "in", "out"],
+        )
