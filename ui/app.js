@@ -84,6 +84,12 @@ function renderLanguage() {
   document.documentElement.lang = state.lang;
   document.documentElement.dataset.theme = state.theme;
   document.title = 'BatchConv · ' + t('title');
+  $('welcome-language').textContent = state.lang.toUpperCase();
+  $('welcome-theme').textContent = state.theme === 'dark' ? '☼' : '☾';
+  $('license-filter').placeholder = t('licenses.search');
+  document.querySelectorAll('[data-aria]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.aria)));
+  if (state.catalogReady) filterLicenses();
+  else if (!$('license-retry').hidden) $('license-status').textContent = t('licenses.error');
   $('language-button').textContent = state.lang.toUpperCase();
   $('theme-icon').textContent = state.theme === 'dark' ? '☼' : '☾';
   document.querySelectorAll('[data-i18n]').forEach((n) => (n.textContent = t(n.dataset.i18n)));
@@ -134,6 +140,7 @@ async function init() {
     };
   });
   $('app-version').textContent = 'BATCHCONV / ' + data.app_version;
+  document.querySelector('.build-label').textContent = 'BatchConv · ' + data.app_version;
   $('runtime').textContent = JSON.stringify(data.runtime, null, 2);
   state.limit = data.max_batch_files;
   state.max = data.max_file_bytes;
@@ -142,6 +149,10 @@ async function init() {
     .join(' · ');
   bindEvents();
   renderLanguage();
+  if (!$('hide-welcome').checked) {
+    $('welcome').showModal();
+    document.documentElement.classList.add('dialog-open');
+  }
   bridge?.uiReady();
   loadEncoderCapabilities();
 }
@@ -179,6 +190,8 @@ async function api(path, options = {}) {
   }
 }
 function switchTab(name) {
+  const fromMenu = $('side-menu').open;
+  if (fromMenu) $('side-menu').querySelector('[data-dismiss]')?.click();
   document.querySelectorAll('.page').forEach((page) => {
     const active = page.id === `page-${name}`;
     page.hidden = !active;
@@ -187,6 +200,17 @@ function switchTab(name) {
   document
     .querySelectorAll('[data-tab]')
     .forEach((button) => button.classList.toggle('is-active', button.dataset.tab === name));
+  for (const button of document.querySelectorAll('.side-nav button, .tab')) {
+    if (button.dataset.tab === name) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  if (fromMenu || name === 'licenses') {
+    window.scrollTo(0, 0);
+    const title = $('page-' + name).querySelector('h1');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+  if (name === 'licenses') loadLicenses();
   if (name === 'converter') renderQueue();
   if (name === 'history') loadHistory();
   if (name === 'encoder' && !state.caps) loadEncoderCapabilities();
@@ -274,7 +298,131 @@ function showToast(message) {
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
 }
+function bindPanels() {
+  for (const block of document.querySelectorAll('.social-links')) {
+    block.append($('social-template').content.cloneNode(true));
+    // Android routes same-frame links through the native allowlist.
+    if (!bridge) for (const link of block.querySelectorAll('a')) link.target = '_blank';
+  }
+  const menu = $('side-menu');
+  for (const dialog of [menu, $('welcome')]) {
+    const close = () => {
+      dialog.close();
+      $('open-menu').setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('dialog-open');
+    };
+    dialog.querySelectorAll('[data-dismiss]').forEach((button) => (button.onclick = close));
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+  }
+  $('open-menu').onclick = () => {
+    menu.showModal();
+    $('open-menu').setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('dialog-open');
+  };
+  const hidden = pref('hideWelcome', '0') === '1';
+  $('hide-welcome').checked = hidden;
+  $('show-welcome').checked = !hidden;
+  const remember = (hide) => {
+    $('hide-welcome').checked = hide;
+    $('show-welcome').checked = !hide;
+    setPref('hideWelcome', hide ? '1' : '0');
+  };
+  $('hide-welcome').onchange = (event) => remember(event.target.checked);
+  $('show-welcome').onchange = (event) => remember(!event.target.checked);
+  $('welcome-language').onclick = () => $('language-button').click();
+  $('welcome-theme').onclick = () => $('theme-button').click();
+  $('license-filter').oninput = filterLicenses;
+  $('license-retry').onclick = loadLicenses;
+}
+
+function filterLicenses() {
+  if (!state.catalogReady) return;
+  const query = $('license-filter').value.trim().toLowerCase();
+  let count = 0;
+  for (const group of $('license-list').children) {
+    let visible = 0;
+    for (const card of group.querySelectorAll('details')) {
+      card.hidden = !card.dataset.search.includes(query);
+      if (!card.hidden) visible++;
+    }
+    group.hidden = !visible;
+    count += visible;
+  }
+  $('license-count').textContent = number(count);
+  $('license-status').textContent = count ? '' : t('licenses.empty');
+}
+
+async function loadLicenseText(card, files, content) {
+  if (!card.open || card.dataset.loaded) return;
+  card.dataset.loaded = 'loading';
+  content.dataset.i18n = 'licenses.loading';
+  content.textContent = t('licenses.loading');
+  try {
+    const texts = await Promise.all(files.map(async (file) => {
+      const response = await fetch('/license-text/' + encodeURIComponent(file));
+      if (!response.ok) throw new Error('missing_notice');
+      return response.text();
+    }));
+    delete content.dataset.i18n;
+    content.replaceChildren();
+    texts.forEach((text, i) => {
+      if (files.length > 1) content.append(el('strong', 'license-file', files[i]));
+      content.append(el('pre', '', text));
+    });
+    card.dataset.loaded = 'ready';
+  } catch {
+    delete card.dataset.loaded;
+    content.dataset.i18n = 'licenses.retryText';
+    content.textContent = t('licenses.retryText');
+  }
+}
+
+async function loadLicenses() {
+  if (state.catalogReady || state.loadingCatalog) return;
+  state.loadingCatalog = true;
+  $('license-retry').hidden = true;
+  $('license-status').textContent = t('licenses.loading');
+  try {
+    const response = await fetch('/assets/licenses.json');
+    if (!response.ok) throw new Error('missing_index');
+    const groups = await response.json();
+    const list = document.createDocumentFragment();
+    for (const [group, entries] of Object.entries(groups)) {
+      const section = el('section', 'license-group');
+      const title = el('h2', 'eyebrow', t('licenses.' + group));
+      title.dataset.i18n = 'licenses.' + group;
+      section.append(title);
+      for (const entry of entries) {
+        const card = el('details', 'license-card');
+        card.dataset.search = (entry.name + ' ' + entry.license).toLowerCase();
+        const summary = el('summary', '');
+        summary.append(el('strong', '', entry.name), el('small', '', entry.license));
+        const content = el('div', 'license-text');
+        card.append(summary, content);
+        card.ontoggle = () => loadLicenseText(card, entry.files, content);
+        section.append(card);
+      }
+      list.append(section);
+    }
+    $('license-list').replaceChildren(list);
+    state.catalogReady = true;
+    filterLicenses();
+  } catch {
+    $('license-status').textContent = t('licenses.error');
+    $('license-retry').hidden = false;
+  } finally {
+    state.loadingCatalog = false;
+  }
+}
+
 function bindEvents() {
+  bindPanels();
   document.querySelectorAll('[data-tab]').forEach((n) => (n.onclick = () => switchTab(n.dataset.tab)));
   document.querySelector('.brand').onclick = () => switchTab('converter');
   $('language-button').onclick = () => setPref('lang', state.lang === 'ru' ? 'en' : 'ru');
@@ -715,8 +863,9 @@ function renderResolution(e, strict, lock) {
   const video = e.analysis?.video;
   const sizes = e.sizes || {};
   const known = !!sizes.source;
-  const presets = strict ? ['source'] : known ? Object.keys(sizes)
-    : e.inputId ? ['source', '1080p', '720p', '480p', '360p'] : [];
+  const choices = ['source', '1080p', '720p', '480p', '360p'];
+  const presets = strict ? ['source'] : known ? choices.filter((value) => sizes[value])
+    : e.inputId ? choices : [];
   const key = [state.lang, ...presets].join('|');
   if (select.dataset.options !== key) {
     select.replaceChildren(...presets.map((value) =>

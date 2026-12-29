@@ -76,3 +76,19 @@ def test_application_version_is_consistent_across_python_and_android_build():
     assert re.search(
         r"^version\s*=\s*" + re.escape(__import__("batchconv").__version__) + r"$", spec, re.MULTILINE
     )
+
+
+def test_only_project_links_from_an_explicit_android_gesture():
+    import re
+
+    folder = ROOT / "android_src/org/batchconv/bridge"
+    client = (folder / "BatchConvWebViewClient.java").read_text()
+    html = (ROOT / "ui/index.html").read_text()
+    links = {"https://github.com/tpebopfx/BatchConv-App", "https://t.me/tpebopfx_live"}
+    assert set(re.findall(r'"(https?://[^"]+)"', client)) == links
+    assert set(re.findall(r'href="(https?://[^"]+)"', html)) == links
+    assert "request.isForMainFrame()" in client
+    assert "request.hasGesture() && !request.isRedirect()" in client
+    assert "if (userSelected &&" in client and "handleUrl(url, false)" in client
+    bridge = (folder / "BatchConvBridge.java").read_text()
+    assert '"hideWelcome".equals(key) && ("1".equals(value) || "0".equals(value))' in bridge

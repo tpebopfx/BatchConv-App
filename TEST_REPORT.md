@@ -1,5 +1,9 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## ADD-02…04 · Меню, лицензии и приветствие
+
+База `e0a21d3`. Обновлены ui, BatchConvBridge.java, BatchConvWebViewClient.java, scripts/quality.sh, три сценария ui_*, tests/test_frontend_security.py, трекер, CONTRIBUTING.md и DECISIONS.md. Пройдены три сценария Chromium, включая 46 карточек, повтор при 503, RU/EN, две темы, ширину 320 и 768 px, модель двух портов. Пройдены 8 тестов безопасности и каталога, javac --release 8, bash scripts/test_transfers.sh, Ruff, node --check и actionlint. Далее полный pytest, диагностика APK и GitHub Actions. Проверки на физическом устройстве открыты. [Дополнение №1](docs/TECHNICAL_SPEC.md).
+
 ## ADD-03 · Содержимое каталога
 
 База `6a0f684`. Обновлены LICENSES, ui/licenses.json, batchconv/api.py, scripts/check_android_apk.py, tests/test_license_catalog.py и трекер. Ruff и 6 тестов по фильтру apk or notices прошли. Проверены 56 файлов, 46 компонентов, охват 18 Python-пакетов и отказы для посторонних путей. Далее подключить меню, раскрытие и приветствие. Правовая проверка KI-03 остаётся обязательной. [Дополнение №1](docs/TECHNICAL_SPEC.md).

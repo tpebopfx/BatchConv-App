@@ -230,6 +230,7 @@ def main():
                         page.on("pageerror", lambda err: errors.append(str(err)))
                         expect.set_options(timeout=20000)
                         page.goto(f"http://127.0.0.1:{server.server_port}")
+                        page.locator("#welcome-continue").click()
                         expect(page.locator("#supported-inputs")).to_contain_text(".wav")
                         check_encoder(page, root, manager)
                         # Keep the last item alive until the first four server states have reached the UI.

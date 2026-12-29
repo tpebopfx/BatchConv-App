@@ -47,22 +47,24 @@ public final class BatchConvWebViewClient extends WebViewClient {
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-        return !request.isForMainFrame() || handleUrl(request.getUrl().toString());
+        return !request.isForMainFrame() || handleUrl(request.getUrl().toString(), request.hasGesture() && !request.isRedirect());
     }
 
     @SuppressWarnings("deprecation")
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, String url) {
-        return handleUrl(url);
+        // A legacy callback cannot establish that the user selected a link.
+        return handleUrl(url, false);
     }
 
-    private boolean handleUrl(String value) {
+    private boolean handleUrl(String value, boolean userSelected) {
         try {
             Uri uri = Uri.parse(value);
             String origin = uri.getScheme() + "://" + uri.getAuthority();
             if (localOrigin.equals(origin)) return !"/".equals(uri.getPath());
 
-            if ("https://t.me/tpebopfx_hub".equals(value)) {
+            if (userSelected && ("https://t.me/tpebopfx_live".equals(value)
+                    || "https://github.com/tpebopfx/BatchConv-App".equals(value))) {
                 Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 // External URLs are opened outside the privileged WebView origin.

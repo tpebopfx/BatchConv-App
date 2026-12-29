@@ -20,6 +20,7 @@ bandit -r batchconv main.py colab -ll
 python -m playwright install chromium
 python -m scripts.ui_check
 python -m scripts.ui_transitions
+python -m scripts.ui_addendum
 python -m scripts.check_audit --run
 ```
 

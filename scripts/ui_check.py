@@ -26,6 +26,7 @@ def exercise(page, base, directory):
     page.set_default_timeout(45000)
     expect.set_options(timeout=45000)
     page.goto(base)
+    page.locator("#welcome-continue").click()
     get = page.locator
     expect(get("#supported-inputs")).to_contain_text(".wav")
     expect(get("#empty-queue")).to_be_visible()
@@ -253,6 +254,7 @@ def exercise_bridge_contract(browser, base, app, directory):
             """
         )
         page.goto(base)
+        page.locator("#welcome-continue").click()
         page.wait_for_function("events.includes('ready')")
         page.locator("#converter-provider").select_option("colab")
         page.locator("#file-input").set_input_files(directory / "Снимок.png")

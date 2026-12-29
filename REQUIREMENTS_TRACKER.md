@@ -43,9 +43,9 @@
 | ID | Приоритет | Статус | Требование | Проверки | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | ADD-01 | P1 | IMPLEMENTED | Автоматический размер исходника и отдельный выбор результата | test_size_preview_matches_plan, test_new_resolution_real_output_and_colab, scripts.ui_check | Подтвердить APK на устройстве и ручную сессию Colab |
-| ADD-02 | P1 | NOT_STARTED | Боковая навигация и точные адреса GitHub и Telegram | Обе темы, языки, защита WebView | Реализовать и проверить |
-| ADD-03 | P1 | IN_PROGRESS | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, 18 библиотек из описи №8 | Подключить интерфейс и проверить новый APK |
-| ADD-04 | P1 | NOT_STARTED | Приветственное окно с запоминанием выбора | Повторный запуск, смена порта, отмена отключения | Реализовать и проверить |
+| ADD-02 | P1 | IMPLEMENTED | Боковая навигация и точные адреса GitHub и Telegram | scripts.ui_addendum, test_only_project_links_from_an_explicit_android_gesture | KI-02. Проверить внешние приложения, возврат и кнопку Назад на Android |
+| ADD-03 | P1 | IMPLEMENTED | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, scripts.ui_addendum, 46 карточек и 56 файлов | KI-02. Проверить чтение в WebView без сети, правовая проверка KI-03 |
+| ADD-04 | P1 | IMPLEMENTED | Приветственное окно с запоминанием выбора | scripts.ui_addendum, повторный запуск, модель смены порта, отмена отключения | KI-02. Проверить SharedPreferences после перезапуска процесса |
 
 ## Планы §03 после стабилизации
 

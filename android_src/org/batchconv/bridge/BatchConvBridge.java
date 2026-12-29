@@ -63,13 +63,14 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     private final ExecutorService exportWorker = Executors.newSingleThreadExecutor();
 
     @JavascriptInterface public String getPreference(String key) {
-        if (closed || !("lang".equals(key) || "theme".equals(key))) return "";
+        if (closed || !("lang".equals(key) || "theme".equals(key) || "hideWelcome".equals(key))) return "";
         return activity.getSharedPreferences("batchconv",0).getString(key, "");
     }
 
     @JavascriptInterface public void setPreference(String key, String value) {
         if (!closed && (("lang".equals(key) && ("ru".equals(value) || "en".equals(value)))
-            || ("theme".equals(key) && ("light".equals(value) || "dark".equals(value))))) {
+            || ("theme".equals(key) && ("light".equals(value) || "dark".equals(value)))
+            || ("hideWelcome".equals(key) && ("1".equals(value) || "0".equals(value))))) {
             activity.getSharedPreferences("batchconv",0).edit().putString(key,value).apply();
         }
     }

@@ -13,6 +13,9 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
+      <button type="button" class="icon-button menu-trigger" id="open-menu" aria-controls="side-menu" aria-expanded="false" aria-haspopup="dialog" data-aria="menu.open">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+      </button>
       <a class="brand" href="#converter" aria-label="BatchConv home">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
         <span><strong>BatchConv</strong><small data-i18n="studio">LOCAL FILE STUDIO</small></span>
@@ -190,6 +193,9 @@
       <section class="page" id="page-about" hidden>
         <div class="intro-row"><div><p class="eyebrow" id="app-version">BATCHCONV</p><h1 data-i18n="aboutTitle">О приложении</h1><p class="muted" data-i18n="aboutSub">Приватная локальная обработка файлов.</p></div></div>
         <section class="panel prose">
+          <h2 data-i18n="about.project"></h2>
+          <p data-i18n="about.description"></p>
+          <label class="preference"><input type="checkbox" id="show-welcome"><span data-i18n="about.welcome"></span></label>
           <h2 data-i18n="howTitle">Как это работает</h2>
           <p data-i18n="howText">Выбранные файлы копируются из системного файлового picker в приватное хранилище приложения. Python-ядро обрабатывает их через Pillow или доступные кодеки FFmpeg, проверяет результат и сохраняет историю.</p>
           <h2 data-i18n="privacyTitle">Конфиденциальность</h2>
@@ -199,11 +205,80 @@
           <h2 data-i18n="metadataTitle">Качество и метаданные</h2>
           <p data-i18n="metadataText">Перекодирование может изменить качество изображения или звука. EXIF-ориентация применяется, но исходные EXIF-поля, GPS, даты съёмки и часть метаданных могут не сохраниться. Прозрачность при сохранении в JPEG заменяется белым фоном. Анимированные изображения в текущих профилях не поддерживаются.</p>
           <details><summary data-i18n="diagnostics"></summary><pre class="runtime" id="runtime"></pre></details>
-          <a class="external-link" href="https://t.me/tpebopfx_hub" rel="noopener noreferrer">tpebopfx_hub <span aria-hidden="true">↗</span></a>
+          <button type="button" class="secondary-button license-link" id="about-licenses" data-tab="licenses" data-i18n="nav.licenses"></button>
+          <div class="social-links"></div>
         </section>
+      </section>
+
+      <section class="page" id="page-licenses" hidden>
+        <div class="intro-row">
+          <div>
+            <p class="eyebrow" data-i18n="licenses.offline"></p>
+            <h1 data-i18n="nav.licenses"></h1>
+            <p class="muted" data-i18n="licenses.intro"></p>
+          </div>
+        </div>
+        <div class="license-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="license-filter" autocomplete="off" data-aria="licenses.search">
+          <span class="count-chip" id="license-count" role="status"></span>
+        </div>
+        <p id="license-status" role="status" class="muted"></p>
+        <button type="button" id="license-retry" class="text-button" data-i18n="common.retry" hidden></button>
+        <div id="license-list"></div>
+        <p class="footer-note" data-i18n="licenses.note"></p>
       </section>
     </main>
   </div>
+
+  <template id="social-template">
+    <a class="social github" href="https://github.com/tpebopfx/BatchConv-App" rel="noopener noreferrer" data-aria="links.repo">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.08 0 0 .98-.31 3.19 1.19a11.12 11.12 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.61.24 2.79.12 3.08.74.82 1.19 1.85 1.19 3.12 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.21c0 .31.2.67.79.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+      GitHub
+    </a>
+    <a class="social telegram" href="https://t.me/tpebopfx_live" rel="noopener noreferrer" data-aria="links.channel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.6" fill="#239bd7"/><path fill="white" d="M5 11.2 17.8 6c.8-.3 1.2.1 1 .99l-2.13 10.5c-.17.89-.72 1.08-1.46.57l-4-2.99c-.5-.37-.51-.63-.02-1.08l5-4.74c.25-.27.08-.46-.26-.23l-6.44 4.13c-.47.31-.94.34-1.46.19L5 12.37c-.86-.3-.83-.83 0-1.17Z"/></svg>
+      Telegram
+    </a>
+  </template>
+
+  <dialog id="side-menu" class="side-menu" aria-labelledby="menu-title">
+    <div class="drawer-content">
+      <div class="drawer-head">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <strong id="menu-title">BatchConv</strong>
+        <button type="button" class="dialog-close" data-dismiss data-aria="menu.close" autofocus>×</button>
+      </div>
+      <p class="eyebrow" data-i18n="menu.title"></p>
+      <nav class="side-nav" data-aria="a11y.mainNav">
+        <button type="button" data-tab="converter" class="is-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5m6 13H4l5 5"/></svg><span data-i18n="nav.converter"></span></button>
+        <button type="button" data-tab="encoder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg><span data-i18n="nav.encoder"></span></button>
+        <button type="button" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v5h5M3 9a9 9 0 1 1 1 9m8-11v5l3 2"/></svg><span data-i18n="nav.history"></span></button>
+        <button type="button" data-tab="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span data-i18n="nav.about"></span></button>
+        <button type="button" data-tab="licenses" id="menu-licenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5Zm9 0v5h5M9 12h6m-6 4h4"/></svg><span data-i18n="nav.licenses"></span></button>
+      </nav>
+      <footer>
+        <p class="eyebrow" data-i18n="links.title"></p>
+        <div class="social-links"></div>
+        <small class="build-label"></small>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="welcome" class="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-body">
+      <div class="welcome-top">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <button class="icon-button" type="button" id="welcome-language" data-aria="a11y.changeLanguage">RU</button>
+        <button class="icon-button" type="button" id="welcome-theme" data-aria="a11y.changeTheme">☼</button>
+        <button class="dialog-close" type="button" data-dismiss data-aria="menu.close">×</button>
+      </div>
+      <h2 id="welcome-title">BatchConv</h2>
+      <p id="welcome-description" data-i18n="welcome.description"></p>
+      <div class="social-links"></div>
+      <label class="preference"><input type="checkbox" id="hide-welcome"><span data-i18n="welcome.hide"></span></label>
+      <button id="welcome-continue" type="button" class="primary-button" data-dismiss data-i18n="welcome.start" autofocus></button>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
