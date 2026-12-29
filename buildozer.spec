@@ -12,6 +12,8 @@ fullscreen = 0
 # GPL diagnostic build, see LICENSES before distribution.
 p4a.local_recipes = ./recipes
 android.skip_update = True
+# CI sets APP_ANDROID_ANT_PATH to the verified system package. Leave empty for Buildozer defaults.
+android.ant_path =
 requirements = python3,kivy,flask,pillow,libwebp,pyjnius,ffmpeg
 
 # Current Android baseline for new Play submissions. The effective targetSdk

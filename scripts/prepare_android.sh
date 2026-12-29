@@ -1,14 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 sudo apt-get update
-sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev \
+sudo apt-get install -y ant git zip unzip autoconf automake libtool libtool-bin libltdl-dev \
   pkg-config build-essential zlib1g-dev libffi-dev libssl-dev libsqlite3-dev libbz2-dev \
   libreadline-dev libncurses-dev liblzma-dev libgdbm-dev libgdbm-compat-dev libexpat1-dev \
   gettext autopoint nasm ccache
 java -version
+# Use Ubuntu's signed package instead of a separate download from archive.apache.org.
+export APP_ANDROID_ANT_PATH=/usr/share/ant
+test -x "$APP_ANDROID_ANT_PATH/bin/ant"
+"$APP_ANDROID_ANT_PATH/bin/ant" -version
+echo "APP_ANDROID_ANT_PATH=$APP_ANDROID_ANT_PATH" >> "$GITHUB_ENV"
 python -m venv "$RUNNER_TEMP/bc"
 source "$RUNNER_TEMP/bc/bin/activate"
 python -m pip install 'git+https://github.com/kivy/buildozer@76bac28545c66bbcc671d49aca553a747d69608e' setuptools virtualenv cython 'cmake<4' legacy-cgi
+python - <<'PYANT'
+import os
+from buildozer.specparser import SpecParser
+
+config = SpecParser()
+config.read("buildozer.spec")
+if config.get("app", "android.ant_path") != os.environ["APP_ANDROID_ANT_PATH"]:
+    raise SystemExit("Buildozer did not select the system Ant installation")
+PYANT
 echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
 echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> "$GITHUB_ENV"
 sdk="$HOME/.buildozer/android/platform/android-sdk"

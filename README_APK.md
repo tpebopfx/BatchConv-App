@@ -14,7 +14,7 @@
 | --- | --- |
 | applicationId | org.batchconv.batchconv |
 | Android | minSdk 24, target/compile 36, arm64-v8a, NDK r28c |
-| Инструменты CI | Ubuntu 24.04, Python 3.14 для runner, JDK 17 |
+| Инструменты CI | Ubuntu 24.04, Python 3.14 для runner, JDK 17, Ant из пакета Ubuntu |
 | Buildozer | 76bac28545c66bbcc671d49aca553a747d69608e |
 | python-for-android | bb42398b3eb7cf4d8c156b0612d98dd46e76e43b |
 | Сеть | INTERNET для loopback, cleartext ограничен локальными адресами |
@@ -32,10 +32,13 @@ export GITHUB_PATH="$RUNNER_TEMP/path"
 export GITHUB_ENV="$RUNNER_TEMP/env"
 bash scripts/prepare_android.sh
 source "$RUNNER_TEMP/bc/bin/activate"
+export APP_ANDROID_ANT_PATH=/usr/share/ant
 touch "$RUNNER_TEMP/build-start"
 buildozer -v android debug
 bash scripts/verify_android.sh debug
 ```
+
+В GitHub Actions сценарий подготовки записывает APP_ANDROID_ANT_PATH в GITHUB_ENV для следующих шагов. Локально переменную нужно экспортировать в оболочке сборки, как в примере выше. Для другого дистрибутива выберите установленный каталог с bin/ant. Это исключает загрузку старого Ant с archive.apache.org при сборке в CI.
 
 Проверка ожидает один новый APK в bin и правильную ревизию p4a. Она вызывает zipalign, apksigner, aapt и llvm-readelf, проверяет ABI, разрешения, Java-классы, модули, версии, флаги и сегменты ELF. Выход находится в verified. Файл components.cdx.json содержит инвентарь ELF и доступных метаданных Python, без полного графа внешних компонентов. После изменения рецептов используйте отдельную чистую рабочую папку. Не пересылайте необработанный вывод Buildozer.
 
