@@ -19,3 +19,20 @@
 В p4a bb42398b, шаблон pythonforandroid/bootstraps/common/build/templates/build.tmpl.gradle, свойство namespace задаётся через устаревающий синтаксис Groovy. В Gradle 10 запланировано его удаление. [Хук](../scripts/android_gradle.py) перед сборкой правит только это присваивание с точным ID приложения в сгенерированном build.gradle. Исходники p4a и прочие проекты не меняются. При повторном применении результат тот же. Два совпадения останавливают сборку. После перехода на новый шаблон удалить хук, если он больше не нужен. Настройка подробных предупреждений Gradle сохраняется.
 
 Воспроизведение — `python -m pytest -q tests/test_gradle_hook.py`, затем чистый запуск по [инструкции](../README_APK.md). Сверить применение патча, предупреждения и инспекцию APK. Обнаружение этих предупреждений и аудит уязвимости Pillow — отдельные проверки.
+
+### Диагностика Java · локальная сборка release
+
+Отдельный запуск Gradle 8.14.3 с AGP 8.11.0 и временным init-скриптом `allprojects { tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xlint:deprecation'] } }`, задача compileReleaseJavaWithJavac, прошёл. Уточнена общая заметка javac о deprecated API. Отдельно от синтаксиса Gradle нашлись 88 предупреждений, все в сгенерированном проекте.
+
+| Исходник | Количество |
+| --- | ---: |
+| SDLActivity.java | 41 |
+| PythonActivity.java | 12 |
+| Hardware.java | 11 |
+| HIDDeviceBLESteamController.java | 11 |
+| HIDDeviceManager.java | 5 |
+| SDLControllerManager.java | 4 |
+| SDLSurface.java | 2 |
+| PythonService.java и SDLAudioManager.java | по 1 |
+
+Примеры затрагивают NetworkInfo, AsyncTask, старые перегрузки Bluetooth и вибрацию. В собственных классах android_src таких предупреждений в этой задаче нет. Проверить совместимость следующего p4a/SDL по матрице API 24–36. Не отключать lintVital и не менять сгенерированный исходник вручную. Сводка относится к локальной проверке, число сообщений GitHub в обычном режиме компиляции будет иным.
