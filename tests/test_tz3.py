@@ -553,8 +553,22 @@ def test_colab_mixed_batch_and_no_local_engine(client, video, tmp_path, monkeypa
         check_schema(manifest, 2)
 
 
-@pytest.mark.parametrize("cause", ["signature", "package", "abi"])
-def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause):
+@pytest.mark.parametrize(
+    "cause,expected",
+    [
+        ("signature", "Unexpected signing key"),
+        ("package", "applicationId"),
+        ("abi", "ABI"),
+        ("v2", "Missing verified v2 signature"),
+        ("v3", "Missing verified v3 signature"),
+        ("multiple", "Unexpected signing key"),
+        ("malformed", "Invalid release certificate fingerprint"),
+        ("missing", "Set the last published versionCode"),
+        ("rollback", "Invalid minSdk or versionCode"),
+        ("debuggable", "Debuggable release"),
+    ],
+)
+def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause, expected):
     import sys
 
     import scripts.check_android_apk as verifier
@@ -569,9 +583,18 @@ def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause):
 
     def report(command):
         if "verify" in command:
-            return "Signer #1 certificate SHA-256 digest: " + ("f" if cause == "signature" else "a") * 64
+            schemes = [
+                f"Verified using {v} scheme (APK Signature Scheme {v}): {str(cause != v).lower()}"
+                for v in ("v2", "v3")
+            ]
+            cert = ("f" if cause == "signature" else "a") * 64
+            schemes.append("Signer #1 certificate SHA-256 digest: " + cert)
+            if cause == "multiple":
+                schemes.append("Signer #2 certificate SHA-256 digest: " + cert)
+            return "\n".join(schemes)
         if "badging" in command:
-            return f"package: name='{package}' versionCode='100' versionName='1.4.0'\nsdkVersion:'24'\ntargetSdkVersion:'36'"
+            debug = "\napplication-debuggable" if cause == "debuggable" else ""
+            return f"package: name='{package}' versionCode='100' versionName='1.4.0'\nsdkVersion:'24'\ntargetSdkVersion:'36'{debug}"
         if "permissions" in command:
             return "uses-permission: name='android.permission.INTERNET'"
         return "android:networkSecurityConfig\nandroid:allowBackup=false\nandroid:extractNativeLibs=true"
@@ -590,12 +613,11 @@ def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause):
             "1.4.0",
             "--release",
             "--certificate",
-            "a" * 64,
+            "a" * (63 if cause == "malformed" else 64),
+            *([] if cause == "missing" else ["--previous-code", "100" if cause == "rollback" else "0"]),
         ],
     )
-    with pytest.raises(
-        SystemExit, match={"signature": "signing key", "package": "applicationId", "abi": "ABI"}[cause]
-    ):
+    with pytest.raises(SystemExit, match=expected):
         verifier.main()
 
 

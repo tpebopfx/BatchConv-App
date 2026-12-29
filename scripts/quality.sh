@@ -22,7 +22,7 @@ python -m pytest -q --junitxml=reports/tests.xml
 python - <<'PY'
 from xml.etree.ElementTree import parse
 tests = parse('reports/tests.xml').findall('.//testcase')
-if len(tests) < 156 or any(t.find(tag) is not None for t in tests for tag in ("skipped", "error", "failure")):
+if len(tests) < 163 or any(t.find(tag) is not None for t in tests for tag in ("skipped", "error", "failure")):
     raise SystemExit("Expected the full regression suite without skips or failures")
 PY
 bandit -r batchconv main.py colab -ll -f json -o reports/bandit.json
