@@ -59,11 +59,11 @@
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №7, 133 из 133 |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №7 и №8, 133 из 133 |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |
-| QA-008 | SEC-01 | P0 | VERIFIED | Смоделировать недоступный источник данных аудита | test_unavailable_audit_source, HTTP 503 на локальном прокси, Incomplete audit, CI №7 |
+| QA-008 | SEC-01 | P0 | VERIFIED | Смоделировать недоступный источник данных аудита | test_unavailable_audit_source, HTTP 503 на локальном прокси, Incomplete audit, CI №7 и №8 |
 | QA-009 | SEC-02 | P0 | VERIFIED | Сравнить холодную и повторную сборку после изменения рецепта | QA-009 · libwebp 1.6.0 в чистой и повторной сборках, совпали SHA-256 всех 135 ELF, docs/evidence/android-builds.json |
 | QA-010 | REL-01 | P0 | VERIFIED | Передать проверке APK два файла, один устаревший | test_apk_guard_multiple_and_stale |
 | QA-011 | REL-01 | P0 | VERIFIED | Проверить заведомо неверные package, подпись и ABI в тестовых отчётах | test_reject_invalid_apk_report |
@@ -148,7 +148,7 @@
 | QA-090 | ENC-06 | P1 | VERIFIED | Проверить remux с двумя аудио и субтитрами | test_remux_multiple_tracks |
 | QA-091 | ENC-06 | P1 | VERIFIED | Включить удаление личных метаданных при наличии title=TEST_METADATA | test_retry_identity_retention_archive |
 | QA-092 | ENC-02 | P0 | VERIFIED | Передать в проверку декодируемый файл неверной геометрии | test_refuse_substituted_valid_video · декодируемая подмена отклонена |
-| QA-093 | DATA-01 | P0 | VERIFIED | Имитировать повреждённый последний участок второй аудиодорожки | test_verify_damaged_second_track, overwrite и bit_flips, CI №7 и две версии FFmpeg |
+| QA-093 | DATA-01 | P0 | VERIFIED | Имитировать повреждённый последний участок второй аудиодорожки | test_verify_damaged_second_track, overwrite и bit_flips, CI №7 и №8, FFmpeg 6.1.1 и 7.1.5 |
 | QA-094 | DATA-01 | P0 | VERIFIED | Имитировать недостаток места на втором проходе | test_low_space_after_first_pass |
 | QA-095 | DATA-02 | P1 | BLOCKED | Сохранить результат через MediaStore | Реальное устройство · KI-02 |
 | QA-096 | DATA-02 | P1 | BLOCKED | Отменить создание документа на API 28 | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |

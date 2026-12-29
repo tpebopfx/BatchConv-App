@@ -7,9 +7,17 @@
 3. В GitHub снимок `cc5e36b0e9afac2db104295aedbab01601c7becd` совпадает по дереву файлов с локальным `6c1b6a0`. Ранние идентификаторы из [журнала](docs/QA.md) относятся к отдельной истории импорта архива в `BatchConv-App-Enhanced`. Не отправляйте эту независимую историю поверх ветки GitHub.
 4. [Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился ошибкой. Сборка и проверка APK прошли, провалены QA-093 и оба аудита. Ранее собранный локально APK не является артефактом этого запуска. Полного успешного запуска CI нет.
 
-## Актуальная контрольная точка · KI-13
+## Актуальная контрольная точка · №8
 
-После `2c87fc7` исправлены BatchConvBridge.java, добавлены DocumentTransfers.java, tests/java/DocumentTransfersTest.java и scripts/test_transfers.sh. Обновлены ui/app.js, messages.json, scripts/ui_check.py, quality.sh, check_android_apk.py, quality.yml, tests/test_frontend_security.py, test_tz3.py и документация. Пройдены JVM, компиляция с Android 36, тесты Chromium и смежные pytest. Подробнее в [отчёте](TEST_REPORT.md). Сверьте последний ручной запуск на SHA правок. Если ещё не запущен, запустите build-android.yml на feature/tz3, проверьте sdkmanager, avdmanager, весь Quality, сборку и отчёты android-dependencies. Повторите полную регрессию. Не закрывайте KI-13 без устройства.
+Код `dd2c44affdbad0fcfac04a416f442021f249dd06` в [GitHub Actions №8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585). Успешны минимальная установка, 133 теста CI, JVM, Chromium и настройка SDK. Локально на распаковке дважды по 133, APK с существующими нативными компонентами проходит инспекцию. Добавлен docs/evidence/actions-8.xml и обновлены статус и [протокол](TEST_REPORT.md). KI-01 остаётся.
+
+1. Проверьте `gh run view 52477411585 --repo tpebopfx/BatchConv-App` и не отправляйте дублирующий запуск. На момент этой записи идёт сборка ARM64. Проверить итог, содержимое android-dependencies, оба аудита и отсутствие APK при блокировке.
+2. В этой среде служебные результаты текущего цикла находятся в /workspace/scratch/tz3-ci/eight. Если сессия прервана, сверьте хеши и git diff от dd2c44a. Дополнительная проверка версии 8.0.2 на ПК — в соседнем каталоге ff8. Не переносите необработанные журналы в Git.
+3. При готовности обновите этот файл, статус, реестр и протокол, соберите ZIP через git archive, сверьте содержимое и SHA-256. Разрешена только ветка feature/tz3.
+
+## Состав изменений · KI-13
+
+После `2c87fc7` исправлены BatchConvBridge.java, добавлены DocumentTransfers.java, tests/java/DocumentTransfersTest.java и scripts/test_transfers.sh. Обновлены ui/app.js, messages.json, scripts/ui_check.py, quality.sh, check_android_apk.py, quality.yml, tests/test_frontend_security.py, test_tz3.py и документация. Пройдены JVM, компиляция с Android 36, тесты Chromium и смежные pytest. Подробнее в [отчёте](TEST_REPORT.md). Не закрывайте KI-13 без устройства.
 
 ## Предыдущая контрольная точка · №7
 

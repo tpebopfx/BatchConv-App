@@ -1,5 +1,17 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## 29.12.2026 · [GitHub Actions №8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585)
+
+Ветка feature/tz3, head_sha `dd2c44affdbad0fcfac04a416f442021f249dd06`. Успешны минимальная установка, [Quality / tests](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585/job/162343460865) и подготовка SDK. На GitHub 133 из 133 за 51,446 с без пропусков и ошибок, JVM и оба прогона Chromium. [JUnit без имени узла](docs/evidence/actions-8.xml). Проверены контрольные суммы архивов checks и audit. В аудите ПК из 8 пакетов только KI-01. ARM64 в работе.
+
+| Дополнительная локальная проверка | Результат |
+| --- | --- |
+| Распаковка `git archive dd2c44a` отдельно от репозитория | Успешны `pip check`, Ruff, node --check, Bandit -ll, scripts/check_progress.py и scripts/test_transfers.sh |
+| `python -m pytest -q` в Python 3.14.10 | FFmpeg 7.1.5 — 133/133 за 160,47 с. Контейнер Ubuntu 24.04 с FFmpeg 6.1.1 без сети — 133/133 за 134,48 с |
+| Мост на JVM с тестовыми реализациями Android API | Тестовый провайдер проверил ожидание закрытия, отказ close, отмену, повтор JSON, устаревший идентификатор, отказ публикации, очистки и чтения, короткий вход, удаление временного файла и повтор с неизвестной длиной. Вспомогательная проверка в /workspace/scratch/tz3-ci/bridge-probe, на телефоне не запускалась |
+| `buildozer -v android debug`, `bash scripts/verify_android.sh debug`, `sha256sum -c SHA256SUMS` | Локальная повторная упаковка с готовым дистрибутивом p4a, JDK 17. APK 33 167 258 байт, SHA-256 `8823b79db74b5f8276cbe95d313e166ea2b7259e5a8d208d670d7430b03afa27`. Пройдена инспекция, 135 ELF. Восемь упакованных файлов UI и Colab побайтово совпали с dd2c44a |
+| `python -m scripts.audit_android` | У локального APK 18 библиотек Python, 17 проверяемых дистрибутивов. Код 1 из-за Pillow 13.0.0, CVE-2026-137940 |
+
 ## 29.12.2026 · KI-13
 
 База `2c87fc7`. Пройдены `bash scripts/test_transfers.sh` на JDK 17, `javac --release 8` с android.jar API 36 и локальными классами p4a, `node --check ui/app.js`, `ruff check .`, actionlint. Из tests/test_frontend_security.py и tests/test_tz3.py для фильтра `-k "schema_v2 or apk or bridge or native or frontend"` прошли 12 тестов, включая размер UTF-8 пары Colab. JVM проверяет передачу по блокам, короткое чтение с указанной длиной, неизвестный размер, отказ чтения, нехватку места, 524 288 000 и 524 288 001 байт, отмену, запоздалый callback, повтор, очередь двух разных документов и отказ close. Длинный поток синтетический, без записи 500 МиБ на устройство.
