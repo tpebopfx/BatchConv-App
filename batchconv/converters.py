@@ -269,6 +269,8 @@ def verify_media_output(
         "error",
         "-nostdin",
         "-xerror",
+        "-err_detect",
+        "crccheck+explode",
         "-protocol_whitelist",
         "file,pipe",
         "-i",
@@ -277,22 +279,44 @@ def verify_media_output(
         "0:v?",
         "-map",
         "0:a?",
+        # A frame-rate time base can round distinct MKV timestamps to the same
+        # tick in the null muxer. Preserve timing during the verification pass.
+        "-fps_mode:v",
+        "passthrough",
+        "-enc_time_base:v",
+        "1:1000000",
         "-f",
         "null",
         "-",
     ]
     with subprocess.Popen(
-        command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
     ) as proc:
+        # FFmpeg 6.1 can log a FLAC decoder error and still return 0 with -xerror.
+        # Drain error-level output concurrently without retaining filenames or filling a pipe.
+        decoder_error = threading.Event()
+
+        def read_errors():
+            try:
+                while chunk := proc.stderr.read(65536):
+                    if chunk.strip():
+                        decoder_error.set()
+            except (OSError, ValueError):
+                decoder_error.set()
+
+        reader = threading.Thread(target=read_errors, name="batchconv-verify", daemon=True)
+        reader.start()
         try:
             if process_callback:
                 process_callback(proc)
-            if proc.wait(timeout=timeout_seconds):
-                raise RuntimeError("output_verification_failed")
+            return_code = proc.wait(timeout=timeout_seconds)
         finally:
             _terminate_process(proc)
+            reader.join(timeout=1)
         if cancel_event and cancel_event.is_set():
             raise InterruptedError("cancelled")
+        if return_code or decoder_error.is_set() or reader.is_alive():
+            raise RuntimeError("output_verification_failed")
 
 
 def verify_image_output(output: Path, expected_format: str, size=None) -> None:

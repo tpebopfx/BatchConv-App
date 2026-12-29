@@ -619,7 +619,8 @@ def test_low_space_after_first_pass(client, video, monkeypatch, tmp_path):
     assert finish(client, again.json["job_id"])["status"] == "completed"
 
 
-def test_verify_damaged_second_track(tmp_path):
+@pytest.mark.parametrize("corruption", ["overwrite", "bit_flips"])
+def test_verify_damaged_second_track(tmp_path, corruption):
     from batchconv.converters import verify_media_output
 
     media = ff(
@@ -635,7 +636,14 @@ def test_verify_damaged_second_track(tmp_path):
     start = int(packet["pos"]) + int(packet["size"]) // 2
     with media.open("r+b") as stream:
         stream.seek(start)
-        stream.write(bytes(128))
+        if corruption == "overwrite":
+            stream.write(bytes(128))
+        else:
+            # Small residual changes can be decodable but fail the FLAC frame CRC.
+            pair = stream.read(2)
+            assert len(pair) == 2
+            stream.seek(start)
+            stream.write(bytes(value ^ 1 for value in pair))
     subprocess.run(
         ["ffmpeg", "-v", "error", "-xerror", "-i", str(media), "-map", "0:a:0", "-f", "null", "-"], check=True
     )
