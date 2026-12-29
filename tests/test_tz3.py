@@ -1254,3 +1254,73 @@ def test_source_timestamps_and_sound(tmp_path, vfr):
     assert max(abs(a - b) for a, b in zip(before, after, strict=True)) < 0.001
     assert (max(b - a for a, b in zip(after[:-1], after[1:], strict=True)) > 0.05) == vfr
     assert max(abs(a - b) for a, b in zip(impulses(src), impulses(dst), strict=True)) < 480
+
+
+@pytest.mark.parametrize(
+    "width,height,preset,expected",
+    [
+        (3840, 2160, "1080p", (1920, 1080)),
+        (2160, 3840, "720p", (720, 1280)),
+        (1440, 1440, "480p", (480, 480)),
+        (2160, 3840, "360p", (360, 640)),
+        (853, 479, "source", (852, 478)),
+        (320, 180, "source", (320, 180)),
+    ],
+)
+def test_size_preview_matches_plan(width, height, preset, expected, registry):
+    from batchconv.encoder import resolution_choices
+
+    analysis = {"video": {"display_width": width, "display_height": height}}
+    choices = resolution_choices(analysis)
+    assert choices[preset] == expected
+    assert len(set(choices.values())) == len(choices)
+    assert all(w <= width and h <= height for w, h in choices.values())
+    if width == 320:
+        assert list(choices) == ["source"]
+    for value, size in choices.items():
+        _, plan = build_encoder_profile(registry, analysis, "encoder_compatibility", {"resolution": value})
+        assert (plan["options"]["output_width"], plan["options"]["output_height"]) == size
+    assert resolution_choices(None) == {}
+
+
+@pytest.mark.parametrize("preset", ["480p", "360p"])
+def test_new_resolution_real_output_and_colab(client, tmp_path, preset):
+    from batchconv.handoff import batch, encoder_item
+    from colab.encoder_worker import check_schema
+
+    clip = ff(
+        tmp_path / "vertical.mp4",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=s=720x1280:r=10:d=0.5",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+    )
+    response = client.post("/api/encoder/analyze", data={"file": (io.BytesIO(clip.read_bytes()), clip.name)})
+    assert response.status_code == 200
+    data = response.json
+    assert "1080p" not in data["resolutions"] and "720p" not in data["resolutions"]
+    size = data["resolutions"][preset]
+    assert size == ([480, 854] if preset == "480p" else [360, 640])
+    mode = "encoder_compatibility"
+    opts = {"resolution": preset}
+    r = client.post(
+        "/api/encoder/jobs",
+        json={"input_id": data["input_id"], "original_name": clip.name, "job_type": mode, "options": opts},
+    )
+    assert r.status_code == 202, r.json
+    jid = r.json["job_id"]
+    assert finish(client, jid)["status"] == "completed"
+    out = tmp_path / "received.mp4"
+    out.write_bytes(client.get(f"/api/jobs/{jid}/result").data)
+    video = analyze_video(out, out.name)["video"]
+    assert [video["width"], video["height"]] == size
+    src = describe_source(clip.name, io.BytesIO(clip.read_bytes()))
+    job = build_colab_manifest(clip.name, clip.stat().st_size, mode, opts, src["sha256"])
+    check_schema(job, 1)
+    check_schema(batch([encoder_item(src, mode, opts)], "ru"), 2)
+    result = run_encoder(job, clip, tmp_path)
+    assert [result["output"]["width"], result["output"]["height"]] == size

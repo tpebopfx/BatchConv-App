@@ -26,7 +26,7 @@ VIDEO_EXTENSIONS = {
 QUALITY_CRF = {"maximum": 18, "high": 20, "balanced": 23, "smaller": 27}
 SPEED_PRESETS = {"fastest": "veryfast", "balanced": "medium", "smaller_file": "slow"}
 AUDIO_BITRATES = {96_000, 128_000, 160_000, 192_000, 256_000}
-RESOLUTION_PRESETS = {"source", "2160p", "1440p", "1080p", "720p"}
+RESOLUTION_PRESETS = {"source", "2160p", "1440p", "1080p", "720p", "480p", "360p"}
 
 
 class EncoderError(ValueError):
@@ -81,6 +81,8 @@ def resolution_box(preset: str, width: int, height: int) -> tuple[int, int] | No
         "1440p": (2560, 1440),
         "1080p": (1920, 1080),
         "720p": (1280, 720),
+        "480p": (854, 480),
+        "360p": (640, 360),
     }
     if preset not in boxes:
         raise EncoderError("invalid_resolution")
@@ -91,6 +93,28 @@ def resolution_box(preset: str, width: int, height: int) -> tuple[int, int] | No
         side = min(box_w, box_h)
         return side, side
     return box_w, box_h
+
+
+def output_dimensions(preset: str, width: int, height: int) -> tuple[int, int]:
+    """One geometry calculation for the UI preview, local plan and Colab."""
+    box = resolution_box(preset, width, height)
+    if box is None:
+        return width - width % 2, height - height % 2
+    return fit_even_dimensions(width, height, *box)
+
+
+def resolution_choices(analysis: dict | None) -> dict[str, tuple[int, int]]:
+    video = (analysis or {}).get("video") or {}
+    width = video.get("display_width") or video.get("width")
+    height = video.get("display_height") or video.get("height")
+    if not width or not height or min(width, height) < 2:
+        return {}
+    choices = {}
+    for preset in ("source", "1080p", "720p", "480p", "360p"):
+        size = output_dimensions(preset, width, height)
+        if size not in choices.values() and size[0] <= width and size[1] <= height:
+            choices[preset] = size
+    return choices
 
 
 def calculate_target_bitrate(
@@ -866,13 +890,7 @@ def build_encoder_profile(
     )
     if output_resolution not in RESOLUTION_PRESETS:
         raise EncoderError("invalid_resolution")
-    max_box = resolution_box(output_resolution, int(width), int(height))
-    if max_box:
-        out_width, out_height = fit_even_dimensions(int(width), int(height), *max_box)
-    else:
-        out_width, out_height = int(width), int(height)
-        out_width -= out_width % 2
-        out_height -= out_height % 2
+    out_width, out_height = output_dimensions(output_resolution, int(width), int(height))
     if out_width > int(width) or out_height > int(height):
         raise EncoderError("upscale_not_allowed")
     scale_filter = []
@@ -951,6 +969,8 @@ def build_encoder_profile(
             "1440p": 1_800_000,
             "1080p": 900_000,
             "720p": 450_000,
+            "480p": 250_000,
+            "360p": 150_000,
             "source": 900_000,
         }
         floor_bps = reference_floor[output_resolution]
@@ -958,7 +978,14 @@ def build_encoder_profile(
             floor_bps = next(
                 (
                     floor
-                    for limit, floor in [(720, 450000), (1080, 900000), (1440, 1800000), (math.inf, 3000000)]
+                    for limit, floor in [
+                        (360, 150000),
+                        (480, 250000),
+                        (720, 450000),
+                        (1080, 900000),
+                        (1440, 1800000),
+                        (math.inf, 3000000),
+                    ]
                     if min(out_width, out_height) <= limit
                 )
             )

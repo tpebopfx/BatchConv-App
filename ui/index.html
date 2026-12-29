@@ -133,16 +133,27 @@
           <div class="panel-heading"><div><p class="eyebrow" data-i18n="encoderStepTwo">STEP 02</p><h2 data-i18n="encoderModeTitle">Режим обработки</h2></div></div>
           <label class="field-label" for="encoder-mode" data-i18n="encoderModeLabel">Что нужно сделать</label>
           <select class="select-control" id="encoder-mode">
-            <option value="encoder_compatibility" data-i18n="encoderModeCompatibility">Совместимость · 4K → 1080p</option>
+            <option value="encoder_compatibility" data-i18n="encoderModeCompatibility">Совместимость · MP4</option>
             <option value="encoder_compress_quality" data-i18n="encoderModeQuality">Сжатие · приоритет качества</option>
             <option value="encoder_compress_target" data-i18n="encoderModeTarget">Сжатие · целевой размер</option>
             <option value="encoder_lossless" data-i18n="encoderModeLossless">Строго без потерь · FFV1/FLAC</option>
             <option value="encoder_remux" data-i18n="encoderModeRemux">Смена контейнера · без перекодирования</option>
           </select>
-          <p class="hint" id="encoder-mode-description" data-i18n="encoderModeHint">Перекодирование в 1080p уменьшает разрешение и не является математически lossless.</p>
+          <p class="hint" id="encoder-mode-description" data-i18n="encoderModeHint">Размер кадра рассчитывается по исходному видео.</p>
 
+          <div class="size-pair" id="size-pair">
+            <div class="size-source">
+              <span data-i18n="size.input">Исходник</span>
+              <strong id="source-pixels">—</strong>
+            </div>
+            <span class="size-arrow" aria-hidden="true">→</span>
+            <label class="size-target" for="encoder-resolution">
+              <span data-i18n="encoderResolution">Результат</span>
+              <select id="encoder-resolution" disabled><option value="source">—</option></select>
+              <strong id="target-pixels" aria-live="polite">—</strong>
+            </label>
+          </div>
           <div class="encoder-options-grid">
-            <div><label class="field-label" for="encoder-resolution" data-i18n="encoderResolution">Максимальное разрешение</label><select class="select-control" id="encoder-resolution"><option value="source" data-i18n="common.source">Source</option><option value="2160p">2160p / 4K</option><option value="1440p">1440p</option><option value="1080p" selected>1080p</option><option value="720p">720p</option></select></div>
             <div><label class="field-label" for="encoder-quality" data-i18n="encoderQuality">Качество</label><select class="select-control" id="encoder-quality"><option value="maximum" data-i18n="qualityMaximum">Максимальное</option><option value="high" selected data-i18n="qualityHigh">Высокое</option><option value="balanced" data-i18n="qualityBalanced">Баланс</option><option value="smaller" data-i18n="qualitySmaller">Меньший размер</option></select></div>
             <div><label class="field-label" for="encoder-speed" data-i18n="encoderSpeed">Скорость кодирования</label><select class="select-control" id="encoder-speed"><option value="fastest" data-i18n="speedFast">Быстрее</option><option value="balanced" selected data-i18n="speedBalanced">Баланс</option><option value="smaller_file" data-i18n="speedSmall">Меньше файл</option></select></div>
             <div><label class="field-label" for="encoder-fps" data-i18n="encoderFps">Частота кадров</label><select class="select-control" id="encoder-fps"><option value="source" data-i18n="fpsSource">Как в исходнике</option><option value="24">24 FPS</option><option value="25">25 FPS</option><option value="30">30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option></select></div>

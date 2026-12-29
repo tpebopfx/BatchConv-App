@@ -24,7 +24,7 @@ JOB_TYPES = {
     "encoder_lossless",
     "encoder_remux",
 }
-RESOLUTIONS = {"source", "2160p", "1440p", "1080p", "720p"}
+RESOLUTIONS = {"source", "2160p", "1440p", "1080p", "720p", "480p", "360p"}
 QUALITY = {"maximum": 18, "high": 20, "balanced": 23, "smaller": 27}
 SPEED = {"fastest": "veryfast", "balanced": "medium", "smaller_file": "slow"}
 AUDIO_BITRATES = {96000, 128000, 160000, 192000, 256000}

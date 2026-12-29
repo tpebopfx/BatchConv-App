@@ -28,6 +28,7 @@ from .encoder import (
     build_colab_manifest,
     build_encoder_profile,
     encoder_capabilities,
+    resolution_choices,
 )
 from .formats import FormatRegistry
 from .handoff import PROFILES, batch, converter_item, describe_source, encoder_item
@@ -389,7 +390,11 @@ def create_app(
             manager.imports.acquire(upload_id, "upload", original_name)
             manager.imports.release(upload_id, "upload")
             return jsonify(
-                input_id=upload_id, original_name=original_name, size_bytes=total, analysis=analysis
+                input_id=upload_id,
+                original_name=original_name,
+                size_bytes=total,
+                analysis=analysis,
+                resolutions=resolution_choices(analysis),
             )
         except EncoderError as exc:
             shutil.rmtree(folder, ignore_errors=True)
@@ -419,7 +424,11 @@ def create_app(
                 payload.get("import_id"), payload["original_name"], analyze=(provider == "local")
             )
             return jsonify(
-                input_id=payload["import_id"], original_name=original_name, size_bytes=size, analysis=analysis
+                input_id=payload["import_id"],
+                original_name=original_name,
+                size_bytes=size,
+                analysis=analysis,
+                resolutions=resolution_choices(analysis),
             )
         except EncoderError as exc:
             return jsonify(

@@ -1,5 +1,9 @@
 # Состояние разработки
 
+## ADD-01 · Размер видео
+
+База `f15427d`. Изменены batchconv/api.py и encoder.py, ui/index.html, app.js, style.css и messages.json, worker Colab, две схемы и notebook, tests/test_tz3.py и scripts/ui_check.py. 21 тест по геометрии, профилям и Colab пройден. На реальном файле 720 × 1280 получены 480 × 854 и 360 × 640 на ПК и в локальном worker. В первой версии сценария Playwright тестовая задержка захватила новый файл, после перестановки фикстур оба сценария Chromium прошли, включая смену файла и сброс размера. Ruff и node --check прошли. Далее ADD-02…04 и CI. Физический Android и Google Colab не проверены. [Дополнение №1](docs/TECHNICAL_SPEC.md).
+
 ## ТЗ 3.0 · согласованные дополнения
 
 База `50136a0`. Добавлены docs/TECHNICAL_SPEC.md и ADD-01…04 в REQUIREMENTS_TRACKER.md, обновлены README.md и scripts/check_progress.py. Сохранён исходный снимок 50136a0, проверены чистая ветка и SHA-256 ТЗ. Набор из 112 исходных сценариев не изменён. Далее выполнить ADD-01…04, повторить регрессию, проверить CI. Блокировка KI-01 сохраняется. [Дополнение №1](docs/TECHNICAL_SPEC.md).

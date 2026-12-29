@@ -130,6 +130,20 @@ def exercise(page, base, directory):
     get(".remove-file").last.click()
     expect(get("#empty-queue")).to_be_visible()
     get("#tab-encoder").click()
+    large = directory / "portrait.mp4"
+    media(large, "testsrc2=s=1440x2560:r=2:d=0.5", "-c:v", "libx264", "-preset", "ultrafast")
+    get("#encoder-file-input").set_input_files(large)
+    expect(get("#source-pixels")).to_have_text("1440 × 2560")
+    expect(get("#target-pixels")).to_have_text("1080 × 1920")
+    get("#encoder-resolution").select_option("480p")
+    expect(get("#target-pixels")).to_have_text("480 × 854")
+    get("#encoder-mode").select_option("encoder_remux")
+    expect(get("#encoder-resolution")).to_be_disabled()
+    expect(get("#target-pixels")).to_have_text("1440 × 2560")
+    get("#encoder-mode").select_option("encoder_compatibility")
+    expect(get("#encoder-resolution")).to_have_value("480p")
+    get("#clear-source").click()
+    expect(get("#source-pixels")).to_have_text("—")
     # Delay selection A after the server prepared its private copy.
     a = directory / "first.mp4"
     a.write_bytes((directory / "Dunes.mp4").read_bytes())
@@ -154,6 +168,10 @@ def exercise(page, base, directory):
         page.evaluate("window.releaseA()")
     assert removed.value.ok
     expect(get("#encoder-analysis-grid")).to_contain_text("Dunes.mp4")
+    expect(get("#source-pixels")).to_have_text("320 × 180")
+    expect(get("#target-pixels")).to_have_text("320 × 180")
+    expect(get("#encoder-resolution option")).to_have_count(1)
+    expect(get("#encoder-resolution")).to_have_value("source")
     assert len(list((directory / "data/imports").iterdir())) == 1
     submissions = []
     page.on("request", lambda r: submissions.append(r.url) if r.url.endswith("/api/encoder/jobs") else None)
