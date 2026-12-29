@@ -61,4 +61,4 @@ python main.py
 
 ## Состояние проекта
 
-[Прогресс ТЗ](DEVELOPMENT_STATUS.md) · [Трекер требований](REQUIREMENTS_TRACKER.md) · [Протокол испытаний](TEST_REPORT.md) · [Реестр проблем](KNOWN_ISSUES.md) · [Архитектурные решения](DECISIONS.md) · [Передача разработки](HANDOFF.md)
+[Прогресс ТЗ](DEVELOPMENT_STATUS.md) · [Трекер требований](REQUIREMENTS_TRACKER.md) · [Дополнение к ТЗ](docs/TECHNICAL_SPEC.md) · [Протокол испытаний](TEST_REPORT.md) · [Реестр проблем](KNOWN_ISSUES.md) · [Архитектурные решения](DECISIONS.md) · [Передача разработки](HANDOFF.md)

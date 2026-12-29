@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "VERIFIED", "BLOCKED"}
 GROUPS = {
+    "ADD": 4,
     "CI": 3,
     "SEC": 2,
     "AND": 3,
@@ -70,6 +71,7 @@ def validate(root=ROOT, apk=None):
                     destination.is_relative_to(root.resolve()) and destination.is_file(),
                     f"{path.name} broken link {link}",
                 )
+    require((docs / "TECHNICAL_SPEC.md").is_file(), "Missing addendum")
     tracker = table(root / "REQUIREMENTS_TRACKER.md")
     cases = table(docs / "ACCEPTANCE.md")
     expected = {f"QA-{i:03}" for i in range(1, 113)}

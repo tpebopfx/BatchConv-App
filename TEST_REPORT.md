@@ -1,5 +1,9 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## ТЗ 3.0 · согласованные дополнения
+
+База `50136a0`. Добавлены docs/TECHNICAL_SPEC.md и ADD-01…04 в REQUIREMENTS_TRACKER.md, обновлены README.md и scripts/check_progress.py. Сохранён исходный снимок 50136a0, проверены чистая ветка и SHA-256 ТЗ. Набор из 112 исходных сценариев не изменён. Далее выполнить ADD-01…04, повторить регрессию, проверить CI. Блокировка KI-01 сохраняется. [Дополнение №1](docs/TECHNICAL_SPEC.md).
+
 ## 29.12.2026 · [GitHub Actions №8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585)
 
 Ветка feature/tz3, head_sha `dd2c44affdbad0fcfac04a416f442021f249dd06`. Успешны минимальная установка, [Quality / tests](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585/job/162343460865) и подготовка SDK. На GitHub пройдено 133 из 133 тестов pytest за 51,446 с без пропусков и ошибок. Успешны также тесты на JVM и оба прогона Chromium. [JUnit без имени узла](docs/evidence/actions-8.xml). Сборка и статическая проверка ARM64 прошли. **Итог всего процесса — failure** из-за двух обязательных аудитов. Проверки не отключались, выдача приложения пропущена.
