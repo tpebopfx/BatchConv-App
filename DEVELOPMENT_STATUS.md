@@ -18,6 +18,8 @@
 
 [Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился с ошибкой. В [протоколе](TEST_REPORT.md) разделены тесты, проверка APK и два аудита. Обновлены AGENTS.md, HANDOFF.md, DEVELOPMENT_STATUS.md, KNOWN_ISSUES.md, TEST_REPORT.md, DELIVERY_REPORT.md, REQUIREMENTS_TRACKER.md и docs/ACCEPTANCE.md. Успешная локальная сборка недостаточна для статуса стабильной версии.
 
+После `087e410` сбой QA-093 воспроизведён на двух образцах. В [протокол](TEST_REPORT.md), этот файл, HANDOFF.md и KNOWN_ISSUES.md добавлены результаты. Отдельный экспериментальный патч проходит 118 тестов на каждой из двух версий FFmpeg, оба прогона Chromium, Ruff и Bandit. Патч ещё не включён в ветку, поэтому её статус и результаты CI №6 не изменились.
+
 ## Предыдущие локальные этапы
 
 В [журнале](docs/QA.md) сохранены исходные хеши и история этапов.
