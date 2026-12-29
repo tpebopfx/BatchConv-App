@@ -20,15 +20,13 @@
 
 ## GitHub Actions
 
-[№8](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585) для `dd2c44a` прошёл тесты и подготовку SDK. Собирается диагностический ARM64. В docs/evidence/actions-8.xml записаны 133 теста. Протокол и HANDOFF обновлены. Проверить итог чистой сборки и фактический состав APK. Блокирующая уязвимость KI-01 подтверждена в аудите ПК.
+| Проверенный код | Итог |
+| --- | --- |
+| [№8 · dd2c44a](https://github.com/tpebopfx/BatchConv-App/actions/runs/52477411585) | Чистая сборка и инспекция ARM64 прошли. Оба аудита заблокированы KI-01. APK не выгружен. Сохранены [JUnit](docs/evidence/actions-8.xml), [опись](docs/evidence/actions-8/components.cdx.json), отчёты [ПК](docs/evidence/actions-8/desktop-audit.json) и [Android](docs/evidence/actions-8/android-audit.json) |
+| [№7 · 59d5e7d](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332) | Пройдены QA-008 и QA-093. Сборка не нашла avdmanager. Исправлено в 2c87fc7, подтверждено №8 |
+| [№6 · cc5e36b](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) | Обнаружены ложный успех на повреждённой дорожке при коде 0 и уязвимость Pillow. В 4e93917 исправлены обработка сообщений декодера и проверка MKV |
 
-Проверен код `59d5e7d` в [№7](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332). Закрыты QA-008 и QA-093. Добавлен docs/evidence/actions-7.xml, обновлены трекер, матрица, реестр, протокол и передача. Подтверждён блокирующий отказ по KI-01. ARM64 в №7 прерван при поиске avdmanager. После d2e3bf9 в scripts/prepare_android.sh восстановлено обнаружение SDK. Локально p4a видит API 36. Нужна повторная чистая сборка и проверка отчётов.
-
-После проверки `4e93917` доработаны два workflow, запуск аудита ПК и Android, подготовка SDK и scripts/quality.sh. Новый tests/test_audit.py прошёл локально, недоступность PyPI воспроизведена. Проверены отчёты по 8 и 17 пакетам, открыта KI-01. Далее сверить результаты QA-008 и QA-093 и артефакты на GitHub. Перечень файлов в [HANDOFF.md](HANDOFF.md).
-
-[Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился с ошибкой. В [протоколе](TEST_REPORT.md) разделены тесты, проверка APK и два аудита. Обновлены AGENTS.md, HANDOFF.md, DEVELOPMENT_STATUS.md, KNOWN_ISSUES.md, TEST_REPORT.md, DELIVERY_REPORT.md, REQUIREMENTS_TRACKER.md и docs/ACCEPTANCE.md. Успешная локальная сборка недостаточна для статуса стабильной версии.
-
-После `087e410` сбой QA-093 воспроизведён на двух образцах. В [протокол](TEST_REPORT.md), этот файл, HANDOFF.md и KNOWN_ISSUES.md добавлены результаты. Отдельный экспериментальный патч проходит 118 тестов на каждой из двух версий FFmpeg, оба прогона Chromium, Ruff и Bandit. На базе `126faa6` патч включён в ветку. Исправлены проверка в batchconv/converters.py и сгенерированный Colab notebook. Расширены tests/test_tz3.py и tests/test_media_verification.py. Пройдено 10 из 10 связанных тестов на каждой версии FFmpeg. Следующий шаг — регрессия и повторная проверка QA-093 в CI.
+На ПК дополнительно прошли тесты проверки повреждённых дорожек с FFmpeg 8.0.2 и запись импорта на диск до лимита 500 МиБ. На JVM при превышении лимита на один байт частичные данные удалены. Результаты и границы среды в [протоколе](TEST_REPORT.md). После 4f5aa28 добавлены три JSON, синхронизированы трекер, реестр и [передача](HANDOFF.md). Совпадение нативных файлов между разными средами не доказано. Успешного полного CI на SHA кандидата нет.
 
 ## Предыдущие локальные этапы
 
