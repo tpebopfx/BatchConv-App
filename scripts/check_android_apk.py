@@ -95,7 +95,26 @@ def inspect_bundle(archive, components):
         raise ValueError("Unexpected or missing Flask/Pillow distribution")
     if not {"_imaging", "_webp", "_sqlite3"}.issubset(compiled):
         raise ValueError("Missing Pillow or SQLite module")
-    assets = {path.lstrip("./") for path, _ in tar_entries(archive, "assets/private.tar")}
+    root = Path(__file__).resolve().parents[1]
+    catalog = json.loads((root / "ui/licenses.json").read_text(encoding="utf-8"))
+    notices = {"ui/licenses.json"}
+    covered = set()
+    for entries in catalog.values():
+        for item in entries:
+            if "package" in item:
+                covered.add(item["package"])
+            notices.update("LICENSES/upstream/" + name for name in item["files"])
+    if set(versions) - covered:
+        raise ValueError("Missing Python package license entries")
+    assets = set()
+    for path, data in tar_entries(archive, "assets/private.tar"):
+        name = path.removeprefix("./")
+        assets.add(name)
+        if name in notices and (root / name).read_bytes() != data:
+            raise ValueError("Outdated license text in APK")
+    if notices - assets:
+        raise ValueError("Missing offline license files")
+    print(f"Verified {len(notices) - 1} license files and the offline index")
     required = {
         "ui/app.js",
         "ui/messages.json",

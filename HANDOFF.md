@@ -1,5 +1,9 @@
 # Передача работы
 
+## ADD-03 · Содержимое каталога
+
+База `6a0f684`. Обновлены LICENSES, ui/licenses.json, batchconv/api.py, scripts/check_android_apk.py, tests/test_license_catalog.py и трекер. Ruff и 6 тестов по фильтру apk or notices прошли. Проверены 56 файлов, 46 компонентов, охват 18 Python-пакетов и отказы для посторонних путей. Далее подключить меню, раскрытие и приветствие. Правовая проверка KI-03 остаётся обязательной. [Дополнение №1](docs/TECHNICAL_SPEC.md).
+
 ## ADD-01 · Размер видео
 
 База `f15427d`. Изменены batchconv/api.py и encoder.py, ui/index.html, app.js, style.css и messages.json, worker Colab, две схемы и notebook, tests/test_tz3.py и scripts/ui_check.py. 21 тест по геометрии, профилям и Colab пройден. На реальном файле 720 × 1280 получены 480 × 854 и 360 × 640 на ПК и в локальном worker. В первой версии сценария Playwright тестовая задержка захватила новый файл, после перестановки фикстур оба сценария Chromium прошли, включая смену файла и сброс размера. Ruff и node --check прошли. Далее ADD-02…04 и CI. Физический Android и Google Colab не проверены. [Дополнение №1](docs/TECHNICAL_SPEC.md).

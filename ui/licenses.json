@@ -1,0 +1,365 @@
+{
+  "media": [
+    {
+      "name": "FFmpeg · FFprobe",
+      "license": "GPL v2+ · LGPL v2.1+",
+      "files": [
+        "ffmpeg-LICENSE.md.txt",
+        "ffmpeg-COPYING.GPLv2.txt",
+        "ffmpeg-COPYING.LGPLv2.1.txt"
+      ]
+    },
+    {
+      "name": "x264",
+      "license": "GPL v2+",
+      "files": [
+        "libx264-COPYING.txt"
+      ]
+    },
+    {
+      "name": "LAME · MP3",
+      "license": "LGPL",
+      "files": [
+        "lame-LICENSE.txt",
+        "lame-COPYING.txt"
+      ]
+    },
+    {
+      "name": "Opus",
+      "license": "BSD-3-Clause",
+      "files": [
+        "opus-COPYING.txt"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "name": "Pillow",
+      "license": "MIT-CMU",
+      "files": [
+        "pillow-LICENSE.txt"
+      ],
+      "package": "pillow"
+    },
+    {
+      "name": "libwebp · libsharpyuv",
+      "license": "BSD-3-Clause",
+      "files": [
+        "libwebp-COPYING.txt",
+        "libwebp-PATENTS.txt"
+      ]
+    },
+    {
+      "name": "libjpeg-turbo",
+      "license": "IJG · BSD · zlib",
+      "files": [
+        "jpeg-LICENSE.md.txt",
+        "jpeg-README.ijg.txt"
+      ]
+    },
+    {
+      "name": "libpng",
+      "license": "PNG",
+      "files": [
+        "png-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "ThorVG",
+      "license": "MIT",
+      "files": [
+        "libthorvg-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "FreeType",
+      "license": "FTL · GPL v2",
+      "files": [
+        "freetype-LICENSE.TXT",
+        "freetype-FTL.TXT",
+        "ffmpeg-COPYING.GPLv2.txt"
+      ]
+    },
+    {
+      "name": "libtess2",
+      "license": "SGI-B-2.0",
+      "files": [
+        "libtess2-LICENSE.txt"
+      ]
+    }
+  ],
+  "android": [
+    {
+      "name": "Kivy",
+      "license": "MIT",
+      "files": [
+        "kivy-LICENSE.txt"
+      ],
+      "package": "kivy"
+    },
+    {
+      "name": "PyJNIus",
+      "license": "MIT",
+      "files": [
+        "pyjnius-LICENSE.txt"
+      ],
+      "package": "pyjnius"
+    },
+    {
+      "name": "python-for-android · android",
+      "license": "MIT",
+      "files": [
+        "python-for-android-LICENSE.txt"
+      ],
+      "package": "android"
+    },
+    {
+      "name": "SDL2",
+      "license": "zlib",
+      "files": [
+        "SDL-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SDL2_image",
+      "license": "zlib",
+      "files": [
+        "SDL2_image-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SDL2_mixer",
+      "license": "zlib",
+      "files": [
+        "SDL2_mixer-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SDL2_ttf",
+      "license": "zlib",
+      "files": [
+        "SDL2_ttf-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Roboto · Roboto Mono",
+      "license": "Apache-2.0",
+      "files": [
+        "Roboto-NOTICE.txt",
+        "Apache-2.0.txt"
+      ]
+    },
+    {
+      "name": "DejaVu Sans",
+      "license": "Bitstream Vera · Arev",
+      "files": [
+        "DejaVuSans-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "LLVM · libc++",
+      "license": "Apache-2.0 · LLVM",
+      "files": [
+        "libcxx-LICENSE.txt",
+        "libcxxabi-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "OpenMP",
+      "license": "Apache-2.0 · LLVM",
+      "files": [
+        "libomp-LICENSE.txt"
+      ]
+    }
+  ],
+  "core": [
+    {
+      "name": "Python",
+      "license": "PSF",
+      "files": [
+        "python3-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "SQLite",
+      "license": "Public Domain",
+      "files": [
+        "sqlite3-LICENSE.md.txt"
+      ]
+    },
+    {
+      "name": "OpenSSL",
+      "license": "Apache-2.0",
+      "files": [
+        "openssl3-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "libffi",
+      "license": "MIT",
+      "files": [
+        "libffi-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Flask",
+      "license": "BSD-3-Clause",
+      "files": [
+        "flask-LICENSE.txt"
+      ],
+      "package": "flask"
+    },
+    {
+      "name": "Werkzeug",
+      "license": "BSD-3-Clause",
+      "files": [
+        "werkzeug-LICENSE.txt"
+      ],
+      "package": "werkzeug"
+    },
+    {
+      "name": "Jinja2",
+      "license": "BSD-3-Clause",
+      "files": [
+        "jinja2-LICENSE.txt"
+      ],
+      "package": "jinja2"
+    },
+    {
+      "name": "MarkupSafe",
+      "license": "BSD-3-Clause",
+      "files": [
+        "markupsafe-LICENSE.txt"
+      ],
+      "package": "markupsafe"
+    },
+    {
+      "name": "Click",
+      "license": "BSD-3-Clause",
+      "files": [
+        "click-LICENSE.txt"
+      ],
+      "package": "click"
+    },
+    {
+      "name": "ItsDangerous",
+      "license": "BSD-3-Clause",
+      "files": [
+        "itsdangerous-LICENSE.txt"
+      ],
+      "package": "itsdangerous"
+    },
+    {
+      "name": "Blinker",
+      "license": "BSD-3-Clause",
+      "files": [
+        "blinker-LICENSE.txt"
+      ],
+      "package": "blinker"
+    },
+    {
+      "name": "filetype",
+      "license": "MIT",
+      "files": [
+        "filetype-LICENSE.txt"
+      ],
+      "package": "filetype"
+    }
+  ],
+  "http": [
+    {
+      "name": "Requests",
+      "license": "Apache-2.0",
+      "files": [
+        "requests-LICENSE.txt",
+        "requests-NOTICE.txt"
+      ],
+      "package": "requests"
+    },
+    {
+      "name": "urllib3",
+      "license": "MIT",
+      "files": [
+        "urllib3-LICENSE.txt"
+      ],
+      "package": "urllib3"
+    },
+    {
+      "name": "certifi",
+      "license": "MPL-2.0",
+      "files": [
+        "certifi-LICENSE.txt",
+        "MPL-2.0.txt"
+      ],
+      "package": "certifi"
+    },
+    {
+      "name": "charset-normalizer",
+      "license": "MIT",
+      "files": [
+        "charset_normalizer-LICENSE.txt"
+      ],
+      "package": "charset-normalizer"
+    },
+    {
+      "name": "chardet",
+      "license": "0BSD",
+      "files": [
+        "chardet-LICENSE.txt"
+      ],
+      "package": "chardet"
+    },
+    {
+      "name": "idna",
+      "license": "BSD-3-Clause",
+      "files": [
+        "idna-LICENSE.txt"
+      ],
+      "package": "idna"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Buildozer",
+      "license": "MIT",
+      "files": [
+        "buildozer-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "jsonschema",
+      "license": "MIT",
+      "files": [
+        "jsonschema-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "jsonschema-specifications",
+      "license": "MIT",
+      "files": [
+        "jsonschema-specifications-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "attrs",
+      "license": "MIT",
+      "files": [
+        "attrs-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "referencing",
+      "license": "MIT",
+      "files": [
+        "referencing-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "rpds-py",
+      "license": "MIT",
+      "files": [
+        "rpds-py-LICENSE.txt"
+      ]
+    }
+  ]
+}

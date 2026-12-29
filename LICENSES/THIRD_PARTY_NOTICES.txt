@@ -27,3 +27,17 @@ Release checklist
 1. Reconcile the build inventory with the signed APK, including Java/Gradle, native dependencies, bundled fonts, artwork, Python wheels, data files and license notices. Check all remaining advisories.
 2. Review GPL compatibility, patents and distribution rights for each target jurisdiction with the owner. Make corresponding sources, build scripts, patches and required notices available for the exact binary to recipients. The development ZIP includes recipes and patches but is not the complete corresponding-source archive for third-party libraries.
 3. Record actual --buildconf output, SHA-256, ABI, signer, versionCode and results on a real device. Do not set ANDROID_DISTRIBUTION_APPROVED until the review and remaining release gates have passed.
+
+Offline reader · addendum 1
+The user-facing index is ui/licenses.json. It groups runtime components and
+identifies build tools and optional Colab packages separately. Additional
+Python package notices were copied from the dist-info directories of the
+ARM64 distribution used for the dd2c44a local build and the locked development
+environment for Colab. They include the Requests NOTICE and certifi notice.
+The python-for-android and Buildozer licenses come from the pinned checkout
+and installed build tool. libtess2 and WebP PATENTS come from their build
+sources. Roboto-family and DejaVu notices are the copyright and license
+records in the Kivy font files. Apache-2.0 and MPL-2.0 texts are included.
+The LLVM libc++, libc++abi and OpenMP notices are from NDK r28c
+NOTICE.toolchain. Trademarks identify external services only. The catalog
+does not change the distribution review requirements above.

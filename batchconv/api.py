@@ -267,6 +267,14 @@ def create_app(
     def assets(filename: str):
         return send_from_directory(Path(__file__).resolve().parent.parent / "ui", filename)
 
+    @app.get("/license-text/<filename>")
+    def license_text(filename: str):
+        if not filename.lower().endswith(".txt") or "\\" in filename:
+            return "", 404
+        return send_from_directory(
+            Path(__file__).resolve().parent.parent / "LICENSES" / "upstream", filename, mimetype="text/plain"
+        )
+
     @app.get("/api/dev-config")
     def dev_config():
         if not settings.allow_dev_token_endpoint:
