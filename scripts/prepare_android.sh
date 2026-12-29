@@ -12,14 +12,18 @@ python -m pip install 'git+https://github.com/kivy/buildozer@76bac28545c66bbcc67
 echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
 echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> "$GITHUB_ENV"
 sdk="$HOME/.buildozer/android/platform/android-sdk"
-manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-mkdir -p "$sdk/tools/bin"
-test -x "$manager"
+# p4a discovers platforms using avdmanager in cmdline-tools/latest. Buildozer
+# still looks for sdkmanager under tools/bin. Expose just that executable there.
+tools="$sdk/cmdline-tools/latest"
+mkdir -p "$sdk/tools/bin" "$sdk/cmdline-tools"
 cp -r "$ANDROID_HOME/licenses" "$sdk/"
-# Buildozer expects this legacy path. Keep the command-line tools package.xml
-# in its original location so sdkmanager does not scan a duplicate package.
-ln -s "$manager" "$sdk/tools/bin/sdkmanager"
-"$sdk/tools/bin/sdkmanager" --sdk_root="$sdk" --version
+cp -RL "$ANDROID_HOME/cmdline-tools/latest" "$tools"
+test -x "$tools/bin/avdmanager"
+ln -s "$tools/bin/sdkmanager" "$sdk/tools/bin/sdkmanager"
+manager="$sdk/tools/bin/sdkmanager"
+"$manager" --sdk_root="$sdk" --version
 "$manager" --sdk_root="$sdk" 'platform-tools' 'build-tools;36.0.0' 'platforms;android-36'
 test -x "$sdk/build-tools/36.0.0/aidl"
 test -s "$sdk/platforms/android-36/android.jar"
+ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk" "$tools/bin/avdmanager" list target | tee "$RUNNER_TEMP/targets.txt"
+grep -Eq 'API level: 36([[:space:]]|$)' "$RUNNER_TEMP/targets.txt"
