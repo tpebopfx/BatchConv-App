@@ -2,12 +2,10 @@
 
 import json
 import re
-import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-from scripts.check_audit import clean
+from scripts.check_audit import run_audit
 
 
 def package_lock(bom):
@@ -31,28 +29,10 @@ def main():
     directory = Path("verified")
     lock = package_lock(json.loads((directory / "components.cdx.json").read_text()))
     report = directory / "android-audit.json"
-    report.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         requirements = Path(tmp) / "android.txt"
         requirements.write_text(lock)
-        result = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip_audit",
-                "--disable-pip",
-                "--no-deps",
-                "-r",
-                str(requirements),
-                "-f",
-                "json",
-                "-o",
-                str(report),
-            ],
-            timeout=600,
-        )
-    if result.returncode or not report.is_file() or not clean(json.loads(report.read_text()), lock):
-        raise SystemExit("Android package audit failed or incomplete")
+        run_audit(requirements, report, installed=True)
 
 
 if __name__ == "__main__":

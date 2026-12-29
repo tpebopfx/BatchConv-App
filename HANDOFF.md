@@ -7,9 +7,13 @@
 3. В GitHub снимок `cc5e36b0e9afac2db104295aedbab01601c7becd` совпадает по дереву файлов с локальным `6c1b6a0`. Ранние идентификаторы из [журнала](docs/QA.md) относятся к отдельной истории импорта архива в `BatchConv-App-Enhanced`. Не отправляйте эту независимую историю поверх ветки GitHub.
 4. [Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился ошибкой. Сборка и проверка APK прошли, провалены QA-093 и оба аудита. Ранее собранный локально APK не является артефактом этого запуска. Полного успешного запуска CI нет.
 
-## Актуальная контрольная точка · QA-093
+## Актуальная контрольная точка · проверки GitHub
 
-Исходное состояние — `126faa6`. Патч BatchConv-QA-093.patch применён. Не применяйте его повторно. Изменены batchconv/converters.py, colab/BatchConv_Encoder.ipynb, tests/test_tz3.py и tests/test_media_verification.py. После включения пройдены 10 связанных тестов на каждой из двух версий FFmpeg. Подробности в [протоколе](TEST_REPORT.md). Следом проверить отчёты аудита, сценарий QA-008 и новую сборку на GitHub. Открыты [KI-01 и KI-11](KNOWN_ISSUES.md).
+Проверенный код обработки медиа — `4e93917d8db6e43da3be79a7b9630709dc8635f2`. Следующим этапом обновлены .github/workflows/build-android.yml и quality.yml, scripts/check_audit.py, audit_android.py, quality.sh, prepare_android.sh и tests/test_audit.py. Проверки и блокировки перечислены в [протоколе](TEST_REPORT.md). Запустите или найдите ручной запуск build-android.yml для SHA с этими изменениями в feature/tz3. Не запускайте дубль, он отменит текущий процесс. Сверьте QA-008, QA-093, инспекцию APK и оба аудита. Сохраните результаты в документах. См. [известные ограничения](KNOWN_ISSUES.md).
+
+## Исправление QA-093
+
+Исходное состояние — `126faa6`. Патч BatchConv-QA-093.patch применён. Не применяйте его повторно. Изменены batchconv/converters.py, colab/BatchConv_Encoder.ipynb, tests/test_tz3.py и tests/test_media_verification.py. После включения пройдены 10 связанных тестов на каждой из двух версий FFmpeg. Подробности в [протоколе](TEST_REPORT.md). Отдельная проверка на Android остаётся обязательной.
 
 ## Предыдущие локальные проверки
 

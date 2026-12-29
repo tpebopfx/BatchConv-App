@@ -19,8 +19,7 @@ bandit -r batchconv main.py colab -ll
 python -m playwright install chromium
 python -m scripts.ui_check
 python -m scripts.ui_transitions
-pip-audit --require-hashes -r requirements.lock -f json -o audit.json
-python scripts/check_audit.py audit.json
+python -m scripts.check_audit --run
 ```
 
 При наличии Chromium можно задать переменную CHROMIUM с полным путём к бинарнику. Для обновления демонстрационных снимков задайте BATCHCONV_SCREENSHOTS=1. Проверьте полученные изображения. Используйте только синтетические данные. На чистом Ubuntu runner полный сценарий тестов выполняет `bash scripts/quality.sh`. Аудит выполняется отдельно и блокирует релиз при ошибке.

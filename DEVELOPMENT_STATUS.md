@@ -16,6 +16,8 @@
 
 ## GitHub Actions
 
+После проверки `4e93917` доработаны два workflow, запуск аудита ПК и Android, подготовка SDK и scripts/quality.sh. Новый tests/test_audit.py прошёл локально, недоступность PyPI воспроизведена. Проверены отчёты по 8 и 17 пакетам, открыта KI-01. Далее сверить результаты QA-008 и QA-093 и артефакты на GitHub. Перечень файлов в [HANDOFF.md](HANDOFF.md).
+
 [Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился с ошибкой. В [протоколе](TEST_REPORT.md) разделены тесты, проверка APK и два аудита. Обновлены AGENTS.md, HANDOFF.md, DEVELOPMENT_STATUS.md, KNOWN_ISSUES.md, TEST_REPORT.md, DELIVERY_REPORT.md, REQUIREMENTS_TRACKER.md и docs/ACCEPTANCE.md. Успешная локальная сборка недостаточна для статуса стабильной версии.
 
 После `087e410` сбой QA-093 воспроизведён на двух образцах. В [протокол](TEST_REPORT.md), этот файл, HANDOFF.md и KNOWN_ISSUES.md добавлены результаты. Отдельный экспериментальный патч проходит 118 тестов на каждой из двух версий FFmpeg, оба прогона Chromium, Ruff и Bandit. На базе `126faa6` патч включён в ветку. Исправлены проверка в batchconv/converters.py и сгенерированный Colab notebook. Расширены tests/test_tz3.py и tests/test_media_verification.py. Пройдено 10 из 10 связанных тестов на каждой версии FFmpeg. Следующий шаг — регрессия и повторная проверка QA-093 в CI.

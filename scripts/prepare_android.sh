@@ -13,10 +13,13 @@ echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
 echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> "$GITHUB_ENV"
 sdk="$HOME/.buildozer/android/platform/android-sdk"
 manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-mkdir -p "$sdk"
+mkdir -p "$sdk/tools/bin"
 test -x "$manager"
 cp -r "$ANDROID_HOME/licenses" "$sdk/"
-ln -s "$ANDROID_HOME/cmdline-tools/latest" "$sdk/tools"
+# Buildozer expects this legacy path. Keep the command-line tools package.xml
+# in its original location so sdkmanager does not scan a duplicate package.
+ln -s "$manager" "$sdk/tools/bin/sdkmanager"
+"$sdk/tools/bin/sdkmanager" --sdk_root="$sdk" --version
 "$manager" --sdk_root="$sdk" 'platform-tools' 'build-tools;36.0.0' 'platforms;android-36'
 test -x "$sdk/build-tools/36.0.0/aidl"
 test -s "$sdk/platforms/android-36/android.jar"

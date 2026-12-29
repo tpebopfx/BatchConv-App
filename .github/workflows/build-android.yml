@@ -44,10 +44,23 @@ jobs:
       - run: bash scripts/prepare_android.sh
       - run: touch "$RUNNER_TEMP/build-start"
       - name: Build diagnostic APK
+        env:
+          GRADLE_OPTS: -Dorg.gradle.warning.mode=all
         run: buildozer -v android debug
-      - run: bash scripts/verify_android.sh debug
+      - id: verify
+        run: bash scripts/verify_android.sh debug
       - name: Audit packaged Python distributions
         run: bash scripts/audit_android.sh
+      - name: Preserve dependency reports even when the audit blocks distribution
+        if: "!cancelled() && steps.verify.outcome == 'success'"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-dependencies
+          path: |
+            verified/components.cdx.json
+            verified/android-audit.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload only after audit and distribution review
         if: success() && needs.quality.result == 'success' && vars.ANDROID_DISTRIBUTION_APPROVED == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
