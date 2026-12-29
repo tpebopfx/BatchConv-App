@@ -77,7 +77,7 @@ def validate(root=ROOT, apk=None):
     expected = {f"QA-{i:03}" for i in range(1, 113)}
     tasks = {f"{name}-{i:02}" for name, n in GROUPS.items() for i in range(1, n + 1)}
     require(set(cases) == expected, "Missing acceptance scenario")
-    plans = {f"PLAN-{i:02}" for i in range(1, 6)}
+    plans = {f"PLAN-{i:02}" for i in range(1, 7)}
     require(set(tracker) == expected | tasks | plans, "Unexpected tracker identifiers")
     count = 0
     for k in tasks | plans:
