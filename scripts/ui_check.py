@@ -204,6 +204,9 @@ def exercise(page, base, directory):
     get("#tab-history").click()
     expect(get(".history-card")).to_have_count(5)
     page.reload()
+    expect(get("#welcome")).to_be_visible()
+    expect(get("#welcome-language")).to_have_text("EN")
+    get("#welcome-continue").click()
     expect(get("#tab-history")).to_have_text("History")
     assert not errors, errors
     if os.getenv("BATCHCONV_SCREENSHOTS"):
@@ -212,18 +215,18 @@ def exercise(page, base, directory):
         select.set_input_files([directory / name for name in ("Studio.WAV", "Снимок.png", "Dunes.mp4")])
         get(".item-profile").nth(1).select_option("image_to_webp")
         page.evaluate("window.scrollTo(0,0)")
-        page.screenshot(path="docs/converter.png")
+        page.screenshot(path="docs/converter.png", animations="disabled")
         get("#tab-encoder").click()
         get("#encoder-file-input").set_input_files(directory / "Dunes.mp4")
         expect(get("#encoder-analysis-status")).to_have_text("Анализ завершён")
         page.evaluate("document.querySelector('#encoder-analysis-panel').scrollIntoView()")
-        page.screenshot(path="docs/encoder.png")
+        page.screenshot(path="docs/encoder.png", animations="disabled")
         get("#theme-button").click()
         get("#language-button").click()
         get("#tab-history").click()
         expect(get(".history-card")).to_have_count(5)
         page.evaluate("window.scrollTo(0,0)")
-        page.screenshot(path="docs/history.png")
+        page.screenshot(path="docs/history.png", animations="disabled")
 
 
 def exercise_bridge_contract(browser, base, app, directory):

@@ -2,6 +2,8 @@
 
 ## Русский
 
+После выбора файла видны разрешение видео и ожидаемый размер результата. Появились варианты 480p и 360p. В боковом меню находятся GitHub, Telegram и каталог лицензий с поиском. Приветственное окно можно скрыть и вернуть в разделе «О приложении».
+
 В одной очереди можно выбрать разные профили для снимка, аудиофайла и ролика. Энкодер сохраняет выбранное видео между попытками. Исправлены обработка отрицательного поворота и показ увеличения размера. Строгое сохранение и смена контейнера разделены. Доступность режима зависит от фактических кодеков.
 
 Исправлена проверка повреждённых аудиодорожек при нулевом коде выхода FFmpeg. На Android документы сохраняются последовательно. Если из пары Colab сохранился только один файл, можно повторить сохранение второго с теми же настройками.
@@ -11,6 +13,8 @@
 Это диагностическая версия. [Ограничения](KNOWN_ISSUES.md) и [результаты испытаний](docs/QA.md) обязательны к прочтению перед проверкой APK. Подтверждённого стабильного релиза нет.
 
 ## English
+
+The encoder now shows the dimensions of the selected video next to the expected output. New 480p and 360p options are available. The side menu includes GitHub, Telegram and searchable offline licenses. You can hide the welcome dialog and turn it back on in About.
 
 Each queue item can have its own output profile. The encoder retains a selected video across attempts. This build fixes negative rotation handling and reports file growth separately from reduction. Strict decoded-data comparison and container remux are separate modes. Actual codecs determine local availability.
 

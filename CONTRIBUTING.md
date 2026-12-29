@@ -26,6 +26,8 @@ python -m scripts.check_audit --run
 
 При наличии Chromium можно задать переменную CHROMIUM с полным путём к бинарнику. Для обновления демонстрационных снимков задайте BATCHCONV_SCREENSHOTS=1. Проверьте полученные изображения. Используйте только синтетические данные. На чистом Ubuntu runner полный сценарий тестов выполняет `bash scripts/quality.sh`. Аудит выполняется отдельно и блокирует релиз при ошибке.
 
+Чтобы обновить изображения README, запустите `BATCHCONV_SCREENSHOTS=1 python -m scripts.ui_check` и `BATCHCONV_ADDENDUM_SHOTS=docs python -m scripts.ui_addendum`. Проверьте выбранные снимки перед коммитом. Окно при запуске должно открыться повторно, а язык после перезагрузки должен сохраниться.
+
 Дополнительный браузерный прогон ui_transitions требует Linux и реального FFmpeg. Для предсказуемой паузы первый проход читает тестовый файл в реальном времени. В отдельном минимальном образе Python с requirements.lock без FFmpeg и FFprobe запустите `python -m scripts.no_media_check`. Сценарий QA-085 с шумом воспроизводится командой `python -m scripts.target_check`. Для роликов с движением см. [протокол](TEST_REPORT.md).
 
 ## Что проверить перед слиянием
