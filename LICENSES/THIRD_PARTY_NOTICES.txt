@@ -1,5 +1,5 @@
 BatchConv 1.4.0 · diagnostic ARM64 build
-Third-party inventory and distribution gate · 2026-12-28
+Third-party inventory and distribution gate · 2026-12-29
 
 The upstream/ directory contains notices copied from source trees used in the local build. They cover the main native dependencies, not every transitive component. This is not a grant of rights in the BatchConv application. Do not distribute a binary on the basis of this inventory alone.
 
@@ -13,7 +13,7 @@ SDL2 and satellite libraries  pinned python-for-android recipes       zlib and b
 libwebp / libsharpyuv         1.6.0                                  BSD-style
 FFmpeg / FFprobe              8.0.2                                  GPL build, see ffmpeg-LICENSE.md.txt
 x264                          5db6aa6cab1b146e07b60cc1736a01f21da01154 GPL
-LAME                          3.100                                  LGPL and LAME notice
+LAME                          3.100 + VBR header mask fix            Library GPL v2 and LAME notice
 Opus                          1.5.2                                  BSD-style, patent grants to be reviewed
 
 Additional source notices include FreeType, libjpeg-turbo, libffi, libpng, OpenSSL for Python, SQLite, ThorVG and MarkupSafe. MarkupSafe in p4a can differ from desktop requirements.lock. Recipes under recipes/ override the pinned upstream p4a definitions. Each local recipe includes an upstream URL and the archive SHA-256. See README_APK.md for the upstream revision and inspect the APK SBOM for Python distributions and ELF hashes.

@@ -148,11 +148,18 @@ def main() -> int:
     parser.add_argument("--package-id", default="org.batchconv.batchconv")
     parser.add_argument("--version-name", required=True)
     parser.add_argument("--sbom", type=Path)
-    parser.add_argument("--release", action="store_true")
-    parser.add_argument("--previous-code", type=int, default=0)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--release", action="store_true")
+    mode.add_argument("--unsigned-release", action="store_true")
+    parser.add_argument("--previous-code", type=int)
     parser.add_argument("--certificate", default="")
     args = parser.parse_args()
 
+    if args.release or args.unsigned_release:
+        if args.previous_code is None or args.previous_code < 0:
+            raise SystemExit("Set the last published versionCode (0 only for first release)")
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", args.certificate.replace(":", "")):
+            raise SystemExit("Invalid release certificate fingerprint")
     apk = args.apk.resolve()
     if not apk.is_file():
         raise SystemExit(f"APK not found: {apk}")
@@ -169,9 +176,14 @@ def main() -> int:
     print(run([str(zipalign), "-c", "-P", "16", "-v", "4", str(apk)]))
 
     print("[2/5] APK signature")
-    signature = run([str(apksigner), "verify", "--verbose", "--print-certs", str(apk)])
-    print(signature)
+    if args.unsigned_release:
+        print("Unsigned preflight only. Signed verification still required.")
+    else:
+        signature = run([str(apksigner), "verify", "--verbose", "--print-certs", str(apk)])
     if args.release:
+        for scheme in ("v2", "v3"):
+            if not re.search(rf"^Verified using {scheme} scheme .+: true$", signature, re.M):
+                raise SystemExit(f"Missing verified {scheme} signature")
         digests = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([a-f0-9]+)", signature, re.I)
         expected = args.certificate.lower().replace(":", "")
         if [s.lower() for s in digests] != [expected]:
@@ -187,9 +199,9 @@ def main() -> int:
     if target != args.target_sdk:
         raise SystemExit(f"APK target SDK {target} differs from required {args.target_sdk}")
     code = re.search(r"versionCode='(\d+)'", badging)
-    if "sdkVersion:'24'" not in badging or not code or int(code[1]) <= args.previous_code:
+    if "sdkVersion:'24'" not in badging or not code or int(code[1]) <= (args.previous_code or 0):
         raise SystemExit("Invalid minSdk or versionCode")
-    if args.release and "application-debuggable" in badging:
+    if (args.release or args.unsigned_release) and "application-debuggable" in badging:
         raise SystemExit("Debuggable release")
     manifest = run([str(aapt), "dump", "xmltree", str(apk), "AndroidManifest.xml"])
     if "networkSecurityConfig" not in manifest:

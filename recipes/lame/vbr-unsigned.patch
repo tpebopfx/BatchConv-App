@@ -1,5 +1,6 @@
 --- a/libmp3lame/VbrTag.c
 +++ b/libmp3lame/VbrTag.c
-@@ -254 +254 @@
+@@ -254 +254,2 @@
 -#define SHIFT_IN_BITS_VALUE(x,n,v) ( x = (x << (n)) | ( (v) & ~(-1 << (n)) ) )
++/* BatchConv, 2026-12-29: use an unsigned mask for the VBR header fields. */
 +#define SHIFT_IN_BITS_VALUE(x,n,v) ( x = (x << (n)) | ( (v) & ( (1u << (n)) - 1u ) ) )

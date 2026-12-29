@@ -44,6 +44,8 @@ bash scripts/verify_android.sh debug
 
 ## Подписанный кандидат
 
+[Подробный регламент ключа, отбора SHA, подписи и публикации](docs/SIGNING.md). До слияния workflow в основную ветку по отдельному разрешению владельца запуск release через workflow_dispatch недоступен.
+
 Ручной workflow **BatchConv signed Android release** использует защищённый тег vX.Y.Z, совпадающий с version в buildozer.spec, успешное качество и разрешение распространения. Для GitHub Environment android-release настройте обязательное одобрение и ограничения защищённых тегов.
 
 - Секреты среды — ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.

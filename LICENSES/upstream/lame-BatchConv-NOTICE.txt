@@ -1,0 +1,7 @@
+BatchConv · LAME 3.100 · 2026-12-29
+
+Для кодирования MP3 используется библиотека LAME, статически связанная с кодеками FFmpeg. В файле libmp3lame/VbrTag.c изменено построение маски битов заголовка VBR, чтобы исключить сдвиг отрицательного числа. Изменение распространяется на условиях лицензии библиотеки LAME. Патч находится в recipes/lame/vbr-unsigned.patch комплекта исходников.
+
+BatchConv uses the LAME MP3 encoder, statically linked into the FFmpeg codec library. BatchConv modified the VBR header bit mask in libmp3lame/VbrTag.c to avoid shifting a negative value. The modification is provided under the LAME library license. The corresponding source package includes recipes/lame/vbr-unsigned.patch.
+
+https://lame.sourceforge.io/

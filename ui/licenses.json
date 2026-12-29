@@ -2,7 +2,7 @@
   "media": [
     {
       "name": "FFmpeg · FFprobe",
-      "license": "GPL v2+ · LGPL v2.1+",
+      "license": "GPL v2+ (--enable-gpl)",
       "files": [
         "ffmpeg-LICENSE.md.txt",
         "ffmpeg-COPYING.GPLv2.txt",
@@ -20,6 +20,7 @@
       "name": "LAME · MP3",
       "license": "LGPL",
       "files": [
+        "lame-BatchConv-NOTICE.txt",
         "lame-LICENSE.txt",
         "lame-COPYING.txt"
       ]
