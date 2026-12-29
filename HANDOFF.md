@@ -7,9 +7,13 @@
 3. В GitHub снимок `cc5e36b0e9afac2db104295aedbab01601c7becd` совпадает по дереву файлов с локальным `6c1b6a0`. Ранние идентификаторы из [журнала](docs/QA.md) относятся к отдельной истории импорта архива в `BatchConv-App-Enhanced`. Не отправляйте эту независимую историю поверх ветки GitHub.
 4. [Запуск №6](https://github.com/tpebopfx/BatchConv-App/actions/runs/52384868832) на cc5e36b завершился ошибкой. Сборка и проверка APK прошли, провалены QA-093 и оба аудита. Ранее собранный локально APK не является артефактом этого запуска. Полного успешного запуска CI нет.
 
-## Актуальная контрольная точка · №7
+## Актуальная контрольная точка · KI-13
 
-[Запуск №7](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332) для `59d5e7ddd19226015c31142e10285d597e4c3011`. Тесты 133/133, QA-008 и QA-093 подтверждены, аудит ПК заблокирован KI-01. Обновлены docs/evidence/actions-7.xml, оба трекера, протокол, статус и реестр. В №7 p4a не нашёл avdmanager, APK не создан. После d2e3bf9 исправлен scripts/prepare_android.sh. Подтверждён список API в p4a, подробности в [отчёте](TEST_REPORT.md). После ближайших правок повторить workflow, проверить обнаружение API 36 и аудит APK. Следующий этап — KI-13 в BatchConvBridge, разделы 11, 26 и 29 ТЗ. Не считать JVM проверкой физического Android.
+После `2c87fc7` исправлены BatchConvBridge.java, добавлены DocumentTransfers.java, tests/java/DocumentTransfersTest.java и scripts/test_transfers.sh. Обновлены ui/app.js, messages.json, scripts/ui_check.py, quality.sh, check_android_apk.py, quality.yml, tests/test_frontend_security.py, test_tz3.py и документация. Пройдены JVM, компиляция с Android 36, тесты Chromium и смежные pytest. Подробнее в [отчёте](TEST_REPORT.md). Сверьте последний ручной запуск на SHA правок. Если ещё не запущен, запустите build-android.yml на feature/tz3, проверьте sdkmanager, avdmanager, весь Quality, сборку и отчёты android-dependencies. Повторите полную регрессию. Не закрывайте KI-13 без устройства.
+
+## Предыдущая контрольная точка · №7
+
+[Запуск №7](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332) для `59d5e7ddd19226015c31142e10285d597e4c3011`. Тесты 133/133, QA-008 и QA-093 подтверждены, аудит ПК заблокирован KI-01. Обновлены docs/evidence/actions-7.xml, оба трекера, протокол, статус и реестр. В №7 p4a не нашёл avdmanager, APK не создан. После d2e3bf9 исправлен scripts/prepare_android.sh. Подтверждён список API в p4a, подробности в [отчёте](TEST_REPORT.md). После ближайших правок повторить workflow, проверить обнаружение API 36 и аудит APK. KI-13 относится к разделам 11, 26 и 29 ТЗ. Не считать JVM проверкой физического Android.
 
 ## Предыдущая контрольная точка · проверки GitHub
 

@@ -35,7 +35,11 @@ def test_android_picker_and_scoped_storage_bridge_are_present():
     assert "saveColabHandoff" in bridge
     assert "colabExportsPending" in bridge
     assert '"application/x-ipynb+json".equals(mime)' in bridge
-    assert "launchNextTextExportPicker" in bridge
+    assert "launchNextExport" in bridge
+    assert "exports.accept(requestCode)" in bridge
+    assert "request.writeAndClose" in bridge
+    assert "retryColabFile" in bridge
+    assert "OpenableColumns.SIZE" in bridge
     main = (ROOT / "main.py").read_text(encoding="utf-8")
     assert "setAllowContentAccess(False)" in main
     assert "android.api = 36" in spec

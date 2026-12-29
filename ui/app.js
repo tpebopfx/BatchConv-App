@@ -984,6 +984,56 @@ async function clearHistory() {
     showToast(errorText(e.message));
   }
 }
+// Capture exactly the two documents prepared by this request, including across retries.
+function saveHandoffPair(region, open, manifest, notebook) {
+  const status = el('p', 'hint');
+  const retry = action('', () => {
+    if (state.packing || !region.contains(retry)) return;
+    save();
+  });
+  let jsonSaved = false, notebookSaved = false;
+  function save() {
+    state.packing = true;
+    open.disabled = true;
+    retry.hidden = true;
+    status.dataset.i18n = 'export.saving';
+    status.textContent = t(status.dataset.i18n);
+    renderQueue();
+    renderEncoder();
+    const done = (ok, json = ok, book = ok, cancelled = false) => {
+      if (window.batchConvHandoffSaved !== done) return;
+      delete window.batchConvHandoffSaved;
+      jsonSaved ||= json;
+      notebookSaved ||= book;
+      const complete = jsonSaved && notebookSaved;
+      const partial = jsonSaved !== notebookSaved;
+      open.disabled = !complete;
+      status.dataset.i18n = complete ? 'savedPair'
+        : partial ? 'error_handoff_partial'
+        : cancelled ? 'export.cancelled' : 'error_export_failed';
+      status.textContent = t(status.dataset.i18n);
+      retry.hidden = complete;
+      retry.dataset.i18n = partial ? (jsonSaved ? 'handoff.retryNotebook' : 'handoff.retryManifest')
+        : 'common.retry';
+      retry.textContent = t(retry.dataset.i18n);
+      state.packing = false;
+      renderQueue();
+      renderEncoder();
+    };
+    window.batchConvHandoffSaved = done;
+    try {
+      if (jsonSaved) bridge.retryColabFile(false, notebook);
+      else if (notebookSaved) bridge.retryColabFile(true, manifest);
+      else bridge.saveColabHandoff(manifest, notebook);
+    } catch {
+      done(false);
+    }
+  }
+  region.prepend(status);
+  region.append(retry);
+  save();
+}
+
 async function handoff(queue) {
   if (state.packing) return;
   state.packing = true;
@@ -1047,15 +1097,7 @@ async function handoff(queue) {
       else window.open('https://colab.research.google.com/', '_blank', 'noopener,noreferrer');
     });
     if (bridge) {
-      open.disabled = true;
-      window.batchConvHandoffSaved = (ok) => {
-        open.disabled = !ok;
-        region.prepend(el('p', 'hint', ok ? t('savedPair') : errorText('handoff_partial')));
-        state.packing = false;
-        renderQueue();
-        renderEncoder();
-      };
-      bridge.saveColabHandoff(manifest, text);
+      saveHandoffPair(region, open, manifest, text);
     } else {
       for (const [name, content] of [
         ['BatchConv.ipynb', text],

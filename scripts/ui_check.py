@@ -221,7 +221,14 @@ def exercise_bridge_contract(browser, base, app, directory):
             + json.dumps(app.config["APP_TOKEN"])
             + """,
                 uiReady:()=>window.events.push("ready"),
-                saveColabHandoff:()=>window.batchConvHandoffSaved(false),
+                saveColabHandoff:(json,book)=>{
+                  window.pair=[json,book];
+                  window.batchConvHandoffSaved(false, true, false, false);
+                },
+                retryColabFile:(isJson,content)=>{
+                  window.events.push(["retry",isJson,content===window.pair[isJson ? 0 : 1]]);
+                  window.batchConvHandoffSaved(false,isJson,!isJson,false);
+                },
                 openColabNotebook:()=>window.events.push("opened"),
                 exportResult:(id,name,mime)=>window.events.push([name,mime])
             };
@@ -232,7 +239,39 @@ def exercise_bridge_contract(browser, base, app, directory):
         page.locator("#converter-provider").select_option("colab")
         page.locator("#file-input").set_input_files(directory / "Снимок.png")
         page.locator("#queue-colab").click()
-        expect(page.locator("#queue-handoff button")).to_be_disabled()
+        buttons = page.locator("#queue-handoff button")
+        expect(buttons.last).to_be_disabled()
+        expect(buttons.first).to_have_text("Сохранить недостающий блокнот")
+        page.locator("#language-button").click()
+        expect(buttons.first).to_have_text("Save missing notebook")
+        retry = buttons.first
+        retry.click()
+        assert page.evaluate("events.at(-1)") == ["retry", False, True]
+        expect(buttons.last).to_be_enabled()
+        expect(retry).to_be_hidden()
+        # Invert which document was saved. The already-saved one must never be requested again.
+        page.evaluate("""() => {
+            AndroidBridge.saveColabHandoff=(json,book)=>{
+                window.pair=[json,book];
+                window.batchConvHandoffSaved(false,false,true,false);
+            };
+        }""")
+        page.locator("#queue-colab").click()
+        expect(buttons.first).to_have_text("Save missing JSON")
+        expect(buttons.last).to_be_disabled()
+        buttons.first.click()
+        assert page.evaluate("events.at(-1)") == ["retry", True, True]
+        expect(buttons.last).to_be_enabled()
+        page.evaluate(
+            "() => { AndroidBridge.saveColabHandoff=()=>window.batchConvHandoffSaved(false,false,false,true); }"
+        )
+        page.locator("#queue-colab").click()
+        expect(page.locator("#queue-handoff")).to_contain_text("Save cancelled")
+        expect(buttons.last).to_be_disabled()
+        page.evaluate("() => { AndroidBridge.saveColabHandoff=()=>{throw Error('provider unavailable')}; }")
+        buttons.first.click()
+        expect(page.locator("#queue-handoff")).to_contain_text("Could not save the file")
+        assert not page.evaluate("state.packing")
         assert "opened" not in page.evaluate("events")
         page.evaluate("""() => {
             for(const name of ["frame.jpg","prev.mp3","prev.ogg","silent.mkv"])saveResult("checked",name);

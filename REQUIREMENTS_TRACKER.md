@@ -98,9 +98,9 @@
 | QA-040 | SAF-01 | P1 | BLOCKED | Выбрать видео и перейти на другую вкладку до окончания копирования | Реальное устройство · KI-02 |
 | QA-041 | SAF-01 | P1 | BLOCKED | Выбрать тот же документ после удаления | Реальное устройство · KI-02 |
 | QA-042 | SAF-01 | P1 | VERIFIED | Выбрать 21 небольшой файл | scripts/ui_check.py · 21 файла в Chromium |
-| QA-043 | SAF-01 | P1 | BLOCKED | Провайдер не сообщает SIZE | Реальное устройство · KI-02 |
-| QA-044 | SAF-01 | P1 | BLOCKED | Прервать чтение провайдера в середине | Реальное устройство · KI-02 |
-| QA-045 | SAF-01 | P1 | IMPLEMENTED | Проверить границы 524 288 000 и 524 288 001 байт при достаточном месте | Реальное устройство |
+| QA-043 | SAF-01 | P1 | BLOCKED | Провайдер не сообщает SIZE | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
+| QA-044 | SAF-01 | P1 | BLOCKED | Прервать чтение провайдера в середине | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
+| QA-045 | SAF-01 | P1 | IMPLEMENTED | Проверить границы 524 288 000 и 524 288 001 байт при достаточном месте | Реальное устройство · DocumentTransfersTest на JVM, нужен системный провайдер |
 | QA-046 | SAF-01 | P1 | VERIFIED | Использовать длинное имя с кириллицей, эмодзи и несколькими точками | test_upload_mismatch_animated_and_unicode + Chromium, 320 px |
 | QA-047 | ENC-03 | P1 | VERIFIED | Успешный анализ браузерного MP4 | scripts/ui_check.py · Chromium |
 | QA-048 | ENC-03 | P1 | BLOCKED | Успешный нативный анализ | Реальное устройство · KI-02 |
@@ -151,8 +151,8 @@
 | QA-093 | DATA-01 | P0 | VERIFIED | Имитировать повреждённый последний участок второй аудиодорожки | test_verify_damaged_second_track, overwrite и bit_flips, CI №7 и две версии FFmpeg |
 | QA-094 | DATA-01 | P0 | VERIFIED | Имитировать недостаток места на втором проходе | test_low_space_after_first_pass |
 | QA-095 | DATA-02 | P1 | BLOCKED | Сохранить результат через MediaStore | Реальное устройство · KI-02 |
-| QA-096 | DATA-02 | P1 | BLOCKED | Отменить создание документа на API 28 | Реальное устройство · KI-02 |
-| QA-097 | DATA-02 | P1 | BLOCKED | Нажать экспорт двух результатов подряд | Реальное устройство · KI-02 |
+| QA-096 | DATA-02 | P1 | BLOCKED | Отменить создание документа на API 28 | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
+| QA-097 | DATA-02 | P1 | BLOCKED | Нажать экспорт двух результатов подряд | Реальное устройство · KI-02 · DocumentTransfersTest на JVM, нужен системный провайдер |
 | QA-098 | DATA-02 | P1 | VERIFIED | Создать ZIP из двух одноимённых результатов | test_retry_identity_retention_archive |
 | QA-099 | DATA-02 | P1 | VERIFIED | Очистить историю во время ZIP | test_concurrent_publish_cancel_and_zip_clear · локальный ZIP, MediaStore отдельно |
 | QA-100 | CI-03 | P0 | VERIFIED | Загрузить более 50 записей с одинаковыми секундами создания | test_sql_paging_and_unicode, 103 записи |
@@ -161,7 +161,7 @@
 | QA-103 | LANG-01 | P1 | BLOCKED | Создать ошибку и нативный Toast в каждом языке | Реальное устройство · KI-02 |
 | QA-104 | LANG-01 | P1 | BLOCKED | Проверить холодный запуск с изменившимся портом | Реальное устройство · KI-02 |
 | QA-105 | LANG-01 | P1 | VERIFIED | Пройти четыре вкладки на 320 px в двух темах и двух языках | scripts/ui_transitions.py · 16 сочетаний, проверка границ, обрезки и доступности кнопок в Chromium |
-| QA-106 | CLOUD-01 | P1 | BLOCKED | Сохранить только один из двух файлов Colab | JS обработал частичное сохранение. Нужен системный диалог Android · KI-02 |
+| QA-106 | CLOUD-01 | P1 | BLOCKED | Сохранить только один из двух файлов Colab | JS обработал частичное сохранение. Нужен системный диалог Android · KI-02 · scripts.ui_check проверяет повтор каждого документа |
 | QA-107 | CLOUD-01 | P1 | VERIFIED | Подготовить манифест без локального FFmpeg | test_offline_image_and_manual_job · PATH без кодеков, локальный JSON |
 | QA-108 | CLOUD-01 | P1 | VERIFIED | Передать другой файл с тем же именем и длиной | test_schema_v2_partial_and_duplicates |
 | QA-109 | CLOUD-01 | P1 | VERIFIED | Передать манифест с неизвестным ключом или противоречивым расширением | test_schema_and_worker_reject_malformed_v1 · обе проверки |

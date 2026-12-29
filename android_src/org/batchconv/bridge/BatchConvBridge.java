@@ -8,6 +8,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.webkit.JavascriptInterface;
@@ -16,30 +17,30 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.Toast;
 
+import org.batchconv.bridge.DocumentTransfers.Outcome;
+import org.batchconv.bridge.DocumentTransfers.Request;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.kivy.android.PythonActivity;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.ArrayDeque;
 import java.util.List;
-import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /** Native SAF import and streaming Downloads export bridge for the trusted local WebView. */
 public final class BatchConvBridge extends WebChromeClient implements PythonActivity.ActivityResultListener {
-    private static final int REQUEST_PICK_FILES = 51001;
-    private static final int REQUEST_CREATE_DOCUMENT = 51002;
-    private static final int REQUEST_CREATE_TEXT_DOCUMENT = 51003;
+    private int pickerCode = -1;
     private static final int MAX_TEXT_EXPORT_BYTES = 256 * 1024;
     private static final String COLAB_NOTEBOOK_URL = "https://colab.research.google.com/#create=true";
     private static final Pattern SAFE_ID = Pattern.compile("^[a-f0-9]{32}$");
@@ -58,7 +59,8 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     private volatile boolean closed;
     private volatile boolean ready;
     private boolean encoderPicker;
-    private final Queue<PendingExport> exports = new ArrayDeque<>();
+    private final DocumentTransfers.SaveQueue exports = new DocumentTransfers.SaveQueue();
+    private final ExecutorService exportWorker = Executors.newSingleThreadExecutor();
 
     @JavascriptInterface public String getPreference(String key) {
         if (closed || !("lang".equals(key) || "theme".equals(key))) return "";
@@ -81,39 +83,7 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
         activity.unregisterActivityResultListener(this);
         finishPickerCallback(null);
         exports.clear();
-        textExportQueue.clear();
-        pendingExport=null;
-        pendingTextExport=null;
-    }
-
-    private PendingExport pendingExport;
-    private PendingTextExport pendingTextExport;
-    private final Queue<PendingTextExport> textExportQueue = new ArrayDeque<>();
-    private boolean textExportPickerOpen;
-    private boolean openColabAfterTextExports;
-    private int colabExportsPending;
-    private boolean colabExportsSuccessful;
-
-    private static final class PendingTextExport {
-        final String filename;
-        final String mime;
-        final String content;
-        PendingTextExport(String filename, String mime, String content) {
-            this.filename = filename;
-            this.mime = mime;
-            this.content = content;
-        }
-    }
-
-    private static final class PendingExport {
-        final String apiPath;
-        final String filename;
-        final String mime;
-        PendingExport(String apiPath, String filename, String mime) {
-            this.apiPath = apiPath;
-            this.filename = filename;
-            this.mime = mime;
-        }
+        exportWorker.shutdown();
     }
 
     public BatchConvBridge(PythonActivity activity, WebView webView, String baseUrl,
@@ -156,7 +126,8 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
             encoderPicker = fileChooserParams != null && fileChooserParams.getMode() != FileChooserParams.MODE_OPEN_MULTIPLE;
             intent.setType(encoderPicker ? "video/*" : "*/*");
             intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, !encoderPicker);
-            activity.startActivityForResult(intent, REQUEST_PICK_FILES);
+            pickerCode = DocumentTransfers.nextCode();
+            activity.startActivityForResult(intent, pickerCode);
             return true;
         } catch (Exception error) {
             finishPickerCallback(null);
@@ -169,7 +140,7 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (closed) return;
-        if (requestCode == REQUEST_PICK_FILES) {
+        if (requestCode == pickerCode) {
             if (!importInProgress || pendingFileCallback==null) return;
             if (resultCode != Activity.RESULT_OK || data == null) {
                 finishPickerCallback(null);
@@ -183,38 +154,16 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
             new Thread(() -> importSelectedUris(selected), "batchconv-saf-import").start();
             return;
         }
-        if (requestCode == REQUEST_CREATE_TEXT_DOCUMENT) {
-            PendingTextExport export = pendingTextExport;
-            pendingTextExport = null;
-            textExportPickerOpen = false;
-            if (export != null) {
-                if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
-                    showToast("Text file save cancelled.");
-                    completeColabTextExport(false);
-                } else {
-                    Uri destination = data.getData();
-                    new Thread(() -> {
-                        boolean saved = writeTextToUri(export, destination);
-                        if (openColabAfterTextExports) {
-                            activity.runOnUiThread(() -> completeColabTextExport(saved));
-                        }
-                    }, "batchconv-save-text").start();
-                }
-            }
-            launchNextTextExportPicker();
-            return;
-        }
-        if (requestCode == REQUEST_CREATE_DOCUMENT) {
-            PendingExport export = pendingExport;
-            pendingExport = null;
-            launchExport();
-            if (export == null) return;
-            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
-                showToast("Save cancelled.");
-                return;
-            }
-            final Uri destination = data.getData();
-            new Thread(() -> copyApiResultToUri(export.apiPath, destination), "batchconv-save-document").start();
+        Request request = exports.accept(requestCode);
+        if (request == null) return;
+        Uri destination = data == null ? null : data.getData();
+        if (resultCode == Activity.RESULT_CANCELED) {
+            finishSave(request, Outcome.CANCELLED);
+        } else if (resultCode != Activity.RESULT_OK || destination == null
+                || !"content".equalsIgnoreCase(destination.getScheme())) {
+            finishSave(request, Outcome.FAILED);
+        } else {
+            saveInBackground(request, destination);
         }
     }
 
@@ -244,49 +193,63 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
             String id = UUID.randomUUID().toString().replace("-", "");
             File folder = new File(importRoot, id);
             File target = new File(folder, "source.part");
-            long copied = 0;
+            boolean created = false;
+            long copied;
             try {
                 if (!"content".equalsIgnoreCase(uri.getScheme())) throw new SecurityException("Only content URIs are accepted");
-                String displayName=queryDisplayName(uri);
-                if (!folder.mkdirs()) throw new IllegalStateException("Cannot create import folder");
+                String displayName = queryDisplayName(uri);
+                long expected = querySize(uri);
+                created = folder.mkdirs();
+                if (!created) throw new IllegalStateException("Cannot create import folder");
                 try (InputStream input = resolver.openInputStream(uri);
                      FileOutputStream output = new FileOutputStream(target, false)) {
-                    if (input == null) throw new IllegalStateException("Provider returned no stream");
-                    byte[] buffer = new byte[64 * 1024];
-                    int read;
-                    while ((read = input.read(buffer)) != -1) {
-                        copied += read;
-                        if (copied > MAX_IMPORT_FILE_BYTES || batchBytes + copied > MAX_IMPORT_BATCH_BYTES) {
-                            throw new IllegalArgumentException("Import size limit exceeded");
-                        }
-                        if (target.getParentFile().getUsableSpace() < read + MIN_FREE_BYTES) {
-                            throw new IllegalStateException("Insufficient private storage");
-                        }
-                        output.write(buffer, 0, read);
-                    }
-                    output.flush();
+                    copied = DocumentTransfers.copy(input, output, expected,
+                            Math.min(MAX_IMPORT_FILE_BYTES, MAX_IMPORT_BATCH_BYTES - batchBytes),
+                            read -> !closed && folder.getUsableSpace() >= read + MIN_FREE_BYTES);
                 }
-                if (closed || copied <= 0 || !target.renameTo(new File(folder, "source.bin"))) throw new IllegalArgumentException("Empty file");
-                batchBytes += copied;
+                if (closed || target.length() != copied || !target.renameTo(new File(folder, "source.bin"))) {
+                    throw new IOException("Cannot commit import");
+                }
                 JSONObject item = new JSONObject();
                 item.put("import_id", id);
                 item.put("name", displayName);
                 item.put("size", copied);
-                item.put("mime", resolver.getType(uri) == null ? "application/octet-stream" : resolver.getType(uri));
+                String mime = resolver.getType(uri);
+                item.put("mime", mime == null ? "application/octet-stream" : mime);
                 imported.put(item);
+                batchBytes += copied;
             } catch (Exception error) {
                 rejected++;
-                deleteRecursively(folder);
+                if (created) deleteRecursively(folder);
             }
         }
         final int rejectedCount = rejected;
         activity.runOnUiThread(() -> {
             if (closed) return;
             String script = "window.batchConvOnNativeFilesImported && window.batchConvOnNativeFilesImported(" + imported.toString() + "," + rejectedCount + "," + JSONObject.quote(encoderPicker ? "encoder" : "converter") + ");";
-            webView.evaluateJavascript(script, null);
-            importInProgress = false;
+            try {
+                webView.evaluateJavascript(script, null);
+            } finally {
+                importInProgress = false;
+            }
             if (rejectedCount > 0) showToast("Some selected files could not be imported.");
         });
+    }
+
+    private long querySize(Uri uri) {
+        try (Cursor cursor = activity.getContentResolver().query(uri,
+                new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (index >= 0 && !cursor.isNull(index)) {
+                    long size = cursor.getLong(index);
+                    if (size >= 0) return size;
+                }
+            }
+        } catch (Exception ignored) {
+            // Some providers do not implement SIZE. The streaming quota still applies.
+        }
+        return -1;
     }
 
     private String queryDisplayName(Uri uri) {
@@ -306,6 +269,7 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     private void finishPickerCallback(Uri[] value) {
         ValueCallback<Uri[]> callback = pendingFileCallback;
         pendingFileCallback = null;
+        pickerCode = -1;
         if (callback != null) activity.runOnUiThread(() -> callback.onReceiveValue(value));
     }
 
@@ -339,127 +303,71 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
         String safeName = safeFilename(filename == null ? "BatchConv_Manifest.json" : filename);
         String safeMime = ("application/x-ipynb+json".equals(mime))
                 ? "application/x-ipynb+json" : "application/json";
-        PendingTextExport export = new PendingTextExport(safeName, safeMime, content);
-        if (Build.VERSION.SDK_INT >= 29) {
-            new Thread(() -> writeTextToDownloads(export), "batchconv-save-text-downloads").start();
-        } else {
-            activity.runOnUiThread(() -> {
-                textExportQueue.add(export);
-                launchNextTextExportPicker();
-            });
-        }
+        enqueue(textRequest(safeName, safeMime, content, outcome -> {}));
     }
 
-    /** Serialize ACTION_CREATE_DOCUMENT dialogs on older Android versions. */
-    private void launchNextTextExportPicker() {
-        if (textExportPickerOpen || pendingTextExport != null) return;
-        PendingTextExport next = textExportQueue.poll();
-        if (next == null) return;
-        textExportPickerOpen = true;
-        pendingTextExport = next;
-        try {
-            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType(next.mime);
-            intent.putExtra(Intent.EXTRA_TITLE, next.filename);
-            activity.startActivityForResult(intent, REQUEST_CREATE_TEXT_DOCUMENT);
-        } catch (Exception error) {
-            pendingTextExport = null;
-            textExportPickerOpen = false;
-            showToast("Unable to open the save dialog.");
-            if (openColabAfterTextExports) completeColabTextExport(false);
-            launchNextTextExportPicker();
-        }
+    private Request textRequest(String name, String mime, String content, DocumentTransfers.Completion done) {
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        return new Request(name, mime, output -> {
+            output.write(bytes);
+            return bytes.length;
+        }, done);
     }
 
-    private boolean writeTextToDownloads(PendingTextExport export) {
-        Uri outputUri = null;
-        try {
-            ContentResolver resolver = activity.getContentResolver();
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, export.filename);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, export.mime);
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BatchConv");
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            outputUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (outputUri == null) throw new IllegalStateException("Downloads provider did not create an item");
-            try (OutputStream output = resolver.openOutputStream(outputUri, "w")) {
-                if (output == null) throw new IllegalStateException("Cannot open exported text output stream");
-                output.write(export.content.getBytes(StandardCharsets.UTF_8));
-                output.flush();
-            }
-            ContentValues published = new ContentValues();
-            published.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            if (resolver.update(outputUri, published, null, null)!=1) throw new java.io.IOException("Publish failed");
-            showToast("File saved to Downloads/BatchConv.");
-            return true;
-        } catch (Exception error) {
-            if (outputUri != null) {
-                try { activity.getContentResolver().delete(outputUri, null, null); } catch (Exception ignored) { }
-            }
-            showToast("Could not save the exported text file.");
-            return false;
+    /** Keep each pair independent from other requests already queued for the document picker. */
+    private final class Handoff {
+        int colabExportsPending;
+        boolean manifestSaved;
+        boolean notebookSaved;
+        boolean cancelled = true;
+
+        void complete(boolean manifest, Outcome outcome) {
+            if (manifest) manifestSaved = outcome == Outcome.SAVED;
+            else notebookSaved = outcome == Outcome.SAVED;
+            cancelled &= outcome == Outcome.CANCELLED;
+            if (--colabExportsPending == 0) notifyHandoff(manifestSaved, notebookSaved, cancelled);
         }
     }
 
     @JavascriptInterface
     public void saveColabHandoff(String manifestContent, String notebookContent) {
-        if (manifestContent == null || notebookContent == null
-                || manifestContent.getBytes(StandardCharsets.UTF_8).length > MAX_TEXT_EXPORT_BYTES
-                || notebookContent.getBytes(StandardCharsets.UTF_8).length > MAX_TEXT_EXPORT_BYTES) {
-            notifyHandoff(false);
-            showToast("The Colab handoff files are too large to save.");
+        if (manifestContent == null || notebookContent == null) {
+            notifyHandoff(false, false, false);
             return;
         }
-        PendingTextExport manifest = new PendingTextExport(
-                "BatchConv_Encoder_Manifest.json", "application/json", manifestContent);
-        PendingTextExport notebook = new PendingTextExport(
-                "BatchConv_Encoder.ipynb", "application/x-ipynb+json", notebookContent);
-        if (Build.VERSION.SDK_INT >= 29) {
-            new Thread(() -> {
-                boolean manifestSaved = writeTextToDownloads(manifest);
-                boolean notebookSaved = writeTextToDownloads(notebook);
-                notifyHandoff(manifestSaved && notebookSaved);
-            }, "batchconv-save-colab-handoff").start();
-        } else {
-            activity.runOnUiThread(() -> {
-                openColabAfterTextExports = true;
-                colabExportsPending = 2;
-                colabExportsSuccessful = true;
-                textExportQueue.add(manifest);
-                textExportQueue.add(notebook);
-                launchNextTextExportPicker();
-            });
-        }
+        enqueueHandoff(manifestContent, notebookContent);
     }
 
-    private void notifyHandoff(boolean success) {
+    @JavascriptInterface
+    public void retryColabFile(boolean manifest, String content) {
+        if (content == null) {
+            notifyHandoff(false, false, false);
+            return;
+        }
+        enqueueHandoff(manifest ? content : null, manifest ? null : content);
+    }
+
+    private void enqueueHandoff(String manifest, String notebook) {
+        for (String text : new String[]{manifest, notebook}) {
+            if (text != null && (text.isEmpty() || text.getBytes(StandardCharsets.UTF_8).length > MAX_TEXT_EXPORT_BYTES)) {
+                notifyHandoff(false, false, false);
+                showToast("The Colab handoff files are too large to save.");
+                return;
+            }
+        }
+        Handoff pair = new Handoff();
+        pair.colabExportsPending = manifest != null && notebook != null ? 2 : 1;
+        if (manifest != null) enqueue(textRequest("BatchConv_Encoder_Manifest.json", "application/json",
+                manifest, outcome -> pair.complete(true, outcome)));
+        if (notebook != null) enqueue(textRequest("BatchConv_Encoder.ipynb", "application/x-ipynb+json",
+                notebook, outcome -> pair.complete(false, outcome)));
+    }
+
+    private void notifyHandoff(boolean manifest, boolean notebook, boolean cancelled) {
         activity.runOnUiThread(() -> {
-            if (!closed) webView.evaluateJavascript("window.batchConvHandoffSaved && window.batchConvHandoffSaved("+success+")",null);
+            if (!closed) webView.evaluateJavascript("window.batchConvHandoffSaved && window.batchConvHandoffSaved("
+                    + (manifest && notebook) + "," + manifest + "," + notebook + "," + cancelled + ")", null);
         });
-    }
-
-    private void completeColabTextExport(boolean success) {
-        if (!openColabAfterTextExports || colabExportsPending <= 0) return;
-        colabExportsSuccessful = colabExportsSuccessful && success;
-        colabExportsPending--;
-        if (colabExportsPending == 0) {
-            openColabAfterTextExports = false;
-            notifyHandoff(colabExportsSuccessful);
-        }
-    }
-
-    private boolean writeTextToUri(PendingTextExport export, Uri destination) {
-        try (OutputStream output = activity.getContentResolver().openOutputStream(destination, "w")) {
-            if (output == null) throw new IllegalStateException("Cannot open selected text-file destination");
-            output.write(export.content.getBytes(StandardCharsets.UTF_8));
-            output.flush();
-            showToast("File saved.");
-            return true;
-        } catch (Exception error) {
-            showToast("Could not save the exported text file.");
-            return false;
-        }
     }
 
     @JavascriptInterface
@@ -483,70 +391,113 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
     private void exportApiPath(String apiPath, String filename, String mime) {
         String safeName = safeFilename(filename);
         String safeMime = (mime == null || mime.trim().isEmpty()) ? "application/octet-stream" : mime;
+        enqueue(new Request(safeName, safeMime, output -> copyFromApi(apiPath, output), outcome -> {}));
+    }
+
+    private void enqueue(Request request) {
+        activity.runOnUiThread(() -> {
+            if (closed) return;
+            exports.add(request);
+            launchNextExport();
+        });
+    }
+
+    private void launchNextExport() {
+        if (closed) return;
+        Request request = exports.next();
+        if (request == null) return;
         if (Build.VERSION.SDK_INT >= 29) {
-            new Thread(() -> exportToDownloads(apiPath, safeName, safeMime), "batchconv-save-downloads").start();
-        } else {
-            activity.runOnUiThread(() -> {
-                exports.add(new PendingExport(apiPath,safeName,safeMime));
-                launchExport();
-            });
+            saveInBackground(exports.accept(request.code), null);
+            return;
         }
-    }
-
-    private void launchExport() {
-        if (closed || pendingExport!=null || exports.isEmpty()) return;
-        pendingExport=exports.poll();
         try {
-            Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType(pendingExport.mime);
-            intent.putExtra(Intent.EXTRA_TITLE,pendingExport.filename);
-            activity.startActivityForResult(intent,REQUEST_CREATE_DOCUMENT);
+            intent.setType(request.mime);
+            intent.putExtra(Intent.EXTRA_TITLE, request.filename);
+            activity.startActivityForResult(intent, request.code);
         } catch (Exception error) {
-            pendingExport=null;
-            showToast("Unable to open the save dialog.");
-            launchExport();
+            finishSave(request, Outcome.FAILED);
         }
     }
 
-    private void exportToDownloads(String apiPath, String filename, String mime) {
-        Uri outputUri = null;
+    private void saveInBackground(Request request, Uri destination) {
+        exportWorker.execute(() -> {
+            Outcome result;
+            try {
+                if (destination == null) {
+                    saveToDownloads(request);
+                } else {
+                    // Never delete a URI supplied by the user, even if its provider fails.
+                    request.writeAndClose(activity.getContentResolver().openOutputStream(destination, "w"));
+                }
+                result = Outcome.SAVED;
+            } catch (Exception error) {
+                result = Outcome.FAILED;
+            }
+            final Outcome outcome = result;
+            activity.runOnUiThread(() -> finishSave(request, outcome));
+        });
+    }
+
+    private void finishSave(Request request, Outcome outcome) {
+        if (closed) return;
         try {
-            ContentResolver resolver = activity.getContentResolver();
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BatchConv");
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            outputUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (outputUri == null) throw new IllegalStateException("Downloads provider did not create an item");
-            try (OutputStream output = resolver.openOutputStream(outputUri, "w")) {
-                if (output == null) throw new IllegalStateException("Cannot open Downloads output stream");
-                copyFromApi(apiPath, output);
+            exports.finish(request, outcome);
+            if (outcome == Outcome.CANCELLED) showToast("Save cancelled.");
+            else if (outcome == Outcome.FAILED) showToast(Build.VERSION.SDK_INT < 29
+                    ? "Save failed. Check the destination for a partial file." : "Could not save the converted file.");
+            else showToast(Build.VERSION.SDK_INT >= 29 ? "Saved to Downloads/BatchConv." : "File saved.");
+        } finally {
+            launchNextExport();
+        }
+    }
+
+    private void saveToDownloads(Request request) throws Exception {
+        ContentResolver resolver = activity.getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, request.filename);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, request.mime);
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BatchConv");
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri created = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (created == null) throw new IOException("Downloads provider did not create an item");
+        boolean pending = true;
+        try {
+            long written = request.writeAndClose(resolver.openOutputStream(created, "w"));
+            // MediaStore may not refresh its SIZE column until IS_PENDING is cleared.
+            try (ParcelFileDescriptor file = resolver.openFileDescriptor(created, "r")) {
+                if (file == null) throw new IOException("Missing pending download");
+                long size = file.getStatSize();
+                if (size >= 0 && size != written) throw new IOException("Incomplete pending download");
             }
             ContentValues published = new ContentValues();
             published.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            if (resolver.update(outputUri, published, null, null)!=1) throw new java.io.IOException("Publish failed");
-            showToast("Saved to Downloads/BatchConv.");
-        } catch (Exception error) {
-            if (outputUri != null) {
-                try { activity.getContentResolver().delete(outputUri, null, null); } catch (Exception ignored) { }
+            if (resolver.update(created, published, null, null) != 1) throw new IOException("Publish failed");
+            pending = false;
+            try (Cursor row = resolver.query(created, new String[]{OpenableColumns.DISPLAY_NAME,
+                    OpenableColumns.SIZE, MediaStore.MediaColumns.IS_PENDING}, null, null, null);
+                 InputStream input = resolver.openInputStream(created)) {
+                if (row == null || !row.moveToFirst() || row.isNull(0) || row.getString(0).trim().isEmpty()
+                        || row.isNull(1) || row.getLong(1) != written || row.isNull(2) || row.getInt(2) != 0
+                        || input == null || input.read() == -1) throw new IOException("Unreadable export");
             }
-            showToast("Could not save the converted file.");
-        }
-    }
-
-    private void copyApiResultToUri(String apiPath, Uri destination) {
-        try (OutputStream output = activity.getContentResolver().openOutputStream(destination, "w")) {
-            if (output == null) throw new IllegalStateException("Cannot open selected destination");
-            copyFromApi(apiPath, output);
-            showToast("File saved.");
         } catch (Exception error) {
-            showToast("Could not save the converted file.");
+            // A file already published may be in use. Never delete it on a failed read-back.
+            if (!pending) throw error;
+            try {
+                if (resolver.delete(created, null, null) != 1) throw new IOException("Cleanup failed");
+            } catch (Exception cleanup) {
+                error.addSuppressed(cleanup);
+                activity.getSharedPreferences("batchconv_pending_downloads", 0).edit()
+                        .putLong(created.toString(), System.currentTimeMillis()).apply();
+                showToast("Could not remove an incomplete download.");
+            }
+            throw error;
         }
     }
 
-    private void copyFromApi(String apiPath, OutputStream output) throws Exception {
+    private long copyFromApi(String apiPath, OutputStream output) throws Exception {
         if (apiPath == null || !(apiPath.startsWith("/api/jobs/") || apiPath.startsWith("/api/archives/"))
                 || apiPath.contains("..") || apiPath.contains("\\")) {
             throw new SecurityException("Invalid local API path");
@@ -564,15 +515,9 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
             int status = connection.getResponseCode();
             if (status != 200) throw new IllegalStateException("Local result endpoint returned " + status);
             try (InputStream input = connection.getInputStream()) {
-                byte[] buffer = new byte[64 * 1024];
-                int read;
-                long expected=connection.getContentLengthLong(), actual=0;
-                while ((read = input.read(buffer)) != -1) {
-                    output.write(buffer, 0, read);
-                    actual+=read;
-                }
-                if(actual<=0 || actual!=expected) throw new java.io.IOException("Incomplete export");
-                output.flush();
+                long expected = connection.getContentLengthLong();
+                if (expected <= 0) throw new IOException("Missing result size");
+                return DocumentTransfers.copy(input, output, expected, expected, read -> true);
             }
         } finally {
             connection.disconnect();
@@ -608,20 +553,18 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
         switch (message) {
             case "A file import is already in progress.": return "Дождись завершения импорта.";
             case "Could not save the converted file.": return "Не удалось сохранить файл.";
-            case "Could not save the exported text file.": return "Не удалось сохранить файл.";
-            case "File saved to Downloads/BatchConv.": return "Файл сохранён в Downloads/BatchConv.";
             case "File saved.": return "Файл сохранён.";
             case "Invalid archive.": return "Архив недоступен.";
             case "Invalid conversion result.": return "Результат недоступен.";
             case "No browser is available to open Google Colab.": return "Не найден браузер для Colab.";
+            case "Save failed. Check the destination for a partial file.": return "Ошибка сохранения. Проверь, не остался ли неполный файл.";
+            case "Could not remove an incomplete download.": return "Не удалось удалить неполный файл из загрузок.";
             case "Save cancelled.": return "Сохранение отменено.";
             case "Saved to Downloads/BatchConv.": return "Файл сохранён в Downloads/BatchConv.";
             case "Some selected files could not be imported.": return "Часть файлов не удалось импортировать.";
-            case "Text file save cancelled.": return "Сохранение отменено.";
             case "The Colab handoff files are too large to save.": return "Превышен размер файла.";
             case "The exported text file is too large to save.": return "Превышен размер файла.";
             case "Unable to open the file picker.": return "Не удалось открыть выбор файлов.";
-            case "Unable to open the save dialog.": return "Не удалось открыть окно сохранения.";
             default: return "Не удалось выполнить действие.";
         }
     }

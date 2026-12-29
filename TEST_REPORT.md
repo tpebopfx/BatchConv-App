@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## 29.12.2026 · KI-13
+
+База `2c87fc7`. Пройдены `bash scripts/test_transfers.sh` на JDK 17, `javac --release 8` с android.jar API 36 и локальными классами p4a, `node --check ui/app.js`, `ruff check .`, actionlint. Из tests/test_frontend_security.py и tests/test_tz3.py для фильтра `-k "schema_v2 or apk or bridge or native or frontend"` прошли 12 тестов, включая размер UTF-8 пары Colab. JVM проверяет передачу по блокам, короткое чтение с указанной длиной, неизвестный размер, отказ чтения, нехватку места, 524 288 000 и 524 288 001 байт, отмену, запоздалый callback, повтор, очередь двух разных документов и отказ close. Длинный поток синтетический, без записи 500 МиБ на устройство.
+
+В первом запуске scripts.ui_check Playwright сразу вызвал функцию заглушки при установке сценария отмены. После исправления тестовой функции пройдены scripts.ui_check и scripts.ui_transitions с системным Chromium. Подтверждены RU/EN, обе комбинации частичного сохранения, повтор с теми же данными одного файла, отмена, ошибка моста, запрет автоматического открытия. Не проверены SAF, реальный MediaStore, поведение Activity и освобождение занятого провайдером места.
+
 ## 29.12.2026 · повторный запуск №7
 
 [GitHub Actions №7](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332), head_sha `59d5e7ddd19226015c31142e10285d597e4c3011`, feature/tz3. Минимальная установка и [тесты](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332/job/162338588168) успешны. В [JUnit без имени хоста](docs/evidence/actions-7.xml) 133 теста за 46,581 с, без пропусков и сбоев, включая QA-008 и оба повреждения QA-093. Новых относительно №6 — 21. Сверены SHA-256 скачанных архивов checks и audit с GitHub. В аудите ПК одна уязвимость на 8 пакетов, KI-01. Выдача APK заблокирована. [Диагностическая сборка](https://github.com/tpebopfx/BatchConv-App/actions/runs/52475941332/job/162339634285) остановилась на обнаружении Android SDK в p4a. APK и отчёта зависимостей APK нет.

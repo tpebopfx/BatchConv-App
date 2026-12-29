@@ -4,7 +4,7 @@
 
 ## Настройка и проверка на Linux
 
-Рекомендуется Python 3.14. Нужны Git, Node.js, FFmpeg и FFprobe с libx264, AAC, FLAC, FFV1, LAME и Opus. Для Chromium нужны системные библиотеки Playwright.
+Рекомендуется Python 3.14. Нужны Git, JDK 17, Node.js, FFmpeg и FFprobe с libx264, AAC, FLAC, FFV1, LAME и Opus. Для Chromium нужны системные библиотеки Playwright.
 
 ```bash
 python3 -m venv .venv
@@ -14,6 +14,7 @@ python -m pip check
 python scripts/generate.py
 ruff check .
 node --check ui/app.js
+bash scripts/test_transfers.sh
 python -m pytest -q
 bandit -r batchconv main.py colab -ll
 python -m playwright install chromium

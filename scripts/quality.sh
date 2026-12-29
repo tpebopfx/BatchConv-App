@@ -14,6 +14,7 @@ python -m compileall -q batchconv main.py colab scripts recipes
 ruff check .
 python scripts/check_progress.py
 node --check ui/app.js
+bash scripts/test_transfers.sh
 python scripts/generate.py
 git diff --exit-code -- colab ui
 python -m pytest -q --junitxml=reports/tests.xml

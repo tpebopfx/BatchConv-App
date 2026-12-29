@@ -255,6 +255,11 @@ def test_schema_v2_partial_and_duplicates(tmp_path, video, client):
     response = client.post("/api/handoffs/colab", data=body)
     assert response.status_code == 200, response.json
     manifest = response.json["manifest"]
+    for payload in (
+        (Path("colab") / "BatchConv_Encoder.ipynb").read_bytes(),
+        json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"),
+    ):
+        assert 0 < len(payload) <= 256 * 1024, "Android MAX_TEXT_EXPORT_BYTES"
     img.write_bytes(b"x" * img.stat().st_size)
     result = run_batch(manifest, inputs, tmp_path)
     assert [r["status"] for r in result["items"]] == ["failed", "completed", "completed"]
