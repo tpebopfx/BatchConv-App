@@ -1,5 +1,13 @@
 # Передача работы
 
+## Этап C · исправление KI-15 · 30.12.2026
+
+**Граница работы уточнена владельцем.** Только исправления в `feature/tz3`. S1 и новые ветки отложены. Не начинать будущие функции, не менять main, не публиковать релиз.
+
+База `b4fcf2da2bad5e4106a503a3817500799197f983`, прежний код `5bda275`. Проверены изменения batchconv/api.py, tests/test_tz3.py и [30 ответов](docs/evidence/stabilization/options.json). Получить SHA этого исправления можно через `git log -1 --diff-filter=A --format=%H -- docs/evidence/stabilization/options.json`. Обновлены KNOWN_ISSUES.md, docs/REMOTE_QA.md, REQUIREMENTS_TRACKER.md, ROADMAP.md, CHANGELOG.md, TEST_REPORT.md, DEVELOPMENT_STATUS.md, HANDOFF.md.
+
+`python -m pytest -q tests/test_tz3.py -k 'options_errors or omitted_options or retry_identity or offline_image'` — 4 из 4. Полный pytest — 226 из 226, JVM, проверки ресурсов, без FFmpeg и четыре прогона Chromium прошли. [Протокол](TEST_REPORT.md). Следующая работа — [KI-16](KNOWN_ISSUES.md). Проверить JSON и готовые манифесты, согласовать отказы, пересобрать блокнот и повторить регрессию. KI-01 подтверждён аудитом. Сохранить обязательность независимых испытаний Android и Colab.
+
 ## Этап A · анализ будущих функций · 30.12.2026
 
 Ветка `feature/tz3`. Владелец разрешил отправку только документации этого этапа. Последний локально проверенный снимок — `b953f4f095c024fbff5d864dfb4bd1cceffe02c7`, последнее изменение приложения — `5bda275c816df79f99e138f8ed3b86c484836700`. Найти коммит отчёта можно через `git log -1 --diff-filter=A --format=%H -- docs/FUTURE_FEATURES.md`.

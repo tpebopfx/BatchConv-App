@@ -1,5 +1,16 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Этап C · KI-15 · 30.12.2026
+
+Ветка `feature/tz3`. Исходный снимок `git archive --format=tar b4fcf2da2bad5e4106a503a3817500799197f983` имеет SHA-256 `18426c91ca335d2f8d07eae9bbc4877fe05a045b408879d7e329dfea36abbfce`. Базовые `python -m pip check`, `python scripts/check_progress.py` и `python docs/evidence/providers_s0/check_matrix.py` прошли.
+
+- `PYTHONPATH=. python docs/evidence/providers_s0/options_probe.py` воспроизвела [все исходные ответы S0](docs/evidence/providers_s0/options.json). Красный тест зафиксировал вызов enqueue с неверным типом. После изменения [повтор 30 запросов](docs/evidence/stabilization/options.json) дал только пять ожидаемых изменений с 202 на 400. Два корректных локальных задания завершились.
+- `python -m pytest -q tests/test_tz3.py -k 'options_errors or omitted_options or retry_identity or offline_image'` — 4 из 4. Дополнительно проверены 0.0 и true, отсутствие записи в истории и файлов результата, освобождение импорта, исправление с тем же ключом, повтор 202 без второй задачи и эквивалентность настроек по умолчанию.
+- `python -m pip index versions Pillow` — последняя доступная 13.0.0. `python -m scripts.check_audit --run` завершился с кодом 1. Единственное срабатывание — CVE-2026-137940 для Pillow, список исправлений пуст. Аудит не отключён.
+- На распакованном снимке с исправлением прошли `python -m compileall -q batchconv main.py colab scripts recipes`, `ruff check .`, `node --check ui/app.js`, обе матрицы (включая сверку с исходным TXT v4), `python scripts/generate.py` без изменения контрольных сумм, `bash scripts/test_transfers.sh`, `python -m scripts.no_media_check` в минимальном окружении без обоих движков, `python -m scripts.pressure_check`, `bandit -r batchconv main.py colab -ll`. В Bandit нет находок выбранных уровней.
+- `python -m pytest -q --junitxml=tests.xml` — 226 из 226 за 217,19 с, без пропусков. `CHROMIUM=/usr/bin/chromium python -m scripts.ui_check`, аналогично ui_transitions, ui_addendum и ui_fps — четыре прогона прошли. Это проверки ПК. Новая сборка и испытания на физическом устройстве в этот результат не входят.
+- В отдельных пробах на синтетическом MP4 обнаружены [пограничные ошибки KI-16](KNOWN_ISSUES.md). Они относятся к разбору JSON, анализу импорта и проверке уже подготовленного документа.
+
 ## Этап A · повторная проверка исходного состояния · 30.12.2026
 
 **Проверяемая база.** Ветка `feature/tz3`, ревизия `b953f4f095c024fbff5d864dfb4bd1cceffe02c7`. Последнее изменение приложения — `5bda275c816df79f99e138f8ed3b86c484836700`. Проверки выполнены в отдельном каталоге из `git archive --format=tar b953f4f` без рабочего дерева и локальных правок проекта. SHA-256 исходного TAR из 248 файлов — `8d28f4aa2d1f1c75d288d6eaf192ef7af190e6dae50ab737ac1b39ae94fe1abe`. Использовано существующее окружение Linux с Python 3.14.10, FFmpeg 7.1.5, JDK 17 и Chromium 156.

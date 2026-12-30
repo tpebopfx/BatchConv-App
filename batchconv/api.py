@@ -460,13 +460,13 @@ def create_app(
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
         try:
+            job_type = payload.get("job_type")
+            options = payload.get("options", {})
+            if not isinstance(job_type, str) or not isinstance(options, dict):
+                raise EncoderError("invalid_encoder_options")
             source, original_name, size, analysis = _encoder_input(
                 payload.get("input_id"), str(payload.get("original_name") or "")
             )
-            job_type = payload.get("job_type")
-            options = payload.get("options") or {}
-            if not isinstance(job_type, str) or not isinstance(options, dict):
-                raise EncoderError("invalid_encoder_options")
             profile, plan = build_encoder_profile(registry, analysis, job_type, options)
             if plan["options"].get("video_encoder") == "mpeg4" and payload.get("allow_mpeg4") is not True:
                 raise EncoderError("h264_encoder_unavailable")
@@ -581,14 +581,14 @@ def create_app(
                 payload.get("input_id"), str(payload.get("original_name") or ""), analyze=False
             )
             job_type = payload.get("job_type")
-            if not isinstance(job_type, str) or not isinstance(payload.get("options", {}), dict):
+            if not isinstance(job_type, str):
                 raise EncoderError("invalid_encoder_options")
             digest = hashlib.sha256()
             with source.open("rb") as input_stream:
                 for chunk in iter(lambda: input_stream.read(1024 * 1024), b""):
                     digest.update(chunk)
             manifest = build_colab_manifest(
-                original_name, size, job_type, payload.get("options") or {}, digest.hexdigest()
+                original_name, size, job_type, payload.get("options", {}), digest.hexdigest()
             )
             safe_manifest = app.extensions["batchconv_providers"]["colab_notebook"].build_handoff(manifest)
             return jsonify(

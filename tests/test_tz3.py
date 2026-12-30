@@ -91,6 +91,60 @@ def finish(client, job):
     raise TimeoutError
 
 
+def prepare_both_handoffs(client, video, payload):
+    v1 = client.post("/api/encoder/colab-manifest", json=payload)
+    item = {k: payload[k] for k in ("job_type", "options") if k in payload}
+    with video.open("rb") as source:
+        v2 = client.post(
+            "/api/handoffs/colab",
+            data={"request": json.dumps({"items": [item], "locale": "en"}), "0": (source, video.name)},
+        )
+    return v1, v2
+
+
+def test_options_errors_do_not_enqueue_or_consume_import(client, video, tmp_path, monkeypatch):
+    body = select(client, video)
+    db = client.application.extensions["batchconv_database"]
+    manager = client.application.extensions["batchconv_manager"]
+    key = body["input_id"]
+    url = "/api/encoder/jobs"
+    headers = {"Idempotency-Key": "correct-and-retry"}
+    with monkeypatch.context() as guard:
+        guard.setattr(manager, "enqueue", lambda *a, **kw: pytest.fail("invalid job reached queue"))
+        for options in (None, False, 0, 0.0, "", [], [1], True, {"other": 1}, {"fps": True}):
+            invalid = {**body, "options": options}
+            v1, v2 = prepare_both_handoffs(client, video, invalid)
+            response = client.post(url, json=invalid, headers=headers)
+            assert response.status_code == v1.status_code == v2.status_code == 400, options
+            expected = "invalid_fps" if options == {"fps": True} else "invalid_encoder_options"
+            assert response.json["error"] == expected
+            assert not manager.imports.entries[key].holders
+            assert not db.list_jobs()
+            assert not list((tmp_path / "work").iterdir())
+            assert not list((tmp_path / "results").iterdir())
+    assert manager.imports.path(key).read_bytes() == video.read_bytes()
+    accepted = client.post(url, json=body, headers=headers)
+    assert accepted.status_code == 202
+    assert client.post(url, json=body, headers=headers).json == accepted.json
+    assert finish(client, accepted.json["job_id"])["status"] == "completed"
+    assert len(db.list_jobs()) == 1
+
+
+def test_omitted_options_and_empty_object_use_same_defaults(client, video):
+    body = select(client, video)
+    del body["options"]
+    plans = []
+    for extra in ({}, {"options": {}}):
+        payload = {**body, **extra}
+        v1, v2 = prepare_both_handoffs(client, video, payload)
+        assert v1.status_code == v2.status_code == 200
+        accepted = client.post("/api/encoder/jobs", json=payload)
+        assert accepted.status_code == 202
+        plans.append(accepted.json["plan"]["options"])
+        assert finish(client, accepted.json["job_id"])["status"] == "completed"
+    assert plans[0] == plans[1]
+
+
 def test_retry_identity_retention_archive(client, video, tmp_path):
     request = select(client, video)
     url = "/api/encoder/jobs"
