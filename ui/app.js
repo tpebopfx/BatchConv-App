@@ -45,6 +45,33 @@ const formatSize = (b) => {
     number(b / 1000 ** i) + ' ' + (state.lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'])[i]
   );
 };
+// The probe provides bounded integers. Long division avoids binary rounding;
+// recurring decimals always retain the exact fraction next to the preview.
+function rateValue(rate) {
+  if (!rate) return '';
+  const [n, d] = rate.split('/').map(Number);
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d) || n <= 0 || d <= 0) return '';
+  let divisor = d;
+  for (const factor of [2, 5]) while (divisor % factor === 0) divisor /= factor;
+  let digits = '', remainder = n % d;
+  while (remainder && (divisor === 1 || digits.length < 6)) {
+    remainder *= 10;
+    digits += Math.floor(remainder / d);
+    remainder %= d;
+  }
+  const decimal = digits ? (state.lang === 'ru' ? ',' : '.') + digits : '';
+  return Math.floor(n / d) + decimal + (remainder ? '… FPS (' + rate + ')' : ' FPS');
+}
+function frameRate(video) {
+  const avg = rateValue(video?.avg_frame_rate), nominal = rateValue(video?.r_frame_rate);
+  if (!avg && !nominal) return t('common.unknown');
+  const mark = video.frame_rate_estimated ? '≈' : '';
+  if (avg && avg === nominal) return mark + avg;
+  return [
+    avg && t('fps.average', { value: mark + avg }),
+    nominal && t('fps.nominal', { value: mark + nominal }),
+  ].filter(Boolean).join(' · ');
+}
 function comparison(m) {
   const a = m?.input?.size_bytes,
     b = m?.output?.size_bytes;
@@ -70,6 +97,8 @@ function comparison(m) {
         ? t('encoder.onTarget')
         : t(b > target ? 'encoder.over' : 'encoder.under', { percent: pct(((b - target) * 100) / target) })) +
       (Math.abs(b - target) > 0.05 * target ? ' ⚠' : '');
+  if (m.output.avg_frame_rate || m.output.r_frame_rate)
+    msg += ' · ' + t('fps.output', { value: frameRate(m.output) });
   return msg;
 }
 function setPref(key, value) {
@@ -545,6 +574,44 @@ function choose(item, id = '') {
   item.status = item.error ? 'blocked' : 'ready';
   item.requestId = null;
 }
+function probeVideo(file) {
+  if (file.import_id)
+    return api('/api/encoder/analyze/import', {
+      method: 'POST', json: { import_id: file.import_id, original_name: file.name },
+    });
+  const form = new FormData();
+  form.set('file', file);
+  return api('/api/encoder/analyze', { method: 'POST', body: form });
+}
+function queueRate(item) {
+  if (item.probing) return t('fps.reading');
+  return t('fps.input', { value: frameRate(item.result_metadata?.input || item.video) });
+}
+// Limit simultaneous copies and probes on low-memory devices. A completed
+// browser import can also feed the job or handoff without uploading twice.
+let nextProbe = Promise.resolve();
+function scheduleProbe(item) {
+  item.probing = true;
+  item.probe = nextProbe = nextProbe.then(async () => {
+    if (!state.items.includes(item)) return;
+    try {
+      const data = await probeVideo(item.file);
+      if (!state.items.includes(item)) {
+        if (!item.file.import_id) discardNativeImport(data.input_id);
+        return;
+      }
+      item.nativeImportId = data.input_id;
+      item.video = data.analysis?.video;
+    } catch {
+      // A missing preview must not disable a compatible profile or manual handoff.
+      item.video = null;
+    } finally {
+      item.probing = false;
+      const node = $('rate-' + item.localId);
+      if (node) node.textContent = queueRate(item);
+    }
+  });
+}
 function addFiles(files, rejected = 0) {
   state.skipped += rejected;
   for (const file of files) {
@@ -561,6 +628,7 @@ function addFiles(files, rejected = 0) {
     };
     choose(item);
     state.items.push(item);
+    if (compatible(item).some((p) => p.family === 'video')) scheduleProbe(item);
   }
   renderQueue();
 }
@@ -609,6 +677,13 @@ function renderQueue() {
         formatSize(i.file.size) + ' · ' + t(i.reconnecting ? 'stage.reconnecting' : i.status),
       ),
     );
+    if (i.probe) {
+      const rate = el('span', 'file-meta file-fps', queueRate(i));
+      rate.id = 'rate-' + i.localId;
+      main.append(rate);
+      if (i.status === 'completed' && i.result_metadata?.output)
+        main.append(el('span', 'file-meta output-fps', t('fps.output', { value: frameRate(i.result_metadata.output) })));
+    }
     if (i.reconnect) main.append(el('p', 'hint', t('noLink')), action(t('retryLink'), i.reconnect));
     if (i.error) main.append(el('p', 'hint', errorText(i.error)));
     if (!i.jobId && compatible(i).length) {
@@ -756,6 +831,11 @@ async function startBatch() {
       i.status = 'preparing';
       renderQueue();
       try {
+        if (i.probe) await i.probe;
+        if (state.cancel) {
+          i.status = 'cancelled';
+          continue;
+        }
         const form = new FormData();
         form.set('profile_id', i.profileId);
         if (!i.nativeImportId) form.set('file', i.file);
@@ -822,19 +902,13 @@ async function analyze(file) {
   discardNativeImport(state.encoder.inputId);
   $('pack-video').checked = false;
   const e = (state.encoder = { originalName: file.name, inputSize: file.size, analyzing: true });
+  $('encoder-fps').value = 'source';
   $('encoder-hdr').checked = false;
   $('legacy').checked = false;
   $('encoder-handoff').replaceChildren();
   renderEncoder();
   try {
-    const form = new FormData();
-    if (!file.import_id) form.set('file', file);
-    const data = await api(
-      '/api/encoder/analyze' + (file.import_id ? '/import' : ''),
-      file.import_id
-        ? { method: 'POST', json: { import_id: file.import_id, original_name: file.name } }
-        : { method: 'POST', body: form },
-    );
+    const data = await probeVideo(file);
     if (state.encoder !== e) {
       discardNativeImport(data.input_id);
       return;
@@ -920,7 +994,7 @@ function renderEncoder() {
       metrics.push(
         ['encoder.resolution', v.display_width + ' × ' + v.display_height],
         ['encoder.codec', v.codec],
-        ['encoder.frameRate', v.avg_frame_rate || v.fps],
+        ['encoder.frameRate', frameRate(v)],
         ['encoder.duration', formatTime(a.duration_seconds)],
         ['encoder.bitDepth', v.bit_depth],
         ['encoder.orientation', v.rotation + '°'],
@@ -952,6 +1026,8 @@ function renderEncoder() {
       (id === 'quality' && target) ||
       (id === 'speed' && legacy && !remote) ||
       (id === 'audio' && a && !a.audio.length);
+  if (strict) $('encoder-fps').value = 'source';
+  $('fps-hint').hidden = strict || $('encoder-fps').value === 'source';
   renderResolution(e, strict, lock);
   const options = encoderOptions();
   let reason = null;
@@ -1227,6 +1303,7 @@ async function handoff(queue) {
   try {
     let response;
     if (queue) {
+      await Promise.all(state.items.map((i) => i.probe));
       const form = new FormData();
       const items = state.items
         .filter((i) => i.profileId)

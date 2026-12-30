@@ -21,6 +21,7 @@ python -m playwright install chromium
 python -m scripts.ui_check
 python -m scripts.ui_transitions
 python -m scripts.ui_addendum
+python -m scripts.ui_fps
 python -m scripts.check_audit --run
 ```
 
@@ -49,3 +50,7 @@ python -m scripts.check_audit --run
 ### Нестандартные размеры кадра
 
 Для §20.3 и ADD-01 запустите `python -m pytest -q tests/test_unusual_dimensions.py` и `python -m scripts.ui_addendum`. Отдельно выполните `python -m scripts.check_geometry --math-only` для проверки округления, направления кадра, порядка размеров и ограничений. Команда `python -m scripts.check_geometry` также создаёт односекундные файлы и проверяет их через API, FFprobe и полное декодирование. Сохраняйте вывод JSON Lines. Генератор использует testsrc с форматом 4:4:4 для сохранения нечётных размеров. Исходные размеры дополнительно проверяются после анализа, чтобы обнаружить скрытое округление самим генератором.
+
+### Дробная частота кадров
+
+Для §20.4 и ADD-05 выполните `python -m pytest -q tests/test_fps.py` и `python -m scripts.ui_fps`. Полная проверка `python -m scripts.check_fps > fps.jsonl` использует FFprobe и FFmpeg с libx264, FFV1, AAC, ALAC и FLAC. Запускайте с включёнными проверками assert. До кодирования сверяйте частоту самого образца. После сравнивайте рациональные метки всех кадров, их число и реальную частоту в результате. Различайте исходную частоту, среднюю по файлу, номинальную и явно выбранную фиксированную. Сведения о FPS в интерфейсе не подменяют проверку временных меток.

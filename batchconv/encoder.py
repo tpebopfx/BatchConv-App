@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import math
 import re
+import struct
 import subprocess
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -199,6 +201,73 @@ def _safe_int(value: Any) -> int | None:
         return None
 
 
+def _rate(value: Any) -> Fraction | None:
+    """Read positive rational metadata without passing through binary floating point."""
+    text = str(value).strip()
+    if not re.fullmatch(r"[0-9]{1,10}(?:[/:.][0-9]{1,10})?", text):
+        return None
+    try:
+        rate = Fraction(text.replace(":", "/"))
+    except ZeroDivisionError:
+        return None
+    return rate if rate > 0 else None
+
+
+def main_video_stream(streams: list[dict]) -> dict:
+    """Match the first non-artwork video used for FFmpeg's 0:V:0 mapping."""
+    return next(
+        (
+            s
+            for s in streams
+            if s.get("codec_type") == "video" and not (s.get("disposition") or {}).get("attached_pic")
+        ),
+        {},
+    )
+
+
+def frame_rates(stream: dict) -> dict:
+    """Keep average and nominal rates distinct. Their difference alone does not prove VFR."""
+    avg = _rate(stream.get("avg_frame_rate"))
+    nominal = _rate(stream.get("r_frame_rate"))
+    return {
+        "avg_frame_rate": f"{avg.numerator}/{avg.denominator}" if avg else None,
+        "r_frame_rate": f"{nominal.numerator}/{nominal.denominator}" if nominal else None,
+        "frame_rate_estimated": bool(stream.get("frame_rate_estimated")),
+    }
+
+
+def mpeg4_timing(video: dict) -> list[str]:
+    """MPEG-4 Part 2 cannot encode a time-base denominator above 65535."""
+    base = _rate(video.get("time_base"))
+    if base and base.denominator <= 65535:
+        return ["-enc_time_base:v", "demux"]
+    rates = frame_rates(video)
+    if not rates["avg_frame_rate"] or rates["avg_frame_rate"] != rates["r_frame_rate"]:
+        # A fine supported tick avoids snapping irregular times to a nominal frame grid.
+        return ["-enc_time_base:v", "1:60000"]
+    if base and base.numerator == 1 and base.denominator <= 2**31 - 1:
+        # The encoder can approximate a constant interval. Store it in the original MP4 ticks.
+        return ["-video_track_timescale", str(base.denominator)]
+    return []
+
+
+def _android_frame_rate(fmt) -> str | None:
+    # Android KEY_FRAME_RATE can be Float or Integer. Preserve the shortest decimal
+    # that round-trips through the original 32-bit float, without JNI widening noise.
+    try:
+        value = fmt.getFloat("frame-rate")
+        if not math.isfinite(value) or value <= 0:
+            return None
+        packed = struct.pack("!f", value)
+        for digits in range(1, 10):
+            text = format(value, f".{digits}g")
+            if struct.pack("!f", float(text)) == packed:
+                return format(Decimal(text), "f")
+    except Exception:
+        return str(fmt.getInteger("frame-rate"))
+    return None
+
+
 def _normalize_stream(stream: dict[str, Any]) -> dict[str, Any]:
     tags = stream.get("tags") or {}
     side_data = stream.get("side_data_list") or []
@@ -229,8 +298,9 @@ def _normalize_stream(stream: dict[str, Any]) -> dict[str, Any]:
     if bits is None:
         bit_match = re.search(r"p(9|10|12|14|16)(?:le|be)?$", pixel_format)
         bits = int(bit_match.group(1)) if bit_match else (8 if pixel_format != "unknown" else None)
-    avg_fps = _fraction(stream.get("avg_frame_rate"))
-    real_fps = _fraction(stream.get("r_frame_rate"))
+    rates = frame_rates(stream)
+    avg_fps = _fraction(rates["avg_frame_rate"])
+    real_fps = _fraction(rates["r_frame_rate"])
     fps = avg_fps or real_fps
     color_transfer = str(stream.get("color_transfer") or "unknown")
     color_primaries = str(stream.get("color_primaries") or "unknown")
@@ -246,13 +316,12 @@ def _normalize_stream(stream: dict[str, Any]) -> dict[str, Any]:
         "display_width": display_width,
         "display_height": display_height,
         "rotation": rotation,
-        "avg_frame_rate": stream.get("avg_frame_rate"),
-        "r_frame_rate": stream.get("r_frame_rate"),
+        **rates,
         "time_base": stream.get("time_base"),
         "color_range": stream.get("color_range"),
         "field_order": stream.get("field_order"),
-        "fps": round(fps, 4) if fps else None,
-        "avg_fps": round(avg_fps, 4) if avg_fps else None,
+        "fps": fps,
+        "avg_fps": avg_fps,
         "pixel_format": pixel_format,
         "bit_depth": bits,
         "sample_aspect_ratio": str(stream.get("sample_aspect_ratio") or "unknown"),
@@ -335,6 +404,9 @@ def _probe_with_android(path: Path) -> dict[str, Any] | None:
             ):
                 try:
                     if fmt.containsKey(key):
+                        if key == "frame-rate":
+                            item[key] = _android_frame_rate(fmt)
+                            continue
                         value = fmt.getString(key) if key == "mime" else fmt.getInteger(key)
                         item[key] = value
                 except Exception:
@@ -358,7 +430,8 @@ def _probe_with_android(path: Path) -> dict[str, Any] | None:
                         "codec_name": mime.split("/", 1)[1],
                         "width": item.get("width"),
                         "height": item.get("height"),
-                        "avg_frame_rate": str(item.get("frame-rate", "0/0")),
+                        "r_frame_rate": item.get("frame-rate"),
+                        "frame_rate_estimated": True,
                         "bit_rate": item.get("bitrate"),
                         "profile": item.get("profile"),
                         "level": item.get("level"),
@@ -440,7 +513,8 @@ def _probe_with_ffmpeg_text(path: Path, ffmpeg: str) -> dict[str, Any] | None:
                     "codec_name": video.group(1).strip(),
                     "width": int(video.group(2)),
                     "height": int(video.group(3)),
-                    "avg_frame_rate": f"{fps.group(1)}/1" if fps else "0/0",
+                    "avg_frame_rate": fps.group(1) if fps else None,
+                    "frame_rate_estimated": True,
                     "pix_fmt": "unknown",
                 }
             )
@@ -477,16 +551,12 @@ def analyze_video(path: Path, display_name: str, ffmpeg_path: str | None = None)
         raise EncoderError("analysis_unavailable")
 
     streams = payload.get("streams") if isinstance(payload.get("streams"), list) else []
-    video_streams = [
-        item
-        for item in streams
-        if item.get("codec_type") == "video" and not (item.get("disposition") or {}).get("attached_pic")
-    ]
+    selected = main_video_stream(streams)
     audio_streams = [item for item in streams if item.get("codec_type") == "audio"]
     subtitle_streams = [item for item in streams if item.get("codec_type") == "subtitle"]
-    if not video_streams:
+    if not selected:
         raise EncoderError("no_video_stream")
-    video = _normalize_stream(video_streams[0])
+    video = _normalize_stream(selected)
     if not video.get("width") or not video.get("height"):
         raise EncoderError("video_dimensions_unknown")
     if min(video["display_width"], video["display_height"]) < 2:
@@ -893,6 +963,8 @@ def build_encoder_profile(
             *metadata_args,
             "-fps_mode",
             "passthrough",
+            "-enc_time_base:v",
+            "demux",
             "-c:v",
             "ffv1",
             "-level",
@@ -970,6 +1042,8 @@ def build_encoder_profile(
 
     if fps_policy == "source":
         metadata_args.extend(["-fps_mode", "passthrough"])
+        # An inferred nominal frame grid shifts irregular timestamps, even in passthrough.
+        metadata_args.extend(mpeg4_timing(video) if encoder == "mpeg4" else ["-enc_time_base:v", "demux"])
     if is_hdr:
         metadata_args.extend(
             ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
@@ -1235,6 +1309,11 @@ def build_target_size_commands(
         "-map",
         video_map,
         *(["-fps_mode", "passthrough"] if "-fps_mode" in args else []),
+        *(
+            ["-enc_time_base:v", args[args.index("-enc_time_base:v") + 1]]
+            if "-enc_time_base:v" in args
+            else []
+        ),
         "-vf",
         args[args.index("-vf") + 1],
         "-c:v",
@@ -1291,6 +1370,7 @@ def build_comparison(
             "width": input_metadata.get("video", {}).get("display_width"),
             "height": input_metadata.get("video", {}).get("display_height"),
             "codec": input_metadata.get("video", {}).get("codec"),
+            **frame_rates(input_metadata.get("video", {})),
         },
         "output": {
             "size_bytes": output_size,
@@ -1298,6 +1378,7 @@ def build_comparison(
             "width": output_metadata.get("video", {}).get("display_width"),
             "height": output_metadata.get("video", {}).get("display_height"),
             "codec": output_metadata.get("video", {}).get("codec"),
+            **frame_rates(output_metadata.get("video", {})),
         },
         "size_change_percent": 100 * (output_size - input_size) / input_size
         if input_size > 0 and output_size > 0

@@ -10,7 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from .formats import IMAGE_READERS, FormatProfile
+from .encoder import _probe_with_ffprobe, main_video_stream, mpeg4_timing
+from .formats import IMAGE_READERS, FormatProfile, engine_path
 
 
 def convert_image(
@@ -114,6 +115,10 @@ def run_ffmpeg(
         ]
     )
     if command_override is None:
+        if profile.profile_id == "video_mp4_mpeg4_aac" and (probe := engine_path("ffprobe")):
+            streams = _probe_with_ffprobe(source, probe)["streams"]
+            track = main_video_stream(streams)
+            command.extend(mpeg4_timing(track))
         if profile.muxer:
             command += ["-f", profile.muxer]
         command.append(str(destination))

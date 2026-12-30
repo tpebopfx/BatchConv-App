@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "VERIFIED", "BLOCKED"}
 GROUPS = {
-    "ADD": 4,
+    "ADD": 5,
     "CI": 3,
     "SEC": 2,
     "AND": 3,

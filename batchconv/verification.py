@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 from tempfile import TemporaryFile
 
-from .encoder import _probe_with_ffprobe, analyze_video, build_comparison
+from .encoder import _probe_with_ffprobe, analyze_video, build_comparison, frame_rates, main_video_stream
 from .formats import engine_path
 
 
@@ -171,11 +171,17 @@ def verify_profile(executable, source: Path, output: Path, profile, plan, callba
             a, b = before["format"].get(key), data["format"].get(key)
             if a and b:
                 require(abs(float(a) - float(b)) < max(0.25, float(a) * 0.02))
-        return {
+        report = {
             "validation": "passed",
             "output": {"size_bytes": output.stat().st_size},
             "input": {"size_bytes": source.stat().st_size},
         }
+        if video:
+            # The converter maps 0:V:0, which excludes attached artwork.
+            track = main_video_stream(before["streams"])
+            report["input"].update(frame_rates(track))
+            report["output"].update(frame_rates(video[0]))
+        return report
     result = analyze_video(output, "result." + profile.output_extension, executable)
     require(len(video) == 1)
     vin, vout = original["video"], result["video"]
