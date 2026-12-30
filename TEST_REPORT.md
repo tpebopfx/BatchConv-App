@@ -1,5 +1,17 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## 30.12.2026 · [GitHub Actions №14](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655)
+
+Ветка `feature/tz3`, проверенный head_sha `d1aafc1bfc7c1f133d6089a1d35a11036ef88573`. Итог **failure**. Отдельный запуск для сборки диагностического APK выполнен по запросу владельца. Код приложения, тесты и workflow после этого SHA не менялись.
+
+| Проверка | Результат |
+| --- | --- |
+| [Набор проверок](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655/job/163123408292) | [JUnit](docs/evidence/actions-14.xml) — 190 из 190 за 63,695 с, из них 27 новых. Ошибок, пропусков и падений нет. Bandit — 0 ошибок и 0 находок на настроенном уровне. Пройдены JVM, ENOSPC, Chromium, в том числе смена размеров. Прошла отдельная минимальная установка. |
+| [Диагностическая сборка](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655/job/163124851879) | ARM64 debug, minSdk 24, targetSdk 36, versionCode 102410400. Выполнены сборка, проверка подписи, разрешений, выравнивания ZIP, сегментов 135 ELF, 57 текстов лицензий и индекса. SHA-256 APK по [SBOM](docs/evidence/actions-14/components.cdx.json) — `3a6ec65258e9d3a35e20c0e03d1ebe10fa923c45e705f20555ab5af4fb420404`. Шаг выдачи APK пропущен. |
+| [Аудит ПК](docs/evidence/actions-14/desktop-audit.json) и [аудит APK](docs/evidence/actions-14/android-audit.json) | В каждом найдена одна уязвимость Pillow 13.0.0, CVE-2026-137940. Аудиты 8 и 17 пакетов совпали с №13, fix_versions пуст. Оба шага завершились ошибкой. |
+
+Команды `gh api` для runs/52708115655, jobs, logs и artifacts. Сверены SHA-256 всех трёх ZIP по digest в API, проверены содержимое JUnit и результаты обоих аудитов. Из JUnit перед сохранением удалено имя машины. В [журнале предупреждений](docs/BUILD_WARNINGS.md) разобраны повторные сообщения. У четырёх ELF в [описи](docs/LICENSE_REVIEW.md) хеши отличаются от №13. Код проверялся на разных SHA, побайтовая воспроизводимость одного SHA пока не установлена. Запуск на Android и официальная сессия Colab не выполнены.
+
 ## Нестандартные размеры · испытания на ПК · 30.12.2026
 
 Код `d1aafc1` в `feature/tz3`. В [протоколе геометрии](docs/ENCODER_GEOMETRY.md) и [измерениях](docs/evidence/geometry.json) зафиксированы результаты для ENC-02 и ADD-01. Обновлены README, CHANGELOG, RELEASE_NOTES, инструкция Galaxy A05s и трекер. 190 из 190 тестов прошли локально и в CI. На FFmpeg 6.1.1 и 7.1.5 совпали результаты 67 сценариев, на 7.1.5 пройдены ещё 18, включая входы около 8K. В комплекте для телефона 16 входов, проверенных пока только на ПК.

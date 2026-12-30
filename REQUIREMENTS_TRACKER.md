@@ -9,9 +9,9 @@
 | ID | Приоритет | Статус | Требование | Доказательства или контроль | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | CI-01 | P0 | VERIFIED | Устранить 19 ошибок Ruff в Python и notebook (04). | Ruff, QA-002…003 | После правок повторять генерацию и линтер |
-| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 163 теста без пропусков | Сохранять lock и контроль пропусков при обновлениях |
+| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 190 тестов без пропусков | Сохранять lock и контроль пропусков при обновлениях |
 | CI-03 | P0 | VERIFIED | Переписать сборку SQL в HistoryDatabase, проверить миграции и Bandit (05). | QA-006, QA-100, test_migration_preserves_v1_and_rolls_back | Проверено в SQLite на ПК. Обновление Android отдельно в REL-01 |
-| SEC-01 | P0 | BLOCKED | Проверить предупреждение ImageMath, закрыть выбор декодеров и ввести проверку зависимостей (06). | QA-007…008, [ПК](docs/evidence/actions-13/desktop-audit.json) и [APK](docs/evidence/actions-13/android-audit.json) №13 | KI-01. Нужна исправленная версия и повторный аудит |
+| SEC-01 | P0 | BLOCKED | Проверить предупреждение ImageMath, закрыть выбор декодеров и ввести проверку зависимостей (06). | QA-007…008, [ПК](docs/evidence/actions-14/desktop-audit.json) и [APK](docs/evidence/actions-14/android-audit.json) №14 | KI-01. Нужна исправленная версия и повторный аудит |
 | SEC-02 | P0 | IMPLEMENTED | Обновить реальный Android-рецепт Pillow, проверить ARM64-модули и их версии (07). | APK, SBOM, _imaging, _webp | KI-02. После чистой сборки проверить импорт на устройстве ARM64 |
 | AND-01 | P0 | BLOCKED | Открывать, обслуживать и уничтожать WebView в UI-потоке Android (08–09). | Компиляция Java, QA-014 | KI-02. Проверить Looper при создании и закрытии |
 | AND-02 | P0 | BLOCKED | Дождаться готовности сервера, восстановить экран после ошибки без второго сервера (08–09). | main.py, health, QA-013…022 | KI-02. Проверить холодный старт, ошибку и повтор на Android |
@@ -21,7 +21,7 @@
 | ENC-01 | P0 | VERIFIED | Отделить срок жизни выбранного видео от одной попытки обработки (18). | QA-052…054, QA-062, test_cancel_and_retry | Проверено в локальном API. Нативный выбор отдельно в SAF-01 |
 | ENC-02 | P0 | IN_PROGRESS | Исправить ориентацию, геометрию и проверку результата (20–21, 25). | QA-072…080, test_geometry, test_real_rotation, [нестандартные размеры](docs/ENCODER_GEOMETRY.md), [HEVC и поворот](docs/evidence/media-kit.json), [нагрузка](docs/evidence/encoder-stress.json) | KI-08. Проверить сложные источники, время и воспроизведение на Android |
 | DATA-01 | P0 | VERIFIED | Исключить удаление активных файлов, незавершённый результат и ложный успех (18–19, 25–26). | QA-059…063, QA-093…094, QA-099 | На ПК и в CI. Выполнение на ARM64 отдельно в MED-01 |
-| REL-01 | P0 | BLOCKED | Собрать ARM64 APK и доказать запуск, подпись, состав, разрешения и выравнивание (31–33). | QA-010…012, [подпись](docs/SIGNING.md), [135 ELF в CI №13](docs/evidence/actions-13/components.cdx.json) | KI-02, KI-09. Нужны устройство, успешный CI на SHA кандидата, подпись владельца и обновление |
+| REL-01 | P0 | BLOCKED | Собрать ARM64 APK и доказать запуск, подпись, состав, разрешения и выравнивание (31–33). | QA-010…012, [подпись](docs/SIGNING.md), [135 ELF в CI №14](docs/evidence/actions-14/components.cdx.json) | KI-02, KI-09. Нужны устройство, успешный CI на SHA кандидата, подпись владельца и обновление |
 | SAF-01 | P1 | BLOCKED | Корректный выбор одного видео и группы файлов, отмена и маршрутизация ответа (11). | Java-мост, QA-031, QA-039…046 | KI-02. Пройти системный диалог, отмену, поток без SIZE |
 | CODEC-01 | P1 | IMPLEMENTED | Реальные выходы MP3 и Ogg Opus, верный набор кодеков, диагностика (13–14). | QA-067…070, FFmpeg на ПК | KI-05. Подтвердить файлы и воспроизведение на Android |
 | CODEC-02 | P1 | IMPLEMENTED | Основной MP4 H.264/AAC на Android. Явный выбор запасного профиля (14, 21). | QA-071…073, QA-082, x264 в сборке | KI-05. Воспроизвести MP4 с AAC на ARM64 и явный резервный выбор |
@@ -44,7 +44,7 @@
 | --- | --- | --- | --- | --- | --- |
 | ADD-01 | P1 | IMPLEMENTED | Автоматический размер исходника и отдельный выбор результата | test_size_preview_matches_plan, test_new_resolution_real_output_and_colab, scripts.ui_check, scripts.ui_addendum, [проверки размеров](docs/ENCODER_GEOMETRY.md) | Подтвердить APK на устройстве и ручную сессию Colab |
 | ADD-02 | P1 | IMPLEMENTED | Боковая навигация и точные адреса GitHub и Telegram | scripts.ui_addendum, ProjectLinkTest.java, test_only_project_links_from_an_explicit_android_gesture | KI-02. Проверить внешние приложения, отсутствие обработчика, копирование и возврат на Android |
-| ADD-03 | P1 | IMPLEMENTED | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, scripts.ui_addendum, 46 карточек и 57 файлов в APK №13 | KI-02. Проверить чтение в WebView без сети, правовая проверка KI-03 |
+| ADD-03 | P1 | IMPLEMENTED | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, scripts.ui_addendum, 46 карточек и 57 файлов в APK №14 | KI-02. Проверить чтение в WebView без сети, правовая проверка KI-03 |
 | ADD-04 | P1 | IMPLEMENTED | Приветственное окно с запоминанием выбора | scripts.ui_addendum, повторный запуск, модель смены порта, отмена отключения | KI-02. Проверить SharedPreferences после перезапуска процесса |
 
 ## Планы §03 после стабилизации
@@ -69,7 +69,7 @@
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №13, 163 из 163 · [отчёт](docs/evidence/actions-13.xml) |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №14, 190 из 190 · [отчёт](docs/evidence/actions-14.xml) |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |
