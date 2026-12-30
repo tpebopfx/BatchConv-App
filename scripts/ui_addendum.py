@@ -173,6 +173,26 @@ def exercise(browser, url, tmp):
     page.set_viewport_size({"width": 390, "height": 790})
     page.evaluate("document.getElementById('encoder-mode').closest('.panel').scrollIntoView()")
     capture(page, "resolution")
+    for w, h, preset, output in (
+        (1306, 734, "720p", "1280 × 720"),
+        (734, 1306, "720p", "720 × 1280"),
+        (1367, 767, "source", "1366 × 766"),
+        (734, 734, "480p", "480 × 480"),
+        (4096, 2, "source", "4096 × 2"),
+    ):
+        clip = tmp / f"unusual-{w}-{h}.mkv"
+        media(clip, f"testsrc=s={w}x{h}:r=2:d=1", "-pix_fmt", "yuv444p", "-c:v", "ffv1", "-threads", "1")
+        get("#encoder-file-input").set_input_files(clip)
+        expect(get("#source-pixels")).to_have_text(f"{w} × {h}")
+        select = get("#encoder-resolution")
+        if h == 2:
+            expect(select.locator("option")).to_have_count(1)
+            expect(select).to_be_disabled()
+        else:
+            select.select_option(preset)
+        expect(get("#target-pixels")).to_have_text(output)
+        fits(page)
+    print("PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering")
     assert not errors, errors
     page.close()
     print(

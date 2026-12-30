@@ -61,16 +61,52 @@ def fit_even_dimensions(
     max_height: int,
     *,
     allow_upscale: bool = False,
+    aspect: Fraction | None = None,
 ) -> tuple[int, int]:
-    """Fit display-oriented dimensions inside a box without distorting aspect ratio."""
-    if min(width, height, max_width, max_height) <= 0:
+    """Fit yuv420p inside both bounds, keeping the original display aspect ratio."""
+    if min(width, height, max_width, max_height) < 2:
         raise EncoderError("invalid_dimensions")
-    scale = min(max_width / width, max_height / height)
     if not allow_upscale:
-        scale = min(1.0, scale)
-    out_width = max(2, round(width * scale / 2) * 2)
-    out_height = max(2, round(height * scale / 2) * 2)
-    return min(out_width, max_width - (max_width % 2)), min(out_height, max_height - (max_height % 2))
+        max_width, max_height = min(width, max_width), min(height, max_height)
+    # Round the bounds down first. Rounding the scaled output up can enlarge an odd source.
+    x, y = max_width // 2 * 2, max_height // 2 * 2
+    dar = aspect if aspect is not None else Fraction(width, height)
+    if dar <= 0:
+        raise EncoderError("invalid_dimensions")
+    portrait = dar < 1
+    if portrait:
+        x, y, dar = y, x, 1 / dar
+
+    # x is the long side. A one-pixel rounding error is at most 0.5% at 200 px.
+    # Below that, anchor on the short side and refit the long side for thin frames.
+    if x >= y * dar:
+        x = round(y * dar / 2) * 2
+    else:
+        ideal = x / dar
+        y = max(2, round(ideal / 2) * 2)
+        if y * dar > x * Fraction(201, 200) and y * dar - x > 1:
+            y -= 2
+            if y < 2:
+                raise EncoderError("invalid_dimensions")
+        if y < 200:
+            x = min(x, round(y * dar / 2) * 2)
+    return (y, x) if portrait else (x, y)
+
+
+def _display_aspect(video: dict) -> Fraction | None:
+    """Use original pixel aspect before rounding display dimensions to whole pixels."""
+    sar = video.get("sample_aspect_ratio")
+    if not sar or sar in {"1:1", "unknown", "N/A", "0:1", "0:0"}:
+        return None
+    if not video.get("width") or not video.get("height"):
+        return None
+    try:
+        ratio = Fraction(str(sar).replace(":", "/")) * video["width"] / video["height"]
+    except (ValueError, ZeroDivisionError):
+        return None
+    if ratio <= 0:
+        return None
+    return 1 / ratio if video.get("rotation") in (90, 270) else ratio
 
 
 def resolution_box(preset: str, width: int, height: int) -> tuple[int, int] | None:
@@ -95,12 +131,12 @@ def resolution_box(preset: str, width: int, height: int) -> tuple[int, int] | No
     return box_w, box_h
 
 
-def output_dimensions(preset: str, width: int, height: int) -> tuple[int, int]:
+def output_dimensions(
+    preset: str, width: int, height: int, *, aspect: Fraction | None = None
+) -> tuple[int, int]:
     """One geometry calculation for the UI preview, local plan and Colab."""
-    box = resolution_box(preset, width, height)
-    if box is None:
-        return width - width % 2, height - height % 2
-    return fit_even_dimensions(width, height, *box)
+    box = resolution_box(preset, width, height) or (width, height)
+    return fit_even_dimensions(width, height, *box, aspect=aspect)
 
 
 def resolution_choices(analysis: dict | None) -> dict[str, tuple[int, int]]:
@@ -110,8 +146,14 @@ def resolution_choices(analysis: dict | None) -> dict[str, tuple[int, int]]:
     if not width or not height or min(width, height) < 2:
         return {}
     choices = {}
+    aspect = _display_aspect(video)
     for preset in ("source", "1080p", "720p", "480p", "360p"):
-        size = output_dimensions(preset, width, height)
+        try:
+            size = output_dimensions(preset, width, height, aspect=aspect)
+        except EncoderError as exc:
+            if exc.code != "invalid_dimensions" or preset == "source":
+                raise
+            continue
         if size not in choices.values() and size[0] <= width and size[1] <= height:
             choices[preset] = size
     return choices
@@ -447,6 +489,8 @@ def analyze_video(path: Path, display_name: str, ffmpeg_path: str | None = None)
     video = _normalize_stream(video_streams[0])
     if not video.get("width") or not video.get("height"):
         raise EncoderError("video_dimensions_unknown")
+    if min(video["display_width"], video["display_height"]) < 2:
+        raise EncoderError("invalid_dimensions")
     fmt = payload.get("format") if isinstance(payload.get("format"), dict) else {}
     duration = _safe_float(fmt.get("duration"))
     if not duration:
@@ -777,8 +821,10 @@ def build_encoder_profile(
         video.get("display_width") or video.get("width"),
         video.get("display_height") or video.get("height"),
     )
-    if not width or not height or min(width, height) < 2 or video.get("rotation", 0) not in (0, 90, 180, 270):
+    if not width or not height or video.get("rotation", 0) not in (0, 90, 180, 270):
         raise EncoderError("video_dimensions_unknown")
+    if min(width, height) < 2:
+        raise EncoderError("invalid_dimensions")
     extension = Path(str(analysis.get("name") or "video.mp4")).suffix.lower()
     if extension not in VIDEO_EXTENSIONS:
         raise EncoderError("unsupported_video_format")
@@ -890,7 +936,9 @@ def build_encoder_profile(
     )
     if output_resolution not in RESOLUTION_PRESETS:
         raise EncoderError("invalid_resolution")
-    out_width, out_height = output_dimensions(output_resolution, int(width), int(height))
+    out_width, out_height = output_dimensions(
+        output_resolution, int(width), int(height), aspect=_display_aspect(video)
+    )
     if out_width > int(width) or out_height > int(height):
         raise EncoderError("upscale_not_allowed")
     scale_filter = []
