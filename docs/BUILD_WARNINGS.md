@@ -65,3 +65,7 @@
 В [журнале ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655/job/163124851879) для `d1aafc1` применены vbr-unsigned.patch и before_apk_assemble. Нет сообщений о сдвиге отрицательного числа и устаревшем присваивании namespace. У LAME снова 16 предупреждений Clang (10 absolute-value, 3 unused-const-variable, 2 array-parameter, 1 tautological-pointer-compare), у GNU Make 62 и 6. У Kivy 72 сообщения о директиве IF и два повторных объявления. Предупреждение об устаревших Java API сохраняется.
 
 При настройке libffi Clang отверг аргумент `-print-multi-os-directory` и сообщил об отсутствии входных файлов. Это произошло при проверке возможностей компилятора. Configure продолжил выбор компоновщика, libffi.so вошла в APK и прошла проверку сегментов. Сборка и инспекция APK завершены успешно. Остановил выдачу только аудит Pillow. Наличие библиотеки не подтверждает работу на устройстве.
+
+## Повторный прогон №15 · 30.12.2026
+
+[Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52763948713/job/163313300835) для `5bda275` снова содержит 16 предупреждений Clang для LAME (10 absolute-value, 3 unused-const-variable, 2 array-parameter, 1 tautological-pointer-compare), 62 и 6 сообщений GNU Make, 74 строки Kivy и сообщение об устаревшем Java API. Наблюдение по проверке возможностей компилятора libffi из №14 повторилось. Прежние сообщения о сдвиге отрицательного числа и конфигурации Gradle не появились. Пройдены сборка и все пять этапов инспекции APK. Отказ зафиксирован в аудите Python.

@@ -24,5 +24,6 @@
 | 2bd429f, 13c08e3 | Подпись и тесты. [№13](https://github.com/tpebopfx/BatchConv-App/actions/runs/52585012646) — 163/163, JVM, Chromium и ARM64 прошли. Аудиты Pillow блокируют выдачу |
 | 9a86cc6, 7ec9fdd | Сверка исходников, инструкции Galaxy A05s и Colab, образцы и проверка границы 500 МиБ |
 | d1aafc1, e6cc8dd | [Геометрия](ENCODER_GEOMETRY.md), 67 сценариев на двух FFmpeg, ещё 18 на 7.1.5, 16 образцов для телефона. [№14](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655) для d1aafc1 — 190/190, сборка и проверка APK прошли. Аудиты ПК и APK заблокированы KI-01 |
+| 5bda275, d54b839, abc85d2 | [ADD-05](FRAME_RATE.md), дробный FPS, сохранение меток и длинный тест. [№15](https://github.com/tpebopfx/BatchConv-App/actions/runs/52763948713) проверил код 5bda275. 224/224, сборка и инспекция APK успешны. Два аудита остановлены KI-01 |
 
 Основные ссылки для продолжения — [HANDOFF.md](../HANDOFF.md), [статус](../DEVELOPMENT_STATUS.md), [трекер требований](../REQUIREMENTS_TRACKER.md), [приёмка](ACCEPTANCE.md) и [реестр проблем](../KNOWN_ISSUES.md).
