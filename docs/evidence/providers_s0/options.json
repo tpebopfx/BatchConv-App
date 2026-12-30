@@ -1,0 +1,69 @@
+[
+  {
+    "options": "omitted",
+    "local": 202,
+    "v1": 200,
+    "v2": 200,
+    "terminal": "completed"
+  },
+  {
+    "options": "object",
+    "local": 202,
+    "v1": 200,
+    "v2": 200,
+    "terminal": "completed"
+  },
+  {
+    "options": "null",
+    "local": 202,
+    "v1": 400,
+    "v2": 400,
+    "terminal": "completed"
+  },
+  {
+    "options": "false",
+    "local": 202,
+    "v1": 400,
+    "v2": 400,
+    "terminal": "completed"
+  },
+  {
+    "options": "zero",
+    "local": 202,
+    "v1": 400,
+    "v2": 400,
+    "terminal": "completed"
+  },
+  {
+    "options": "empty string",
+    "local": 202,
+    "v1": 400,
+    "v2": 400,
+    "terminal": "completed"
+  },
+  {
+    "options": "empty array",
+    "local": 202,
+    "v1": 400,
+    "v2": 400,
+    "terminal": "completed"
+  },
+  {
+    "options": "nonempty array",
+    "local": 400,
+    "v1": 400,
+    "v2": 400
+  },
+  {
+    "options": "unknown key",
+    "local": 400,
+    "v1": 400,
+    "v2": 400
+  },
+  {
+    "options": "invalid fps type",
+    "local": 400,
+    "v1": 400,
+    "v2": 400
+  }
+]

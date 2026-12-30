@@ -1,5 +1,7 @@
 # Устройство BatchConv
 
+[Карта существующих зависимостей и планируемых интерфейсов](docs/EXECUTION_PROVIDERS.md) дополняет схему ниже. На снимке S0 Local выполняет задания, а Colab только готовит ручную передачу. Этапы изменений и порядок восстановления приведены в [плане миграции](docs/MIGRATION.md).
+
 ```mermaid
 flowchart TD
     A["Android · Kivy + WebView"] --> B["ui/index.html · app.js"]

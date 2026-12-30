@@ -1,0 +1,526 @@
+{
+  "api": {
+    "DELETE /api/history/terminal": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "DELETE /api/imports/<import_id>": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/archives/<archive_id>/result": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/dev-config": {
+      "code": 200,
+      "fields": [
+        "token"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/encoder/capabilities": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/encoder/notebook": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/formats": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/handoffs/colab/notebook": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/health": {
+      "code": 200,
+      "fields": [
+        "app_version",
+        "instance",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/history": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/jobs/<job_id>": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "GET /api/jobs/<job_id>/result": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/archives": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/encoder/analyze": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/encoder/analyze/import": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/encoder/colab-manifest": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/encoder/jobs": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/handoffs/colab": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/jobs": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/jobs/<job_id>/control": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "POST /api/jobs/import": {
+      "code": 401,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    }
+  },
+  "input_image_sha256": "7cbbab56cc332fe759bf458f200eb16c496ddb346be55a707cc41faccf173cbc",
+  "jpeg_sha256": "83a1bfda83112794f826893489a6a8d85e1e2b5d8e4a6b9548dd154180eb01ef",
+  "median": {
+    "encode_s": 3.4714842360008333,
+    "fps": 16.70755102342515,
+    "image_ms": 52.334004001750145,
+    "max_child_maxrss_kib": 351764,
+    "python_maxrss_kib": 54304,
+    "remaining_bytes": 2785968,
+    "startup_ms": 1108.3759310022288
+  },
+  "python_socket_events": 0,
+  "responses": {
+    "analysis": {
+      "code": 200,
+      "fields": [
+        "analysis",
+        "input_id",
+        "original_name",
+        "resolutions",
+        "size_bytes"
+      ],
+      "mime": "application/json"
+    },
+    "analysis-import": {
+      "code": 200,
+      "fields": [
+        "analysis",
+        "input_id",
+        "original_name",
+        "resolutions",
+        "size_bytes"
+      ],
+      "mime": "application/json"
+    },
+    "archive": {
+      "code": 201,
+      "fields": [
+        "archive_id",
+        "output_name",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "capabilities": {
+      "code": 200,
+      "fields": [
+        "audio_encoders",
+        "cloud_providers",
+        "compute_providers",
+        "ffmpeg_version",
+        "ffprobe_available",
+        "filters",
+        "hardware_acceleration",
+        "local_available",
+        "max_input_bytes",
+        "profiles",
+        "target_size_max_bytes",
+        "video_encoders"
+      ],
+      "mime": "application/json"
+    },
+    "clear": {
+      "code": 200,
+      "fields": [
+        "deleted",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "conflict": {
+      "code": 409,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "convert": {
+      "code": 202,
+      "fields": [
+        "job_id",
+        "original_name",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "convert-import": {
+      "code": 202,
+      "fields": [
+        "job_id",
+        "original_name",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "encoder": {
+      "code": 202,
+      "fields": [
+        "job_id",
+        "original_name",
+        "output_name",
+        "plan",
+        "profile_id",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "formats": {
+      "code": 200,
+      "fields": [
+        "app_version",
+        "ffmpeg_available",
+        "ffmpeg_input_demuxers",
+        "groups",
+        "max_batch_files",
+        "max_file_bytes",
+        "portable",
+        "profiles",
+        "runtime"
+      ],
+      "mime": "application/json"
+    },
+    "gone": {
+      "code": 404,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "handoff-v1": {
+      "code": 200,
+      "fields": [
+        "handoff_mode",
+        "manifest",
+        "notebook_sha256",
+        "notebook_url",
+        "notice"
+      ],
+      "mime": "application/json"
+    },
+    "handoff-v2": {
+      "code": 200,
+      "fields": [
+        "handoff_id",
+        "instructions",
+        "manifest",
+        "notebook_sha256",
+        "schema_version"
+      ],
+      "mime": "application/json"
+    },
+    "history": {
+      "code": 200,
+      "fields": [
+        "items",
+        "next_cursor"
+      ],
+      "mime": "application/json"
+    },
+    "image-result": {
+      "code": 200,
+      "mime": "image/jpeg"
+    },
+    "image-status": {
+      "code": 200,
+      "fields": [
+        "can_cancel",
+        "can_pause",
+        "can_resume",
+        "created_at",
+        "elapsed_seconds",
+        "error_code",
+        "error_message",
+        "eta_seconds",
+        "job_id",
+        "job_type",
+        "original_name",
+        "output_bytes",
+        "output_name",
+        "profile_id",
+        "progress",
+        "provider",
+        "result_metadata",
+        "stage",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "imported-result": {
+      "code": 200,
+      "mime": "image/jpeg"
+    },
+    "imported-status": {
+      "code": 200,
+      "fields": [
+        "can_cancel",
+        "can_pause",
+        "can_resume",
+        "created_at",
+        "elapsed_seconds",
+        "error_code",
+        "error_message",
+        "eta_seconds",
+        "job_id",
+        "job_type",
+        "original_name",
+        "output_bytes",
+        "output_name",
+        "profile_id",
+        "progress",
+        "provider",
+        "result_metadata",
+        "stage",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "release": {
+      "code": 200,
+      "fields": [
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "retry": {
+      "code": 202,
+      "fields": [
+        "job_id",
+        "original_name",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "terminal-control": {
+      "code": 409,
+      "fields": [
+        "error"
+      ],
+      "mime": "application/json"
+    },
+    "v1": {
+      "code": 200,
+      "fields": [
+        "cells",
+        "metadata",
+        "nbformat",
+        "nbformat_minor"
+      ],
+      "mime": "application/x-ipynb+json"
+    },
+    "v2": {
+      "code": 200,
+      "fields": [
+        "cells",
+        "metadata",
+        "nbformat",
+        "nbformat_minor"
+      ],
+      "mime": "application/x-ipynb+json"
+    },
+    "video-result": {
+      "code": 200,
+      "mime": "video/mp4"
+    },
+    "video-status": {
+      "code": 200,
+      "fields": [
+        "can_cancel",
+        "can_pause",
+        "can_resume",
+        "created_at",
+        "elapsed_seconds",
+        "error_code",
+        "error_message",
+        "eta_seconds",
+        "job_id",
+        "job_type",
+        "original_name",
+        "output_bytes",
+        "output_name",
+        "profile_id",
+        "progress",
+        "provider",
+        "result_metadata",
+        "stage",
+        "status"
+      ],
+      "mime": "application/json"
+    },
+    "zip": {
+      "code": 200,
+      "mime": "application/zip"
+    }
+  },
+  "samples": [
+    {
+      "metrics": {
+        "encode_s": 5.481613031999586,
+        "fps": 10.580827150953178,
+        "image_ms": 60.33401800232241,
+        "max_child_maxrss_kib": 351692,
+        "python_maxrss_kib": 54492,
+        "remaining_bytes": 2785968,
+        "startup_ms": 1324.5367829986208
+      },
+      "output_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a"
+    },
+    {
+      "metrics": {
+        "encode_s": 3.4714842360008333,
+        "fps": 16.70755102342515,
+        "image_ms": 29.224279001937248,
+        "max_child_maxrss_kib": 351764,
+        "python_maxrss_kib": 54188,
+        "remaining_bytes": 2785968,
+        "startup_ms": 1108.3759310022288
+      },
+      "output_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a"
+    },
+    {
+      "metrics": {
+        "encode_s": 1.9158505680024973,
+        "fps": 30.273759847811053,
+        "image_ms": 31.981888998416252,
+        "max_child_maxrss_kib": 353860,
+        "python_maxrss_kib": 53944,
+        "remaining_bytes": 2785968,
+        "startup_ms": 673.1256339990068
+      },
+      "output_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a"
+    },
+    {
+      "metrics": {
+        "encode_s": 3.3149130060010066,
+        "fps": 17.496688418369427,
+        "image_ms": 169.65556200011633,
+        "max_child_maxrss_kib": 351920,
+        "python_maxrss_kib": 54316,
+        "remaining_bytes": 2785968,
+        "startup_ms": 1210.0988829988637
+      },
+      "output_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a"
+    },
+    {
+      "metrics": {
+        "encode_s": 5.157539716001338,
+        "fps": 11.245672005210974,
+        "image_ms": 52.334004001750145,
+        "max_child_maxrss_kib": 351764,
+        "python_maxrss_kib": 54304,
+        "remaining_bytes": 2785968,
+        "startup_ms": 780.1285310015373
+      },
+      "output_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a"
+    }
+  ],
+  "source": {
+    "fps": "2877/100",
+    "height": 734,
+    "packets": 58,
+    "streams": 2,
+    "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+    "width": 1306
+  },
+  "source_sha256": "3d4157b22a51fc085b40c2984a4b946100230b60a2c0e5f10b489f5bd03d69bf",
+  "video": {
+    "fps": "2877/100",
+    "height": 720,
+    "packets": 58,
+    "streams": 2,
+    "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+    "width": 1280
+  }
+}
