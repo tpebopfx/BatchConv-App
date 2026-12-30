@@ -19,7 +19,7 @@
 | MED-01 | P0 | BLOCKED | Подтвердить запуск FFmpeg и измерить реальные возможности каждого профиля в APK (12–14). | ELF и SBOM, QA-067…071 на ПК | KI-05. Записать диагностику кодеков из самого APK |
 | MED-02 | P0 | BLOCKED | Проверить лицензионные флаги и обновление FFmpeg до распространения APK (12). | QA-012, recipes/ffmpeg, LICENSES | KI-03. Получить заключение по правам и соответствующим исходникам |
 | ENC-01 | P0 | VERIFIED | Отделить срок жизни выбранного видео от одной попытки обработки (18). | QA-052…054, QA-062, test_cancel_and_retry | Проверено в локальном API. Нативный выбор отдельно в SAF-01 |
-| ENC-02 | P0 | IN_PROGRESS | Исправить ориентацию, геометрию и проверку результата (20–21, 25). | QA-072…080, test_geometry, test_real_rotation, [HEVC и поворот](docs/evidence/media-kit.json), [нагрузка](docs/evidence/encoder-stress.json) | KI-08. Проверить сложные источники, время и воспроизведение на Android |
+| ENC-02 | P0 | IN_PROGRESS | Исправить ориентацию, геометрию и проверку результата (20–21, 25). | QA-072…080, test_geometry, test_real_rotation, [нестандартные размеры](docs/ENCODER_GEOMETRY.md), [HEVC и поворот](docs/evidence/media-kit.json), [нагрузка](docs/evidence/encoder-stress.json) | KI-08. Проверить сложные источники, время и воспроизведение на Android |
 | DATA-01 | P0 | VERIFIED | Исключить удаление активных файлов, незавершённый результат и ложный успех (18–19, 25–26). | QA-059…063, QA-093…094, QA-099 | На ПК и в CI. Выполнение на ARM64 отдельно в MED-01 |
 | REL-01 | P0 | BLOCKED | Собрать ARM64 APK и доказать запуск, подпись, состав, разрешения и выравнивание (31–33). | QA-010…012, [подпись](docs/SIGNING.md), [135 ELF в CI №13](docs/evidence/actions-13/components.cdx.json) | KI-02, KI-09. Нужны устройство, успешный CI на SHA кандидата, подпись владельца и обновление |
 | SAF-01 | P1 | BLOCKED | Корректный выбор одного видео и группы файлов, отмена и маршрутизация ответа (11). | Java-мост, QA-031, QA-039…046 | KI-02. Пройти системный диалог, отмену, поток без SIZE |
@@ -42,7 +42,7 @@
 
 | ID | Приоритет | Статус | Требование | Проверки | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
-| ADD-01 | P1 | IMPLEMENTED | Автоматический размер исходника и отдельный выбор результата | test_size_preview_matches_plan, test_new_resolution_real_output_and_colab, scripts.ui_check | Подтвердить APK на устройстве и ручную сессию Colab |
+| ADD-01 | P1 | IMPLEMENTED | Автоматический размер исходника и отдельный выбор результата | test_size_preview_matches_plan, test_new_resolution_real_output_and_colab, scripts.ui_check, scripts.ui_addendum, [проверки размеров](docs/ENCODER_GEOMETRY.md) | Подтвердить APK на устройстве и ручную сессию Colab |
 | ADD-02 | P1 | IMPLEMENTED | Боковая навигация и точные адреса GitHub и Telegram | scripts.ui_addendum, ProjectLinkTest.java, test_only_project_links_from_an_explicit_android_gesture | KI-02. Проверить внешние приложения, отсутствие обработчика, копирование и возврат на Android |
 | ADD-03 | P1 | IMPLEMENTED | Офлайн-каталог лицензий и раздел о проекте | test_all_notices_available_offline, scripts.ui_addendum, 46 карточек и 57 файлов в APK №13 | KI-02. Проверить чтение в WebView без сети, правовая проверка KI-03 |
 | ADD-04 | P1 | IMPLEMENTED | Приветственное окно с запоминанием выбора | scripts.ui_addendum, повторный запуск, модель смены порта, отмена отключения | KI-02. Проверить SharedPreferences после перезапуска процесса |
