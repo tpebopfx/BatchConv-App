@@ -203,3 +203,143 @@ def test_target_size_worker_does_not_reserve_audio_bitrate_for_silent_video(tmp_
     result = run_encoder(manifest, source, tmp_path / "out")
     assert result["output_bytes"] > 0
     assert result["output"].get("codec")
+
+
+def test_provider_and_worker_reject_the_same_invalid_v1_documents(tmp_path):
+    from copy import deepcopy
+
+    from batchconv.compute import ColabNotebookProvider
+
+    source = tmp_path / "клип.mp4"
+    source.write_bytes(b"synthetic manifest fixture")
+    original = make_manifest(source)
+    provider = ColabNotebookProvider()
+
+    def reject(doc):
+        with pytest.raises(ValueError):
+            provider.build_handoff(doc)
+        with pytest.raises(WorkerError):
+            validate_manifest(doc, source)
+
+    for name in (None, "options", "source", "job", "plan"):
+        section = original[name] if name else original
+        for key in [*section, "unknown"]:
+            doc = deepcopy(original)
+            dst = doc[name] if name else doc
+            if key == "unknown":
+                dst[key] = True
+            else:
+                del dst[key]
+            reject(doc)
+
+    for key, bad in (
+        ("schema_version", True),
+        ("schema_version", 1.0),
+        ("provider", "other"),
+        ("created_by", "other"),
+        ("notebook_url", "https://example.org/"),
+        ("source.name", "../clip.mp4"),
+        ("source.size_bytes", True),
+        ("source.size_bytes", 524288001),
+        ("source.size_bytes", str(source.stat().st_size)),
+        ("job.type", []),
+        ("job.output_extension", "avi"),
+        ("options", None),
+        ("options", []),
+        ("options", 0),
+        ("options", False),
+        ("options", ""),
+        ("options.fps", []),
+        ("options.fps", 30.0),
+        ("options.resolution", {}),
+        ("options.audio_bitrate", float("nan")),
+        ("options.fps", float("inf")),
+        ("plan.lossless", 0),
+        ("plan.warnings", ["x" * 501]),
+        ("plan.warnings", [False]),
+    ):
+        doc = deepcopy(original)
+        group, _, field = key.rpartition(".")
+        (doc[group] if group else doc)[field] = bad
+        reject(doc)
+    rebuilt = provider.build_handoff(original)
+    assert rebuilt["plan"] != original["plan"]
+    assert rebuilt["options"] == validate_manifest(original, source)["options"]
+
+
+def test_v2_matches_identical_bytes_with_different_extensions_in_both_orders(tmp_path):
+    import zipfile
+
+    from PIL import Image
+
+    from batchconv.handoff import batch, converter_item, describe_source
+    from colab.encoder_worker import run_batch
+
+    first, second = tmp_path / "one.jpg", tmp_path / "two.jpeg"
+    Image.new("RGB", (17, 19), "blue").save(first)
+    second.write_bytes(first.read_bytes())
+    items = []
+    for path in (first, second):
+        with path.open("rb") as stream:
+            items.append(converter_item(describe_source(path.name, stream), "image_to_png"))
+    manifest = batch(items, "ru")
+    for order in ([first, second], [second, first], [first]):
+        report = run_batch(manifest, order, tmp_path / "results")
+        rows = report["items"]
+        assert rows[0]["status"] == "completed"
+        if len(order) == 1:
+            assert rows[1]["error"] == "source_checksum_mismatch"
+        else:
+            assert rows[1]["status"] == "completed"
+            assert rows[0]["output_path"] != rows[1]["output_path"]
+            with zipfile.ZipFile(report["zip"]) as archive:
+                assert archive.testzip() is None and len(set(archive.namelist())) == 2
+            for item in rows:
+                with Image.open(item["output_path"]) as image:
+                    image.load()
+                    assert image.format == "PNG" and image.size == (17, 19)
+
+
+def test_v2_rejects_non_integer_numbers_before_selecting_sources():
+    from copy import deepcopy
+
+    from batchconv.handoff import batch, encoder_item
+    from colab.encoder_worker import check_schema
+
+    source = {"name": "clip.mp4", "size_bytes": 17, "sha256": "f" * 64}
+    item = encoder_item(source, "encoder_compress_target", {"fps": 30, "target_size_bytes": 2000000})
+    manifest = batch([item], "en")
+    check_schema(manifest, 2)
+    for group, field in (
+        ("source", "size_bytes"),
+        ("options", "fps"),
+        ("options", "target_size_bytes"),
+        ("options", "audio_bitrate"),
+    ):
+        malformed = deepcopy(manifest)
+        values = malformed["items"][0][group]
+        values[field] = float(values[field])
+        with pytest.raises(WorkerError):
+            check_schema(malformed, 2)
+
+
+def test_v1_all_modes_roundtrip_provider_and_worker(tmp_path):
+    from batchconv.compute import ColabNotebookProvider
+    from batchconv.encoder import build_colab_manifest
+
+    source = tmp_path / "ролик [4] 🎬.mp4"
+    source.write_bytes(b"synthetic clip metadata")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    for mode in (
+        "encoder_compatibility",
+        "encoder_compress_quality",
+        "encoder_compress_target",
+        "encoder_lossless",
+        "encoder_remux",
+    ):
+        options = {"target_size_bytes": 1000000} if mode == "encoder_compress_target" else {}
+        doc = build_colab_manifest(source.name, source.stat().st_size, mode, options, digest)
+        assert ColabNotebookProvider().build_handoff(doc) == doc
+        parsed = validate_manifest(doc, source)
+        assert parsed["options"] == doc["options"]
+        assert parsed["job_type"] == mode

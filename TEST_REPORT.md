@@ -1,5 +1,14 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Этап C · KI-16 и KI-17 · 30.12.2026
+
+Снимок `git archive --format=tar b2d6a5d1664df0ef1a7fdc371d772513965af7b3` до изменений — SHA-256 `0be382f54af06f7d1a480fb1dcea5f456d4419b24a3e24970a22ea64095db335`. Диагностика проводится на синтетических входах. Сеть для передачи медиа не используется.
+
+- На прежнем коде пять тестов KI-16 воспроизвели неверные ответы, шестой для KI-17 подтвердил зависимость результата от порядка JPEG. На b4fcf2d для вариантов provider со списком и объектом воспроизведён HTTP 500, после исправления — JSON с invalid_provider и 415, как для неизвестной строки. Дубли ключей дают 400. Не запускаются задания после отказа.
+- Промежуточная проверка поймала изменение кода ошибки для 0.0 с invalid_encoder_options на invalid_request. Оставили проверку конечных чисел конкретным полям, сохранили отказ для нечисловых значений и бесконечностей. При генерации Ruff обнаружил импорт в середине ячейки. Импорт перенесён в начало, блокнот пересобран.
+- `python scripts/generate.py` и `ruff check .` прошли. `python -m pytest -q tests/test_api.py tests/test_colab_worker.py tests/test_tz3.py -k 'invalid_provider_never or ambiguous_or_excessive or json_request_limits or batch_json_rejects or provider_and_worker or options_errors or omitted_options or notebook_replay or manifest or v2 or api_ or v1_all_modes or job_documents'` — 27 прошли, 79 вне выборки. Проверены границы 64/256 КиБ, авторизация до чтения тела, обе схемы, пять режимов v1, неверные поля и типы, два порядка JPEG, отсутствие одного файла, содержимое ZIP. Исполнены ячейки блокнота с локальной имитацией загрузки.
+- Итоги полной регрессии и CI фиксируются отдельно по проверенному SHA.
+
 ## Этап C · KI-15 · 30.12.2026
 
 Ветка `feature/tz3`. Исходный снимок `git archive --format=tar b4fcf2da2bad5e4106a503a3817500799197f983` имеет SHA-256 `18426c91ca335d2f8d07eae9bbc4877fe05a045b408879d7e329dfea36abbfce`. Базовые `python -m pip check`, `python scripts/check_progress.py` и `python docs/evidence/providers_s0/check_matrix.py` прошли.

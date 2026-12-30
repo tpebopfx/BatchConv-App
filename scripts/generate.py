@@ -9,7 +9,7 @@ if messages["ru"].keys() != messages["en"].keys():
     raise ValueError("Divergent message catalogs")
 files = {
     f"batchconv/{name}.py": (root / f"batchconv/{name}.py").read_text()
-    for name in ["__init__", "formats", "verification", "converters", "encoder", "handoff"]
+    for name in ["__init__", "formats", "verification", "converters", "encoder", "handoff", "json_input"]
 }
 files["batchconv_encoder_worker.py"] = (root / "colab/encoder_worker.py").read_text()
 for path in sorted((root / "colab").glob("*.schema.json")):
@@ -77,7 +77,10 @@ spec.loader.exec_module(worker)
         cell(
             "code",
             "run",
-            """def upload():
+            """from batchconv.json_input import MANIFEST_BYTES, read_object
+
+
+def upload():
     destination = Path(tempfile.mkdtemp(dir=root))
     old = Path.cwd()
     try:
@@ -90,9 +93,9 @@ spec.loader.exec_module(worker)
 
 print("Манифест / JSON manifest")
 documents = upload()
-if len(documents) != 1 or documents[0].stat().st_size > 262144:
+if len(documents) != 1 or documents[0].stat().st_size > MANIFEST_BYTES:
     raise ValueError("Нужен один JSON / Select one JSON")
-manifest = json.loads(documents[0].read_text(encoding="utf-8"))
+manifest = read_object(documents[0].read_bytes(), MANIFEST_BYTES)
 version = manifest.get("schema_version")
 if version not in (1, 2):
     raise ValueError("Проверь версию / Check version")

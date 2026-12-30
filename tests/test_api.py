@@ -250,3 +250,27 @@ def test_colab_manifest_binds_the_exact_imported_video_with_sha256(tmp_path):
         assert "source.bin" not in json.dumps(manifest)
     finally:
         manager.close()
+
+
+def test_job_documents_limit_utf8_bytes_and_nesting():
+    from batchconv.json_input import read_object
+
+    text = '{"name":"видео 🦊.mp4"}'
+    size = len(text.encode("utf-8"))
+    assert read_object(text, size) == read_object(text.encode(), size) == {"name": "видео 🦊.mp4"}
+    for content in (text, text.encode()):
+        with pytest.raises(ValueError, match="document_too_large"):
+            read_object(content, size - 1)
+    for bad in (
+        '{"a":1,"\\u0061":2}',
+        '{"a":{"x":0,"x":1}}',
+        '{"a":' + "[" * 13 + "]" * 13 + "}",
+        '{"a":' + "[" * 2000 + "]" * 2000 + "}",
+        '{"\\ud800":0}',
+        '{"n":1e9999}',
+        '{"n":NaN}',
+        "[]",
+        "null",
+    ):
+        with pytest.raises(ValueError):
+            read_object(bad, 8192)

@@ -1536,3 +1536,80 @@ def test_real_10bit_hdr_to_sdr(tmp_path, registry, transfer, monkeypatch):
     monkeypatch.setattr("batchconv.encoder.detect_encoder_filters", lambda _: set())
     with pytest.raises(EncoderError, match="hdr_tonemap_unavailable"):
         build_encoder_profile(registry, v, "encoder_compatibility", {"hdr_to_sdr": True})
+
+
+def test_invalid_provider_never_causes_server_error(client, video):
+    body = select(client, video)
+    native = {"import_id": body["input_id"], "original_name": video.name}
+    for bad in ([], {}, None, False, "unknown"):
+        result = client.post("/api/encoder/analyze/import", json={**native, "provider": bad})
+        assert result.status_code == 415 and result.json["error"] == "invalid_provider"
+    assert client.post("/api/encoder/analyze/import", json=native).status_code == 200
+
+
+def test_ambiguous_or_excessive_requests_never_start_work(client, video, monkeypatch):
+    body = select(client, video)
+    manager = client.application.extensions["batchconv_manager"]
+    monkeypatch.setattr(manager, "enqueue", lambda *a, **kw: pytest.fail("unexpected enqueue"))
+    prefix = json.dumps({k: v for k, v in body.items() if k != "options"})[:-1] + ","
+    invalid = (
+        '"options":{"fps":24,"fps":25}',
+        '"options":null,"options":{}',
+        '"options":{"fps":1e400}',
+        '"options":{"fps":NaN}',
+        '"options":{"fps":Infinity}',
+        '"options":{"fps":-Infinity}',
+        '"options":{"fps":30.0}',
+        '"options":{"fps":' + "9" * 1000 + "}",
+        '"options":' + "[" * 1200 + "]" * 1200,
+        '"options":{"quality_preset":"\\ud800"}',
+        '"unknown":true',
+    )
+    for suffix in invalid:
+        for url in ("/api/encoder/jobs", "/api/encoder/colab-manifest"):
+            result = client.post(url, data=prefix + suffix + "}", content_type="application/json")
+            assert result.status_code == 400 and result.is_json, suffix[:50]
+    invalid_fields = (
+        {"allow_mpeg4": 1}, {"original_name": [video.name]}, {"client_request_id": False},
+        {"import_id": "a" * 32},
+    )
+    for fields in invalid_fields:
+        result = client.post("/api/encoder/jobs", json={**body, **fields})
+        assert result.status_code == 400
+    key = body["input_id"]
+    assert not manager.imports.entries[key].holders
+    assert manager.imports.path(key).read_bytes() == video.read_bytes()
+    assert not client.application.extensions["batchconv_database"].list_jobs()
+
+
+def test_json_request_limits_and_authorization(client, video):
+    body = select(client, video)
+    url = "/api/encoder/colab-manifest"
+    raw = json.dumps(body).encode().ljust(64 * 1024)
+    opts = {"content_type": "application/json"}
+    assert client.post(url, data=raw, **opts).status_code == 200
+    assert client.post(url, data=raw + b" ", **opts).status_code == 413
+    assert client.post(url, data=raw, content_type="text/plain").status_code == 400
+    assert client.post(url, data=b'{"a":"\xff"}', **opts).status_code == 400
+    assert client.post(url, data=raw + b" ", headers={"X-App-Token": "bad"}, **opts).status_code == 401
+    assert client.post("/api/archives", json={"job_ids": ["a" * 32], "extra": None}).status_code == 400
+    assert client.post("/api/jobs/unknown/control", json={"action": "pause", "extra": 0}).status_code == 400
+
+
+def test_batch_json_rejects_duplicate_fields_and_bad_types(client, video):
+    uri = "/api/handoffs/colab"
+    for item in (
+        '"job_type":"encoder_lossless","job_type":"encoder_compatibility"',
+        '"job_type":"encoder_compatibility","options":{"fps":24,"fps":25}',
+        '"job_type":"encoder_compatibility","import_id":[]',
+        '"job_type":"encoder_compatibility","name":false',
+    ):
+        metadata = '{"locale":"en","items":[{' + item + '}]}'
+        with video.open("rb") as source:
+            result = client.post(uri, data={"request": metadata, "0": (source, video.name)})
+        assert result.status_code == 400 and result.json["error"] == "invalid_manifest"
+    valid = '{"locale":"en","items":[{"job_type":"encoder_compatibility"}]}'
+    for size, status in [(256 * 1024, 200), (256 * 1024 + 1, 400)]:
+        with video.open("rb") as source:
+            result = client.post(uri, data={"request": valid.ljust(size), "0": (source, video.name)})
+        assert result.status_code == status

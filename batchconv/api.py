@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import logging
 import mimetypes
 import queue
@@ -14,7 +13,7 @@ from functools import wraps
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from flask import Flask, jsonify, make_response, request, send_file, send_from_directory
+from flask import Flask, g, jsonify, make_response, request, send_file, send_from_directory
 from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -33,7 +32,8 @@ from .encoder import (
 from .formats import FormatRegistry
 from .handoff import PROFILES, batch, converter_item, describe_source, encoder_item
 from .jobs import JobManager, path_is_inside, resource_error, safe_display_name
-from .requests import Attempts
+from .json_input import MANIFEST_BYTES, read_object
+from .requests import Attempts, control_payload
 from .settings import Settings
 
 IMAGE_EXT_FORMATS = {
@@ -213,12 +213,17 @@ def create_app(
             ok, error = require_token()
             if not ok:
                 return jsonify(error=error), 401 if error == "unauthorized" else 403
+        if request.method == "POST":
+            try:
+                g.control_payload = control_payload()
+            except ValueError:
+                return jsonify(error="invalid_request"), 400
         return None
 
     def with_import(fn):
         @wraps(fn)
         def leased():
-            data = request.get_json(silent=True)
+            data = g.control_payload
             if not isinstance(data, dict):
                 return jsonify(error="invalid_request"), 400
             key = data.get("input_id") or data.get("import_id")
@@ -387,7 +392,7 @@ def create_app(
             if not _valid_media_signature(source_path, Path(original_name).suffix.lower()):
                 raise EncoderError("invalid_media_file")
             provider = request.form.get("provider", "local")
-            if provider not in {"local", "colab_notebook"}:
+            if provider not in ("local", "colab_notebook"):
                 raise EncoderError("invalid_provider")
             try:
                 analysis = (
@@ -427,12 +432,12 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict) or not isinstance(payload.get("original_name"), str):
             return jsonify(error="invalid_request"), 400
         try:
             provider = payload.get("provider", "local")
-            if provider not in {"local", "colab_notebook"}:
+            if provider not in ("local", "colab_notebook"):
                 raise EncoderError("invalid_provider")
             source, original_name, size, analysis = _encoder_input(
                 payload.get("import_id"), payload["original_name"], analyze=(provider == "local")
@@ -456,7 +461,7 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
         try:
@@ -499,7 +504,10 @@ def create_app(
     @app.post("/api/handoffs/colab")
     def prepare_batch():
         try:
-            data = json.loads(request.form.get("request", "{}"))
+            documents = request.form.getlist("request")
+            if len(documents) != 1:
+                raise ValueError
+            data = read_object(documents[0], MANIFEST_BYTES)
             if (
                 not isinstance(data, dict)
                 or set(data) != {"items", "locale"}
@@ -512,6 +520,8 @@ def create_app(
                 if (
                     not isinstance(item, dict)
                     or set(item) - {"profile_id", "import_id", "name", "job_type", "options"}
+                    or ("name" in item and not isinstance(item["name"], str))
+                    or (item.get("import_id") is not None and not isinstance(item["import_id"], str))
                     or (
                         "job_type" in item and ("profile_id" in item or not isinstance(item["job_type"], str))
                     )
@@ -573,7 +583,7 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict) or not isinstance(payload.get("options", {}), dict):
             return jsonify(error="invalid_request"), 400
         try:
@@ -689,7 +699,7 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
         import_id = payload.get("import_id")
@@ -777,7 +787,7 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
         action = payload.get("action")
@@ -824,7 +834,7 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = request.get_json(silent=True)
+        payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
         job_ids = payload.get("job_ids")

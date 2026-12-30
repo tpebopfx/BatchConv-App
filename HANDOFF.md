@@ -1,5 +1,13 @@
 # Передача работы
 
+## Этап C · контрольная точка KI-16 и KI-17 · 30.12.2026
+
+**В работе до итогов регрессии.** Только исправления в `feature/tz3` по решению владельца. Последний завершённый локальный прогон — `b2d6a5d1664df0ef1a7fdc371d772513965af7b3` с 226 тестами. Коммит текущего кода найти через `git log -1 --diff-filter=A --format=%H -- batchconv/json_input.py`. Основная ветка, S1 и будущие функции вне объёма.
+
+Изменены batchconv/api.py, requests.py, json_input.py, handoff.py и compute/colab_handoff.py, colab/encoder_worker.py, scripts/generate.py, сгенерированный IPYNB, tests/test_api.py, test_tz3.py и test_colab_worker.py. Документы — HANDOFF, DEVELOPMENT_STATUS, TEST_REPORT, KNOWN_ISSUES, CHANGELOG, docs/REMOTE_QA. Все 27 целевых проверок прошли, включая разбор JSON, оба формата манифестов и повтор ячеек блокнота. Команды в [TEST_REPORT](TEST_REPORT.md).
+
+Перед следующей правкой сверить точный SHA с Android CI и результатами полного pytest и Chromium. Проверить отчёты, обновить документацию. [KI-01](KNOWN_ISSUES.md) блокирует выпуск. По-прежнему необходимы реальное устройство и официальный Colab.
+
 ## Этап C · исправление KI-15 · 30.12.2026
 
 **Граница работы уточнена владельцем.** Только исправления в `feature/tz3`. S1 и новые ветки отложены. Не начинать будущие функции, не менять main, не публиковать релиз.

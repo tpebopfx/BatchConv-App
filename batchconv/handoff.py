@@ -68,3 +68,50 @@ def batch(items, locale):
         items=items,
         delivery={"zip_completed": True},
     )
+
+
+def checked_encoder_manifest(manifest):
+    """Rebuild a complete v1 document without trusting its presentation plan."""
+    from .encoder import build_colab_manifest
+
+    if not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int:
+        raise ValueError("unsupported_manifest_schema")
+    if manifest["schema_version"] != 1:
+        raise ValueError("unsupported_manifest_schema")
+    if manifest.get("provider") != "colab_notebook_manual_handoff":
+        raise ValueError("invalid_provider")
+    source, job, options, plan = (manifest.get(k) for k in ("source", "job", "options", "plan"))
+    if not all(isinstance(part, dict) for part in (source, job, options, plan)):
+        raise ValueError("invalid_manifest")
+    name, size = source.get("name"), source.get("size_bytes")
+    if (
+        not isinstance(name, str)
+        or not name.isprintable()
+        or len(name) > 180
+        or "/" in name
+        or "\\" in name
+        or type(size) is not int
+        or not 0 < size <= 524288000
+        or not isinstance(job.get("type"), str)
+    ):
+        raise ValueError("invalid_source_or_job")
+    safe = build_colab_manifest(name, size, job["type"], options, source.get("sha256"))
+    if job.get("output_extension") != safe["job"]["output_extension"]:
+        raise ValueError("invalid_container")
+    warnings = plan.get("warnings")
+    if (
+        manifest.keys() != safe.keys()
+        or manifest.get("created_by") != safe["created_by"]
+        or manifest.get("notebook_url") != safe["notebook_url"]
+        or source != safe["source"]
+        or job != safe["job"]
+        or options.keys() != safe["options"].keys()
+        or plan.keys() != safe["plan"].keys()
+        or not isinstance(plan.get("quality_mode"), str)
+        or not isinstance(plan.get("lossless"), bool)
+        or not isinstance(warnings, list)
+        or len(warnings) > 10
+        or any(not isinstance(text, str) or len(text) > 500 for text in warnings)
+    ):
+        raise ValueError("invalid_manifest")
+    return safe

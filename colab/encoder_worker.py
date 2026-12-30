@@ -9,26 +9,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import re
 import shutil
 import subprocess
 import threading
 from pathlib import Path
 from typing import Any
 
-VIDEO_EXTENSIONS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg", ".ts", ".m2ts"}
-JOB_TYPES = {
-    "encoder_compatibility",
-    "encoder_compress_quality",
-    "encoder_compress_target",
-    "encoder_lossless",
-    "encoder_remux",
-}
-RESOLUTIONS = {"source", "2160p", "1440p", "1080p", "720p", "480p", "360p"}
-QUALITY = {"maximum": 18, "high": 20, "balanced": 23, "smaller": 27}
-SPEED = {"fastest": "veryfast", "balanced": "medium", "smaller_file": "slow"}
-AUDIO_BITRATES = {96000, 128000, 160000, 192000, 256000}
-MAX_INPUT_BYTES = 500 * 1024 * 1024
 MAX_OUTPUT_BYTES = 1024 * 1024 * 1024
 PROCESS_TIMEOUT_SECONDS = 4 * 60 * 60
 
@@ -37,129 +23,61 @@ class WorkerError(RuntimeError):
     pass
 
 
-def _safe_name(value: str) -> str:
-    name = str(value or "")
-    # Preserve the real filename (including Unicode and punctuation) so manual
-    # uploads match the manifest; reject path components rather than rewriting.
-    if (
-        not name
-        or len(name) > 180
-        or Path(name).name != name
-        or "/" in name
-        or "\\" in name
-        or any(ord(char) < 32 for char in name)
-        or name in {".", ".."}
-    ):
-        raise WorkerError("Invalid source filename in manifest.")
-    return name
-
-
 def validate_manifest(manifest: dict[str, Any], source_path: Path) -> dict[str, Any]:
-    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
-        raise WorkerError("Unsupported BatchConv manifest schema.")
-    if set(manifest) - {
-        "schema_version",
-        "created_by",
-        "provider",
-        "source",
-        "job",
-        "options",
-        "plan",
-        "notebook_url",
-    }:
-        raise WorkerError("Manifest contains unexpected fields.")
-    if manifest.get("provider") != "colab_notebook_manual_handoff":
-        raise WorkerError("Unsupported compute provider in manifest.")
-    source = manifest.get("source") or {}
-    job = manifest.get("job") or {}
-    options = manifest.get("options") or {}
-    if not isinstance(source, dict) or not isinstance(job, dict) or not isinstance(options, dict):
-        raise WorkerError("Manifest source/job/options must be JSON objects.")
-    if set(source) - {"name", "size_bytes", "sha256"} or set(job) - {"type", "output_extension"}:
-        raise WorkerError("Manifest contains unexpected source/job fields.")
-    name = _safe_name(source.get("name", ""))
-    if source_path.name != name:
+    safe = check_schema(manifest, 1)
+    source = safe["source"]
+    name = source["name"]
+    if source_path.name != name or not source_path.is_file():
         raise WorkerError("The uploaded video filename does not match the manifest.")
-    if source_path.suffix.lower() not in VIDEO_EXTENSIONS or not source_path.is_file():
-        raise WorkerError("The uploaded file is not a supported video container.")
     size = source_path.stat().st_size
-    if size <= 0 or size > MAX_INPUT_BYTES:
-        raise WorkerError("The uploaded video is empty or exceeds the 500 MiB BatchConv handoff limit.")
-    expected_size = source.get("size_bytes")
-    if (
-        isinstance(expected_size, bool)
-        or not isinstance(expected_size, int)
-        or expected_size <= 0
-        or expected_size != size
-    ):
+    if source["size_bytes"] != size:
         raise WorkerError("The uploaded video size does not match the manifest.")
-    expected_sha256 = source.get("sha256")
-    if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
-        raise WorkerError("The source SHA-256 checksum is missing or invalid.")
     digest = hashlib.sha256()
     with source_path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    if not hmac.compare_digest(digest.hexdigest(), expected_sha256):
+    if not hmac.compare_digest(digest.hexdigest(), source["sha256"]):
         raise WorkerError("The uploaded video content does not match the BatchConv manifest checksum.")
-    job_type = job.get("type")
-    if job_type not in JOB_TYPES:
-        raise WorkerError("Unknown encoder mode in manifest.")
-    expected_extension = "mkv" if job_type in {"encoder_lossless", "encoder_remux"} else "mp4"
-    if job.get("output_extension") != expected_extension:
-        raise WorkerError("Manifest output container does not match the selected encoder mode.")
-    if options.keys() - {
-        "resolution",
-        "fps",
-        "quality_preset",
-        "speed_preset",
-        "audio_bitrate",
-        "target_size_bytes",
-        "hdr_to_sdr",
-        "preserve_metadata",
-    }:
-        raise WorkerError("Manifest contains unsupported encoder options.")
-    options = dict(options)
-    options.setdefault("resolution", "1080p" if job_type == "encoder_compatibility" else "source")
-    options.setdefault("fps", "source")
-    options.setdefault("quality_preset", "high")
-    options.setdefault("speed_preset", "balanced")
-    options.setdefault("audio_bitrate", 160000)
-    options.setdefault("hdr_to_sdr", False)
-    options.setdefault("preserve_metadata", True)
-    if not isinstance(options["preserve_metadata"], bool):
-        raise WorkerError("Metadata preservation option must be a boolean.")
-    if options["resolution"] not in RESOLUTIONS:
-        raise WorkerError("Invalid resolution preset.")
-    if options["fps"] not in {"source", 24, 25, 30, 50, 60}:
-        raise WorkerError("Invalid FPS option.")
-    if options["quality_preset"] not in QUALITY or options["speed_preset"] not in SPEED:
-        raise WorkerError("Invalid quality or speed preset.")
-    if options["audio_bitrate"] not in AUDIO_BITRATES:
-        raise WorkerError("Invalid audio bitrate.")
-    if not isinstance(options["hdr_to_sdr"], bool):
-        raise WorkerError("HDR policy must be a boolean.")
-    if job_type == "encoder_compress_target":
-        target = options.get("target_size_bytes")
-        if (
-            not isinstance(target, int)
-            or isinstance(target, bool)
-            or not 1_000_000 <= target <= MAX_OUTPUT_BYTES
-        ):
-            raise WorkerError("Target size must be between 1 MB and 1 GiB.")
-    elif "target_size_bytes" in options:
-        raise WorkerError("Target size is only valid for target-size compression.")
-    check_schema(manifest, 1)
-    return {"job_type": job_type, "options": options, "source_name": name, "input_bytes": size}
+    return {
+        "job_type": safe["job"]["type"],
+        "options": safe["options"],
+        "source_name": name,
+        "input_bytes": size,
+    }
 
 
 def check_schema(manifest, version):
     from jsonschema import Draft202012Validator
 
+    from batchconv.encoder import validate_encoder_options
+    from batchconv.handoff import checked_encoder_manifest
+
+    if type(version) is not int or version not in (1, 2):
+        raise WorkerError("invalid_manifest")
+    if not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int:
+        raise WorkerError("invalid_manifest")
+    if version == 1:
+        try:
+            safe = checked_encoder_manifest(manifest)
+        except ValueError as exc:
+            raise WorkerError(str(exc)) from exc
     name = "job_manifest_v2.schema.json" if version == 2 else "job_manifest.schema.json"
     schema = json.loads(Path(__file__).with_name(name).read_text())
     if not Draft202012Validator(schema).is_valid(manifest):
         raise WorkerError("invalid_manifest")
+    if version == 1:
+        return safe
+    # JSON Schema treats 30.0 as an integer. Keep the same exact types as the app.
+    for item in manifest["items"]:
+        if type(item["source"]["size_bytes"]) is not int:
+            raise WorkerError("invalid_manifest")
+        mode = item["job"]["type"]
+        if mode != "convert":
+            try:
+                validate_encoder_options(mode, item["options"])
+            except ValueError as exc:
+                raise WorkerError("invalid_manifest") from exc
+    return manifest
 
 
 def run_item(source, output_dir, profile, registry, plan):
@@ -254,7 +172,8 @@ def run_batch(manifest, sources, output_dir):
     for path in sources:
         with path.open("rb") as stream:
             f = describe_source(path.name, stream)
-        files[f["sha256"], f["size_bytes"]] = path
+        # Keep distinct container suffixes even when two uploads have identical bytes.
+        files[f["sha256"], f["size_bytes"], path.suffix.lower()] = path
     results = []
     completed = []
     total_output = 0
@@ -263,10 +182,10 @@ def run_batch(manifest, sources, output_dir):
         entry = {"item_id": item["item_id"], "status": "failed"}
         results.append(entry)
         desc = item["source"]
-        source = files.get((desc["sha256"], desc["size_bytes"]))
+        source = files.get((desc["sha256"], desc["size_bytes"], Path(desc["name"]).suffix.lower()))
         mode = item["job"]["type"]
         profile = registry.get(item["job"].get("profile_id", ""))
-        if not source or source.suffix.lower() != Path(desc["name"]).suffix.lower():
+        if source is None:
             entry["error"] = "source_checksum_mismatch"
         elif mode == "convert" and (
             not profile or not registry.validate_input_extension(profile, source.name)
