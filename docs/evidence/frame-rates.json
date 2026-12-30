@@ -1727,5 +1727,53 @@
         }
       ]
     }
-  }
+  },
+  "long_clip_ffmpeg_7": [
+    {
+      "source": "2877/100",
+      "profile": "video_mp4_h264_aac",
+      "frames_in": 17262,
+      "frames_out": 17262,
+      "avg_in": "2877/100",
+      "avg_out": "2877/100",
+      "max_pts_error_us": 0,
+      "full_decode": true,
+      "source_sha256": "fb2a848f6e5c360b27c8152ce12c65e1418245ebc2ae27c91854b7afca4e7f01",
+      "seconds_to_result": 110.97,
+      "duration_seconds": 600,
+      "dimensions": [
+        192,
+        108
+      ],
+      "input_bytes": 23421077,
+      "audio_marker_count": 10,
+      "marker_sample_hz": 8000,
+      "max_marker_shift_ms": 0.0,
+      "first_marker_shift_ms": 0.0,
+      "last_marker_shift_ms": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "frames_in": 17262,
+      "frames_out": 17262,
+      "avg_in": "2877/100",
+      "avg_out": "2877/100",
+      "max_pts_error_us": 0,
+      "full_decode": true,
+      "source_sha256": "fb2a848f6e5c360b27c8152ce12c65e1418245ebc2ae27c91854b7afca4e7f01",
+      "seconds_to_result": 50.67,
+      "duration_seconds": 600,
+      "dimensions": [
+        192,
+        108
+      ],
+      "input_bytes": 23421077,
+      "audio_marker_count": 10,
+      "marker_sample_hz": 8000,
+      "max_marker_shift_ms": 0.0,
+      "first_marker_shift_ms": 0.0,
+      "last_marker_shift_ms": 0.0
+    }
+  ]
 }
