@@ -6,7 +6,7 @@
 
 В одной очереди можно выбрать разные профили для снимка, аудиофайла и ролика. Энкодер сохраняет выбранное видео между попытками. Исправлены обработка отрицательного поворота и показ увеличения размера. Строгое сохранение и смена контейнера разделены. Доступность режима зависит от фактических кодеков.
 
-Исправлена проверка повреждённых аудиодорожек при нулевом коде выхода FFmpeg. На Android документы сохраняются последовательно. Если из пары Colab сохранился только один файл, можно повторить сохранение второго с теми же настройками.
+Обнаруженные ошибки декодера блокируют выдачу повреждённого результата даже при нулевом коде выхода FFmpeg. Для нехватки памяти и места на диске предусмотрены разные сообщения. На Android документы сохраняются последовательно. Если из пары Colab сохранился только один файл, можно повторить сохранение второго с теми же настройками.
 
 При локальной обработке не требуется аккаунт Google. Для альтернативного запуска пользователь сам переносит блокнот, JSON и исходники в Google Colab. В этой версии отдельный энкодер использует схему v1, очередь конвертера с возможностью добавить выбранное в энкодере видео использует v2. Результаты Colab нужно скачать до завершения сессии.
 
@@ -18,7 +18,7 @@ The encoder now shows the dimensions of the selected video next to the expected 
 
 Each queue item can have its own output profile. The encoder retains a selected video across attempts. This build fixes negative rotation handling and reports file growth separately from reduction. Strict decoded-data comparison and container remux are separate modes. Actual codecs determine local availability.
 
-The media check now catches damaged audio tracks even when FFmpeg exits successfully. Android saves documents sequentially. If only one Colab file was saved, you can retry the missing file with the original settings.
+Decoder errors now stop a damaged result from being delivered even when FFmpeg exits successfully. Separate messages identify insufficient memory and storage. Android saves documents sequentially. If only one Colab file was saved, you can retry the missing file with the original settings.
 
 Local use requires no Google account. For optional Google Colab processing, manually transfer the notebook, JSON and source files. The individual encoder uses schema v1 and mixed batches use v2. Download the results before the session ends.
 

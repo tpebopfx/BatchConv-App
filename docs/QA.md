@@ -20,5 +20,8 @@
 | 9c316a0 | Проверка выбора ссылки, действия при отсутствии браузера. Два полных прогона по 143 теста на ПК и локальная проверка ARM64 |
 | 0e31d9a, 65c9fae | Новые снимки и ожидание готовности без eval. Проверены ZIP, три сценария Chromium, [тесты №10](evidence/actions-10.xml). Ошибка сети при установке Ant |
 | ea6fcef | [№11](https://github.com/tpebopfx/BatchConv-App/actions/runs/52531251567) использовал Ant из Ubuntu. Успешны [143 теста](evidence/actions-11.xml), JVM, Chromium и сборка ARM64. Аудиты заблокированы KI-01 |
+| dc0f29e, e718f0f, 6440285 | Дополнение №2, Gradle и LAME, строгая проверка FFmpeg, ресурсы и [нагрузка](evidence/encoder-stress.json) |
+| 2bd429f, 13c08e3 | Подпись и тесты. [№13](https://github.com/tpebopfx/BatchConv-App/actions/runs/52585012646) — 163/163, JVM, Chromium и ARM64 прошли. Аудиты Pillow блокируют выдачу |
+| 9a86cc6, 7ec9fdd | Сверка исходников, инструкции Galaxy A05s и Colab, образцы и проверка границы 500 МиБ |
 
 Основные ссылки для продолжения — [HANDOFF.md](../HANDOFF.md), [статус](../DEVELOPMENT_STATUS.md), [трекер требований](../REQUIREMENTS_TRACKER.md), [приёмка](ACCEPTANCE.md) и [реестр проблем](../KNOWN_ISSUES.md).

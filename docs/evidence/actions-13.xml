@@ -1,0 +1,167 @@
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="163" time="45.840" timestamp="2026-12-29T18:24:27.975425+00:00">
+    <testcase classname="tests.test_api" name="test_api_auth_upload_convert_status_and_download" time="0.500" />
+    <testcase classname="tests.test_api" name="test_api_enqueues_and_discards_native_private_import" time="0.472" />
+    <testcase classname="tests.test_api" name="test_api_rejects_wrong_origin_and_invalid_profile" time="0.468" />
+    <testcase classname="tests.test_api" name="test_api_credentials_and_results_are_not_cacheable" time="0.460" />
+    <testcase classname="tests.test_api" name="test_colab_notebook_endpoint_requires_token_and_serves_self_contained_notebook" time="0.461" />
+    <testcase classname="tests.test_api" name="test_colab_manifest_binds_the_exact_imported_video_with_sha256" time="0.458" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[None]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies1]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies2]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies3]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies4]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies5]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_reject_incomplete_report[dependencies6]" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_require_each_exact_pin_once" time="0.000" />
+    <testcase classname="tests.test_audit" name="test_audit_reports_findings_on_scanner_failure[True]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_audit_reports_findings_on_scanner_failure[False]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_incomplete_audit_never_uses_a_stale_report[timeout]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_incomplete_audit_never_uses_a_stale_report[missing]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_incomplete_audit_never_uses_a_stale_report[malformed]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_incomplete_audit_never_uses_a_stale_report[failed]" time="0.001" />
+    <testcase classname="tests.test_audit" name="test_unavailable_audit_source" time="0.771" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_preserves_unicode_punctuation_filename" time="0.028" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_path_or_control_characters[../clip.mp4]" time="0.001" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_path_or_control_characters[folder/clip.mp4]" time="0.000" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_path_or_control_characters[folder\\clip.mp4]" time="0.000" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_path_or_control_characters[..]" time="0.000" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_path_or_control_characters[bad\nname.mp4]" time="0.000" />
+    <testcase classname="tests.test_colab_worker" name="test_manifest_rejects_wrong_size_provider_and_output_container" time="0.001" />
+    <testcase classname="tests.test_colab_worker" name="test_colab_worker_quality_encode_and_decode_verification" time="0.519" />
+    <testcase classname="tests.test_colab_worker" name="test_colab_worker_remux_preserves_stream_codec" time="0.473" />
+    <testcase classname="tests.test_colab_worker" name="test_colab_worker_target_size_runs_two_pass_and_reports_actual_deviation" time="1.136" />
+    <testcase classname="tests.test_colab_worker" name="test_generated_manifest_matches_published_json_schema" time="0.001" />
+    <testcase classname="tests.test_colab_worker" name="test_target_size_worker_does_not_reserve_audio_bitrate_for_silent_video" time="0.592" />
+    <testcase classname="tests.test_converters" name="test_parse_ffmpeg_progress_lines" time="0.000" />
+    <testcase classname="tests.test_converters" name="test_rgba_to_jpeg_is_real_jpeg_and_alpha_is_flattened" time="0.001" />
+    <testcase classname="tests.test_converters" name="test_image_pixel_limit_prevents_decode" time="0.001" />
+    <testcase classname="tests.test_converters" name="test_cancelled_image_job_is_rejected_before_processing" time="0.000" />
+    <testcase classname="tests.test_database" name="test_database_upsert_and_history_are_persistent" time="0.006" />
+    <testcase classname="tests.test_database" name="test_history_cursor_is_stable_when_timestamps_are_equal" time="0.007" />
+    <testcase classname="tests.test_encoder" name="test_fit_dimensions_preserves_portrait_and_prevents_upscale" time="0.000" />
+    <testcase classname="tests.test_encoder" name="test_target_bitrate_respects_audio_budget_and_validates_impossible_size" time="0.000" />
+    <testcase classname="tests.test_encoder" name="test_target_size_profile_is_explicitly_lossy_and_uses_two_pass" time="0.153" />
+    <testcase classname="tests.test_encoder" name="test_hdr_requires_explicit_tone_mapping_and_filters" time="0.151" />
+    <testcase classname="tests.test_encoder" name="test_strict_lossless_is_separate_from_compression_and_requires_encoders" time="0.311" />
+    <testcase classname="tests.test_encoder" name="test_compatibility_profile_never_upscales_and_labels_downscale_as_lossy" time="0.155" />
+    <testcase classname="tests.test_encoder" name="test_mpeg4_fallback_does_not_receive_libx264_specific_crf_or_preset" time="0.150" />
+    <testcase classname="tests.test_encoder" name="test_encoder_analysis_uses_ffprobe_when_available" time="0.095" />
+    <testcase classname="tests.test_encoder" name="test_encoder_capabilities_explain_manual_colab_handoff" time="0.215" />
+    <testcase classname="tests.test_encoder" name="test_bt2020_primaries_without_hdr_transfer_are_not_assumed_hdr" time="0.000" />
+    <testcase classname="tests.test_encoder" name="test_pq_transfer_is_classified_as_hdr" time="0.000" />
+    <testcase classname="tests.test_formats" name="test_registry_without_ffmpeg_only_exposes_real_pillow_profiles" time="0.000" />
+    <testcase classname="tests.test_formats" name="test_registry_requires_all_declared_media_capabilities" time="0.149" />
+    <testcase classname="tests.test_formats" name="test_unknown_profile_and_wrong_extension_are_rejected" time="0.000" />
+    <testcase classname="tests.test_formats" name="test_registry_payload_includes_mime_limits_defaults_and_verification" time="0.151" />
+    <testcase classname="tests.test_frontend_security" name="test_frontend_uses_real_api_and_has_no_fake_conversion_path" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_web_assets_are_local_and_no_inline_event_handlers" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_android_picker_and_scoped_storage_bridge_are_present" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_progress_uses_semantic_element_compatible_with_strict_csp" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_history_cleanup_is_an_explicit_user_action" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_application_version_is_consistent_across_python_and_android_build" time="0.000" />
+    <testcase classname="tests.test_frontend_security" name="test_only_project_links_from_an_explicit_android_gesture" time="0.000" />
+    <testcase classname="tests.test_gradle_hook" name="test_gradle_namespace_is_idempotent[']" time="0.002" />
+    <testcase classname="tests.test_gradle_hook" name="test_gradle_namespace_is_idempotent[&quot;]" time="0.001" />
+    <testcase classname="tests.test_image_profile_matrix" name="test_each_advertised_image_output_works_from_each_supported_input[.png]" time="0.151" />
+    <testcase classname="tests.test_image_profile_matrix" name="test_each_advertised_image_output_works_from_each_supported_input[.jpg]" time="0.151" />
+    <testcase classname="tests.test_image_profile_matrix" name="test_each_advertised_image_output_works_from_each_supported_input[.jpeg]" time="0.151" />
+    <testcase classname="tests.test_image_profile_matrix" name="test_each_advertised_image_output_works_from_each_supported_input[.bmp]" time="0.151" />
+    <testcase classname="tests.test_image_profile_matrix" name="test_each_advertised_image_output_works_from_each_supported_input[.webp]" time="0.196" />
+    <testcase classname="tests.test_jobs" name="test_image_conversion_produces_a_new_verified_output_and_zip" time="0.464" />
+    <testcase classname="tests.test_jobs" name="test_native_saf_import_directory_is_accepted_and_cleaned_after_job" time="0.471" />
+    <testcase classname="tests.test_jobs" name="test_cancel_while_queued_or_preparing_never_marks_completed" time="0.461" />
+    <testcase classname="tests.test_jobs" name="test_optional_ffmpeg_video_roundtrip" time="1.250" />
+    <testcase classname="tests.test_jobs" name="test_optional_ffmpeg_audio_profiles_roundtrip" time="1.593" />
+    <testcase classname="tests.test_jobs" name="test_display_name_and_path_containment" time="0.001" />
+    <testcase classname="tests.test_jobs" name="test_output_size_limit_fails_job_and_removes_partial_data" time="0.466" />
+    <testcase classname="tests.test_jobs" name="test_racing_queue_full_preserves_native_saf_import_for_retry" time="0.456" />
+    <testcase classname="tests.test_jobs" name="test_clear_terminal_history_removes_private_result_but_not_active_jobs" time="0.512" />
+    <testcase classname="tests.test_license_catalog" name="test_all_notices_available_offline" time="0.458" />
+    <testcase classname="tests.test_media_verification" name="test_reject_decoder_diagnostics[import sys; sys.stderr.write('invalid residual')]" time="0.016" />
+    <testcase classname="tests.test_media_verification" name="test_reject_decoder_diagnostics[import sys; sys.stderr.buffer.write(b'x' * 2097152)]" time="0.016" />
+    <testcase classname="tests.test_media_verification" name="test_reject_decoder_diagnostics[raise SystemExit(1)]" time="0.016" />
+    <testcase classname="tests.test_media_verification" name="test_cancel_verify_does_not_report_corruption" time="0.002" />
+    <testcase classname="tests.test_media_verification" name="test_verification_timeout_cleans_up" time="0.102" />
+    <testcase classname="tests.test_media_verification" name="test_encoder_rejects_stderr_even_on_zero_exit[disk-split]" time="0.009" />
+    <testcase classname="tests.test_media_verification" name="test_encoder_rejects_stderr_even_on_zero_exit[oom]" time="0.009" />
+    <testcase classname="tests.test_media_verification" name="test_encoder_rejects_stderr_even_on_zero_exit[decoder]" time="0.009" />
+    <testcase classname="tests.test_tz3" name="test_retry_identity_retention_archive" time="1.406" />
+    <testcase classname="tests.test_tz3" name="test_cancel_and_retry" time="0.686" />
+    <testcase classname="tests.test_tz3" name="test_android_boundaries" time="0.304" />
+    <testcase classname="tests.test_tz3" name="test_upload_mismatch_animated_and_unicode" time="0.304" />
+    <testcase classname="tests.test_tz3" name="test_geometry[3840-2160--90-1:1-expected0]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_geometry[720-1280-0-1:1-expected1]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_geometry[2160-2160-0-1:1-expected2]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_geometry[3840-1600-0-1:1-expected3]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_geometry[720-576-0-16:15-expected4]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_real_rotation" time="0.580" />
+    <testcase classname="tests.test_tz3" name="test_ffv1_integer_audio_and_float_guard" time="0.765" />
+    <testcase classname="tests.test_tz3" name="test_size_directions" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_codec_names" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_schema_v2_partial_and_duplicates" time="0.604" />
+    <testcase classname="tests.test_tz3" name="test_reject_nonfree_and_incomplete_audit" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_sql_paging_and_unicode" time="0.123" />
+    <testcase classname="tests.test_tz3" name="test_runtime_and_no_ffmpeg" time="0.304" />
+    <testcase classname="tests.test_tz3" name="test_remux_multiple_tracks" time="0.449" />
+    <testcase classname="tests.test_tz3" name="test_real_silent_hd[3840x2160-0-expected0]" time="0.728" />
+    <testcase classname="tests.test_tz3" name="test_real_silent_hd[3840x2160--90-expected1]" time="0.732" />
+    <testcase classname="tests.test_tz3" name="test_real_silent_hd[1280x720-0-expected2]" time="0.545" />
+    <testcase classname="tests.test_tz3" name="test_notebook_replay" time="0.466" />
+    <testcase classname="tests.test_tz3" name="test_control_first_pass[resume]" time="0.757" />
+    <testcase classname="tests.test_tz3" name="test_control_first_pass[cancel]" time="0.411" />
+    <testcase classname="tests.test_tz3" name="test_cancel_boundary[between_passes]" time="0.465" />
+    <testcase classname="tests.test_tz3" name="test_cancel_boundary[verify]" time="0.783" />
+    <testcase classname="tests.test_tz3" name="test_apk_guard_multiple_and_stale" time="0.004" />
+    <testcase classname="tests.test_tz3" name="test_colab_mixed_batch_and_no_local_engine" time="0.904" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[signature-Unexpected signing key]" time="0.002" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[package-applicationId]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[abi-ABI]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[v2-Missing verified v2 signature]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[v3-Missing verified v3 signature]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[multiple-Unexpected signing key]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[malformed-Invalid release certificate fingerprint]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[missing-Set the last published versionCode]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[rollback-Invalid minSdk or versionCode]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_reject_invalid_apk_report[debuggable-Debuggable release]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_low_space_after_first_pass" time="1.613" />
+    <testcase classname="tests.test_tz3" name="test_verify_damaged_second_track[overwrite]" time="0.220" />
+    <testcase classname="tests.test_tz3" name="test_verify_damaged_second_track[bit_flips]" time="0.252" />
+    <testcase classname="tests.test_tz3" name="test_missing_lame_and_restart" time="0.463" />
+    <testcase classname="tests.test_tz3" name="test_apk_audit_metadata" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_migration_preserves_v1_and_rolls_back" time="0.011" />
+    <testcase classname="tests.test_tz3" name="test_two_pass_attempts_and_cancel_before_read" time="1.204" />
+    <testcase classname="tests.test_tz3" name="test_concurrent_publish_cancel_and_zip_clear" time="0.655" />
+    <testcase classname="tests.test_tz3" name="test_offline_image_and_manual_job" time="0.339" />
+    <testcase classname="tests.test_tz3" name="test_streaming_size_boundaries" time="0.481" />
+    <testcase classname="tests.test_tz3" name="test_schema_and_worker_reject_malformed_v1[unexpected]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_schema_and_worker_reject_malformed_v1[container]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_refuse_substituted_valid_video" time="0.634" />
+    <testcase classname="tests.test_tz3" name="test_4k_orientation_sound_and_seek[0-dimensions0]" time="1.079" />
+    <testcase classname="tests.test_tz3" name="test_4k_orientation_sound_and_seek[-90-dimensions1]" time="1.099" />
+    <testcase classname="tests.test_tz3" name="test_sar_round_reference" time="0.559" />
+    <testcase classname="tests.test_tz3" name="test_broken_pass_stats_never_start_second_pass" time="0.925" />
+    <testcase classname="tests.test_tz3" name="test_pass_stats_codec_matrix" time="0.129" />
+    <testcase classname="tests.test_tz3" name="test_cover_before_movie" time="0.035" />
+    <testcase classname="tests.test_tz3" name="test_hdr_policy_real_metadata[smpte2084]" time="0.545" />
+    <testcase classname="tests.test_tz3" name="test_hdr_policy_real_metadata[arib-std-b67]" time="0.550" />
+    <testcase classname="tests.test_tz3" name="test_source_timestamps_and_sound[False]" time="0.737" />
+    <testcase classname="tests.test_tz3" name="test_source_timestamps_and_sound[True]" time="0.715" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[3840-2160-1080p-expected0]" time="0.001" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[2160-3840-720p-expected1]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[1440-1440-480p-expected2]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[2160-3840-360p-expected3]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[853-479-source-expected4]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_size_preview_matches_plan[320-180-source-expected5]" time="0.000" />
+    <testcase classname="tests.test_tz3" name="test_new_resolution_real_output_and_colab[480p]" time="0.966" />
+    <testcase classname="tests.test_tz3" name="test_new_resolution_real_output_and_colab[360p]" time="0.950" />
+    <testcase classname="tests.test_tz3" name="test_resource_failure_recovery[MemoryError-insufficient_memory-503]" time="0.746" />
+    <testcase classname="tests.test_tz3" name="test_resource_failure_recovery[&lt;lambda&gt;-insufficient_memory-503]" time="0.750" />
+    <testcase classname="tests.test_tz3" name="test_resource_failure_recovery[&lt;lambda&gt;-insufficient_storage-507]" time="0.741" />
+    <testcase classname="tests.test_tz3" name="test_encoder_space_boundary" time="0.304" />
+    <testcase classname="tests.test_tz3" name="test_damaged_source_never_publishes_result[False]" time="0.534" />
+    <testcase classname="tests.test_tz3" name="test_damaged_source_never_publishes_result[True]" time="0.536" />
+    <testcase classname="tests.test_tz3" name="test_real_10bit_hdr_to_sdr[smpte2084]" time="0.697" />
+    <testcase classname="tests.test_tz3" name="test_real_10bit_hdr_to_sdr[arib-std-b67]" time="0.721" />
+  </testsuite>
+</testsuites>
