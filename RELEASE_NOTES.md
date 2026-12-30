@@ -2,6 +2,8 @@
 
 ## Русский
 
+В очереди конвертера, энкодере и истории появилась дробная частота кадров. Для видео с неравномерными интервалами исправлена передача меток в FFmpeg. При замене ролика частота вновь выбирается по источнику.
+
 После выбора файла видны разрешение видео и ожидаемый размер результата. Появились варианты 480p и 360p. В боковом меню находятся GitHub, Telegram и каталог лицензий с поиском. Приветственное окно можно скрыть и вернуть в разделе «О приложении».
 
 Для MP4 энкодер подбирает чётные стороны без увеличения кадра. При выборе 720p видео 1306×734 станет 1280×720, а 1366×734 станет 1280×688. При смене контейнера размеры сохраняются.
@@ -15,6 +17,8 @@
 Это диагностическая версия. [Ограничения](KNOWN_ISSUES.md) и [результаты испытаний](docs/QA.md) обязательны к прочтению перед проверкой APK. Подтверждённого стабильного релиза нет.
 
 ## English
+
+The queue, encoder and history now show fractional frame rates. The encoder preserves irregular timestamps more accurately and resets the frame rate to the source setting when you change the input.
 
 The MP4 encoder fits both dimensions to even pixel counts without upscaling. At 720p, a 1306×734 clip becomes 1280×720 and a 1366×734 clip becomes 1280×688. Remuxing preserves the original dimensions.
 

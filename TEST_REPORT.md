@@ -1,12 +1,18 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## ADD-05 · испытания частоты кадров · 30.12.2026
+
+`feature/tz3`, проверяемый код `5bda275c816df79f99e138f8ed3b86c484836700`. Новые тесты FPS локально — 34 из 34. В [Actions №15](https://github.com/tpebopfx/BatchConv-App/actions/runs/52763948713) прошли 224 из 224 тестов и Chromium. Аудит ПК заблокирован KI-01. В [протоколе](docs/FRAME_RATE.md) и [данных](docs/evidence/frame-rates.json) сохранены по 59 сценариев FFmpeg 6.1.1 и 7.1.5, по 45 MP4 без сдвига PTS, девять MKV/WebM со сдвигом до 0,5 мс, пять явных преобразований частоты. В обоих финальных прогонах stderr пуст. В комплекте для телефона 12 роликов, на ПК проверено 24 результата. Локально блокнот v1/v2 сохранил все временные метки трёх видео. Реальный Android и сеанс Colab остаются открытыми.
+
+Изменены README, RELEASE_NOTES, трекер, ACCEPTANCE и GALAXY_A05S. Добавлены docs/FRAME_RATE.md, два снимка Chromium, протоколы FPS и JUnit №15. Далее сверить остаток локальной регрессии, контрольный ролик 10 минут и результат ARM64 №15. См. [TEST_REPORT](TEST_REPORT.md) и [KNOWN_ISSUES](KNOWN_ISSUES.md).
+
+Команды `python -m pytest -q tests/test_fps.py`, `python -m scripts.check_fps` в Debian и из контейнера Ubuntu 24.04. Отдельно через Chromium воспроизведён вызов импорта оболочки для 5 локальных копий, 4 задания без повторной загрузки, очистка, ширина 320/390/768. `python -I` выполнил ячейки с заменой только файлового обмена Google. Для BatchConv-FPS-QA-5bda275.zip проверены CRC и 24 записи SHA256SUMS. SHA-256 ZIP — `a370246a103a051e15ade72b4e5b1e023050d83f1740bbc98174acd48ee302ab`. Журнал устройства оставлен незаполненным.
+
 ## ADD-05 · промежуточное сохранение · 30.12.2026
 
 База e0794eb в feature/tz3, снимок перед изменениями SHA-256 `b0ab9dd30d0223c482bde4d6c89eacabaf8b8c50a8a3fdce9cf39c551895927d`. Код предыдущего прогона CI — d1aafc1. После перерыва восстановлены незакоммиченные изменения. В batchconv/encoder.py, converters.py, verification.py, formats.py и блокноте сохранены точные частоты и исправлена передача меток. В ui/app.js, index.html и messages.json добавлены FPS очереди, анализа, результата и истории. Обновлены ТЗ, трекер, DECISIONS, README, CHANGELOG и CONTRIBUTING. Добавлены tests/test_fps.py, scripts/check_fps.py, scripts/ui_fps.py, проверки в quality.sh и check_progress.py.
 
 До правок тесты source_timestamps прошли 2/2. Для неоднородных меток проба FFmpeg показала сдвиг до 3269 мкс. Первый расширенный прогон остановился на несовместимом с FFV1/FLAC звуке AAC, для строгих режимов подготовлен ALAC. Генератор округлял образец 28,77123 до 397417/13813. Зафиксирована шкала исходного тестового MP4 и сохранена проверка фактической дроби. После коррекции пройдены scripts.ui_check и scripts.ui_fps в Chromium. В 49 сценариях на FFmpeg 6.1.1 и 7.1.5 нашлись два сообщения FFmpeg 7 о совпадении DTS при дополнительном декодировании MKV в null. На том же файле при 60 различных PTS и шаге проверки 1 мкс совпадения исчезли. Добавлена проверка stderr. В полном наборе теперь 59 сценариев, включая MPEG-4 Part 2 и WebM.
-
-Далее завершить pytest, оба прогона scripts.check_fps и Android CI по точному SHA. Сводка и ограничения ниже относятся к предыдущему этапу. Публикация и слияние запрещены. Устройство и официальная сессия Colab остаются открытыми. См. [протокол](TEST_REPORT.md) и [реестр](KNOWN_ISSUES.md).
 
 ## 30.12.2026 · [GitHub Actions №14](https://github.com/tpebopfx/BatchConv-App/actions/runs/52708115655)
 

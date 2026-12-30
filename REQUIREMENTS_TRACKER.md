@@ -9,7 +9,7 @@
 | ID | Приоритет | Статус | Требование | Доказательства или контроль | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | CI-01 | P0 | VERIFIED | Устранить 19 ошибок Ruff в Python и notebook (04). | Ruff, QA-002…003 | После правок повторять генерацию и линтер |
-| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 190 тестов без пропусков | Сохранять lock и контроль пропусков при обновлениях |
+| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 224 теста без пропусков | Сохранять lock и контроль пропусков при обновлениях |
 | CI-03 | P0 | VERIFIED | Переписать сборку SQL в HistoryDatabase, проверить миграции и Bandit (05). | QA-006, QA-100, test_migration_preserves_v1_and_rolls_back | Проверено в SQLite на ПК. Обновление Android отдельно в REL-01 |
 | SEC-01 | P0 | BLOCKED | Проверить предупреждение ImageMath, закрыть выбор декодеров и ввести проверку зависимостей (06). | QA-007…008, [ПК](docs/evidence/actions-14/desktop-audit.json) и [APK](docs/evidence/actions-14/android-audit.json) №14 | KI-01. Нужна исправленная версия и повторный аудит |
 | SEC-02 | P0 | IMPLEMENTED | Обновить реальный Android-рецепт Pillow, проверить ARM64-модули и их версии (07). | APK, SBOM, _imaging, _webp | KI-02. После чистой сборки проверить импорт на устройстве ARM64 |
@@ -51,7 +51,7 @@
 
 | ID | Приоритет | Статус | Требование | Проверки | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
-| ADD-05 | P1 | IMPLEMENTED | Точная дробная частота видео в конвертере и энкодере | tests/test_fps.py, scripts.ui_fps, scripts.check_fps, QA-078 | KI-02. Повторить импорт, экспорт и отображение с физического Android |
+| ADD-05 | P1 | IMPLEMENTED | Точная дробная частота видео в конвертере и энкодере | [Протокол FPS](docs/FRAME_RATE.md), tests/test_fps.py, scripts.ui_fps, scripts.check_fps, QA-078 | KI-02. Повторить импорт, экспорт и отображение с физического Android |
 
 ## Планы §03 после стабилизации
 
@@ -75,7 +75,7 @@
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №14, 190 из 190 · [отчёт](docs/evidence/actions-14.xml) |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest, JUnit в GitHub Actions №15, 224 из 224 · [отчёт](docs/evidence/actions-15.xml) |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |
@@ -149,7 +149,7 @@
 | QA-075 | ENC-02 | P0 | VERIFIED | Проверить квадратный и сверхширокий эталоны | test_geometry |
 | QA-076 | ENC-02 | P0 | VERIFIED | Проверить неквадратные пиксели с известным DAR | test_sar_round_reference · круг и SAR 16:15 |
 | QA-077 | ENC-02 | P0 | VERIFIED | Проверить файл с cover art перед основным видео | test_cover_before_movie · заголовок с обложкой перед основным потоком |
-| QA-078 | ENC-02 | P0 | VERIFIED | Выбрать исходную частоту 30000/1001 и VFR | test_source_timestamps_and_sound · сверка PTS и трёх импульсов |
+| QA-078 | ENC-02 | P0 | VERIFIED | Выбрать исходную частоту 30000/1001 и VFR | test_source_timestamps_and_sound · сверка PTS и трёх импульсов · [ADD-05](docs/FRAME_RATE.md) |
 | QA-079 | ENC-02 | P0 | VERIFIED | Подать HDR без выбора политики | test_hdr_policy_real_metadata · подтверждённые теги PQ/HLG |
 | QA-080 | ENC-02 | P0 | VERIFIED | Подать HLG с включённым HDR→SDR без необходимых фильтров | test_hdr_policy_real_metadata · HLG без фильтров, проверка варианта remux |
 | QA-081 | ENC-02 | P0 | VERIFIED | Подать BT.2020 без признаков PQ/HLG | test_bt2020_primaries_without_hdr_transfer_are_not_assumed_hdr |
