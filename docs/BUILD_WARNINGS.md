@@ -69,3 +69,7 @@
 ## Повторный прогон №15 · 30.12.2026
 
 [Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52763948713/job/163313300835) для `5bda275` снова содержит 16 предупреждений Clang для LAME (10 absolute-value, 3 unused-const-variable, 2 array-parameter, 1 tautological-pointer-compare), 62 и 6 сообщений GNU Make, 74 строки Kivy и сообщение об устаревшем Java API. Наблюдение по проверке возможностей компилятора libffi из №14 повторилось. Прежние сообщения о сдвиге отрицательного числа и конфигурации Gradle не появились. Пройдены сборка и все пять этапов инспекции APK. Отказ зафиксирован в аудите Python.
+
+## Повторный прогон №16 · 30.12.2026
+
+[Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163357868841) на db0c84c. У LAME остались 16 предупреждений Clang, из них 10 absolute-value, 3 unused-const-variable, 2 array-parameter и 1 tautological-pointer-compare. Встречаются 74 строки warning для Kivy, сообщение Java об устаревшем API и проверка libffi с -print-multi-os-directory. Не найдены -Wshift-negative-value и прежние предупреждения Gradle о namespace и присваивании свойств. Сборка и инспекция прошли. Причина отказа шага Android — аудит Pillow.

@@ -1,0 +1,222 @@
+{
+  "run_number": 16,
+  "head_sha": "db0c84c4b7f265cf1124be87dedb20b2d82fcdea",
+  "head_branch": "feature/tz3",
+  "event": "workflow_dispatch",
+  "status": "completed",
+  "conclusion": "failure",
+  "html_url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866",
+  "run_started_at": "2026-12-30T15:06:01Z",
+  "updated_at": "2026-12-30T15:22:46Z",
+  "jobs": [
+    {
+      "name": "quality / minimal",
+      "conclusion": "success",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163355326310",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m venv \"$RUNNER_TEMP/minimal\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "quality / tests",
+      "conclusion": "success",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163355326865",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run sudo apt-get update && sudo apt-get install -y ffmpeg",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/quality.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "quality / audit",
+      "conclusion": "failure",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163355326934",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install --require-hashes -r requirements-dev.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m scripts.check_audit --run",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "ARM64 diagnostic build",
+      "conclusion": "failure",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163357868841",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Java 17",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/prepare_android.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run touch \"$RUNNER_TEMP/build-start\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build diagnostic APK",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/verify_android.sh debug",
+          "conclusion": "success"
+        },
+        {
+          "name": "Audit packaged Python distributions",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Preserve dependency reports even when the audit blocks distribution",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload only after audit and distribution review",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Set up Java 17",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Python",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "verified_artifacts": {
+    "android-dependencies": "sha256:b71b8271b6a6853434e699ea2d792125e05456f6c54829014a59bf28ed89d665",
+    "audit": "sha256:4ccefcaf7bdac3c39b956fa1a0ba03825e84bb685f60a43733b9775e9d123300",
+    "checks": "sha256:affcd0d7dc32ac6948c68fd936c74f7016430d34b41a30d764505a9636111c6a"
+  },
+  "apk_sha256_from_sbom": "3692e0727abc438535b9feb548c0621e338d9597ae1bb8fb9ec73d52916650a0",
+  "reports_sha256": {
+    "audit.json": "bb79aa00a7ba3a22baefab41285d1faea8a90a105e8238f0650e26c5db0538e8",
+    "android-audit.json": "6ff5045527514e46c37e978a23de122ef872074e21883a11ca09daf0b9425c12",
+    "components.cdx.json": "e3a23664f06986f4db698e5d59a22c85d07f22050c57bbce093734bcbbd7d9be",
+    "tests.xml": "4530f779c85c234b1b38bcd5bb408bdc60a59eab76d46b9e0432b5738da8738e",
+    "bandit.json": "923f402c5acd13dc88c0e096ed8dae2112956b7a25b125b91d294ee084a460e4"
+  }
+}
