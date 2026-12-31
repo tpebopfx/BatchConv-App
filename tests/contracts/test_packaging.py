@@ -34,3 +34,12 @@ def test_standalone_media_sources_are_current():
         if name.endswith(".schema.json"):
             origin = Path("colab") / name
         assert source == origin.read_text()
+
+
+def test_server_excluded_from_android_sources():
+    from configparser import ConfigParser
+    config=ConfigParser(interpolation=None)
+    config.read("buildozer.spec")
+    excluded=config["app"]["source.exclude_dirs"].split(",")
+    assert "batchconv_server" in excluded
+    assert "cheroot" not in config["app"]["requirements"].lower()

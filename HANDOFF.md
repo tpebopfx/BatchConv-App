@@ -1,5 +1,13 @@
 # Передача работы
 
+## S3 · граница и протокол · 31.12.2026
+
+Создана feature/selfhost-server от 1d51015. Исполняемый код S2 a72169e проверен отдельно в №22. Изменены docs/S3.md, DECISIONS.md, buildozer.spec, batchconv_server/requirements.lock и tests/contracts/test_packaging.py. [Согласованный объём прототипа и проект контракта](docs/S3.md).
+
+Чистое окружение Python 3.14, pip install --only-binary=:all: --require-hashes -r batchconv_server/requirements.lock и pip check успешны. Аудит 11 пакетов выявил KI-01. python -m pytest -q tests/contracts/test_packaging.py прошёл 3/3. На новой ветке APK не собирался. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее один серверный процесс, постоянная квитанция приёма и проверка HTTPS. Внешняя привязка, передача пользовательских файлов и выпуск запрещены. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Итог GitHub Actions №22 · S2 · 31.12.2026
 
 Проверен код a72169e4d8d209e6cd9f5ad8ee737bdc1187c5f0, проверка записана в документации после 7b2ad04. [Запуск №22](https://github.com/tpebopfx/BatchConv-App/actions/runs/53024078956) завершился failure. [Этапы и аудиты](docs/evidence/foundation/actions-22.json), [JUnit](docs/evidence/foundation/actions-22.xml), [SBOM](docs/evidence/foundation/components-22.cdx.json). Изменены только отчёты и реестр KI-01.
