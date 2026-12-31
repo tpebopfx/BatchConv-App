@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## Итог GitHub Actions №22 · S2 · 31.12.2026
+
+Проверен код a72169e4d8d209e6cd9f5ad8ee737bdc1187c5f0, проверка записана в документации после 7b2ad04. [Запуск №22](https://github.com/tpebopfx/BatchConv-App/actions/runs/53024078956) завершился failure. [Этапы и аудиты](docs/evidence/foundation/actions-22.json), [JUnit](docs/evidence/foundation/actions-22.xml), [SBOM](docs/evidence/foundation/components-22.cdx.json). Изменены только отчёты и реестр KI-01.
+
+Минимальная среда и тесты прошли, 312/312 без пропусков. Шаги buildozer -v android debug и bash scripts/verify_android.sh debug успешны. SHA-256 диагностического APK из отчёта 7abb46425e6cfbb2ecee9190de847d99ade752012283ef8fcb54f19f1398db34. Разрешение INTERNET, 153 компонента SBOM. Группы предупреждений LAME, Kivy и Gradle совпадают с №21. Аудиты 8 зависимостей ПК и 17 в APK завершились только с CVE-2026-137940 для Pillow 13.0.0 без исправленной версии. Загрузка APK пропущена. Подробности в [протоколе](TEST_REPORT.md).
+
+При выходе исправленной совместимой Pillow в первую очередь обновить закреплённые версии и хеши на ветке подготовки 1.4.0. Повторить чистую регрессию, оба аудита и Actions для точного кандидата, затем пройти устройство, подпись и лицензии. Пока разрешён только изолированный S3 в feature/selfhost-server. Не сливать ветки. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Проверка стабилизации S2 · a72169e · 31.12.2026
 
 Код a72169e4d8d209e6cd9f5ad8ee737bdc1187c5f0. В [отчёте](docs/STABILIZATION_S2.md) и [данных](docs/evidence/foundation/stabilization.json) приведены проверка KI-20…28 и дополнительный опыт с остановкой занятого исполнителя. Обновлены KNOWN_ISSUES, REQUIREMENTS_TRACKER, docs/ACCEPTANCE, REMOTE_QA, MIGRATION, ARCHITECTURE, DECISIONS, CHANGELOG и ROADMAP. В основной матрице подтверждён 81 из 112 сценариев на ПК. В дополнении 34 из 120.
