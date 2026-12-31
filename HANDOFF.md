@@ -2,11 +2,13 @@
 
 ## Этап C · KI-18 и KI-19 · 31.12.2026
 
-Ветка feature/tz3. Последний локально проверенный код — `e601a92956c80471816e58b9ee655d7a1f98b75f`. Коммит `8435ff33771478807436eeac632b37c35a387eab` исправил точность предупреждения о размере. Обновлены batchconv/encoder.py, colab/BatchConv_Encoder.ipynb, tests/test_encoder.py, scripts/target_check.py, scripts/stress_encoder.py, scripts/ui_check.py и ui/app.js. В e601a92 исправлено чтение старого процента в ui/app.js и ui/messages.json, добавлена проверка истории в scripts/ui_check.py. Схема БД, файлы пользователей и параметры кодирования не менялись.
+Ветка feature/tz3. Последний коммит кода с локальной регрессией и результатом GitHub Actions — `e601a92956c80471816e58b9ee655d7a1f98b75f`. Коммит `8435ff33771478807436eeac632b37c35a387eab` исправил точность предупреждения о размере. Обновлены batchconv/encoder.py, colab/BatchConv_Encoder.ipynb, tests/test_encoder.py, scripts/target_check.py, scripts/stress_encoder.py, scripts/ui_check.py и ui/app.js. В e601a92 исправлено чтение старого процента в ui/app.js и ui/messages.json, добавлена проверка истории в scripts/ui_check.py. Схема БД, файлы пользователей и параметры кодирования не менялись.
 
 На обоих коммитах локально и в GitHub по 241 из 241 теста без пропусков. Пройдены четыре сценария Chromium, Java, проверки без FFmpeg, нехватки памяти и места, калибровка QA-085. Подробности и границы проверки в [протоколе](TEST_REPORT.md) и [реестре](KNOWN_ISSUES.md). Обновлены CHANGELOG, трекер, docs/ACCEPTANCE, docs/MIGRATION, docs/BUILD_WARNINGS и docs/evidence/stabilization.
 
-[Actions №18](https://github.com/tpebopfx/BatchConv-App/actions/runs/52901114669) собрал и проинспектировал ARM64 APK, оба аудита остановлены KI-01. [№19](https://github.com/tpebopfx/BatchConv-App/actions/runs/52903696119) запущен на e601a92. После его завершения сверить отчёты, журнал ARM64 и описи, обновить состояние и проверить итоговый ZIP. Не запускать S1, не менять main и не выпускать релиз.
+[Actions №18](https://github.com/tpebopfx/BatchConv-App/actions/runs/52901114669) собрал и проинспектировал ARM64 APK, оба аудита остановлены KI-01. [№19](https://github.com/tpebopfx/BatchConv-App/actions/runs/52903696119) завершён на e601a92 с таким же результатом. Проверены SHA запусков, архивы отчётов и описи. Изменения после e601a92 касаются только документации и доказательств. KI-15…19 проверены на ПК. Для KI-14 локально воспроизведены четыре SHA-256 библиотек JPEG из №17 и №18. Две независимые сборки всего APK одного SHA ещё не сверялись.
+
+**Продолжение.** Проверить наличие исправленной версии Pillow и совместимость с Android. При её выходе обновить зависимость, фиксацию пакетов и рецепт, повторить проверки изображений, полную регрессию и оба аудита в чистом CI. До выпуска остаются подтверждение прав и комплектности исходников, подпись владельца, испытания на Galaxy A05s и проверка передачи в реальном Colab. Учитывать ограничения [KNOWN_ISSUES](KNOWN_ISSUES.md). В текущем объёме разрешены только исправления в feature/tz3. Не запускать S1, не менять main и не выпускать релиз.
 
 ## Этап C · KI-15…17 · 31.12.2026
 
