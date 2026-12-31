@@ -153,7 +153,8 @@ def run_case(name, root):
                 report = status["result_metadata"]
                 delta = round((actual - target) * 100 / target, 2)
                 assert report["target_deviation_percent"] == delta
-                assert any("differs from the target" in w for w in report["warnings"]) == (abs(delta) > 5)
+                outside_tolerance = abs(actual - target) > target // 20
+                assert any("differs from the target" in w for w in report["warnings"]) == outside_tolerance
             return dict(
                 case=name,
                 target_deviation_percent=delta,

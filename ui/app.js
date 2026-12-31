@@ -75,8 +75,9 @@ function frameRate(video) {
 function comparison(m) {
   const a = m?.input?.size_bytes,
     b = m?.output?.size_bytes;
-  if (!a || !b) return t('common.unknown');
+  if (!Number.isSafeInteger(a) || a <= 0 || !Number.isSafeInteger(b) || b <= 0) return t('common.unknown');
   const delta = b - a,
+    distance = Math.abs(delta),
     pct = (x) => (Math.abs(x) < 0.01 ? '< ' + number(0.01) : number(Math.abs(x))) + '%';
   let msg =
     formatSize(a) +
@@ -86,17 +87,17 @@ function comparison(m) {
     (delta
       ? t(delta > 0 ? 'encoder.growth' : 'encoder.reduction', { percent: pct((delta * 100) / a) }) +
         ' (' +
-        formatSize(Math.abs(delta)) +
+        (distance * 10000 < a ? number(distance) + (state.lang === 'ru' ? ' Б' : ' B') : formatSize(distance)) +
         ')'
       : t('encoder.unchanged'));
   const target = m.target_size_bytes;
-  if (target)
+  if (Number.isSafeInteger(target) && target > 0)
     msg +=
       ' · ' +
       (b === target
         ? t('encoder.onTarget')
         : t(b > target ? 'encoder.over' : 'encoder.under', { percent: pct(((b - target) * 100) / target) })) +
-      (Math.abs(b - target) > 0.05 * target ? ' ⚠' : '');
+      (Math.abs(b - target) * 20 > target ? ' ⚠' : '');
   if (m.output.avg_frame_rate || m.output.r_frame_rate)
     msg += ' · ' + t('fps.output', { value: frameRate(m.output) });
   return msg;

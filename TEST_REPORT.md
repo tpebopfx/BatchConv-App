@@ -1,5 +1,13 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Этап C · KI-18 · проверка границ · 31.12.2026
+
+До изменений сохранён снимок d189c998a869a595caeda96a530cedfcd9ce777e. SHA-256 архива tar — d3d030ba4e71b4b827fd18036d84ba10a8ca37e390b192daeb6a1b708d556f66. На исходном коде шесть новых проверок pytest воспроизвели пропуск предупреждения. Chromium показал 1,23 КБ при изменении на 1 234 байта из 120 000 000.
+
+- После исправления `python -m pytest -q tests/test_encoder.py tests/test_tz3.py -k 'target_warning or size_directions or target_size'` — 8 из 8. Пять целей, обе стороны допуска, ближайшие целые значения внутри и вне него, сохранность предупреждений, сравнение без цели.
+- `CHROMIUM=/usr/bin/chromium python -m scripts.ui_check` прошёл в Chromium. Проверены оба направления изменения размера, русская и английская локали, обе темы, недостоверные размеры и точные байты при изменении менее 0,01%.
+- `ruff check .`, `node --check ui/app.js` и сверка SHA-256 блокнота после повторного `python scripts/generate.py` прошли.
+
 ## Этап C · завершение проверки KI-15…17 · 31.12.2026
 
 Результаты относятся к `6856dc6edb682ebf8c7bd14892e4e90cd5ec6f1d` из feature/tz3. [Сводка локальных измерений](docs/evidence/stabilization/local-6856dc6.json) · [доказательства GitHub](docs/evidence/stabilization/actions-17.json) · [опись компонентов](docs/evidence/stabilization/components-17.cdx.json).

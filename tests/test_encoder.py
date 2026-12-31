@@ -6,6 +6,7 @@ import pytest
 from batchconv.encoder import (
     EncoderError,
     analyze_video,
+    build_comparison,
     build_encoder_profile,
     build_target_size_commands,
     calculate_target_bitrate,
@@ -232,3 +233,30 @@ def test_pq_transfer_is_classified_as_hdr():
         }
     )
     assert stream["is_hdr"] is True
+
+
+@pytest.mark.parametrize("target", [1_000_000, 1_000_001, 25_000_000, 25_000_019, 1_073_741_824])
+def test_target_warning_uses_exact_bytes_before_display_rounding(target):
+    plan = {"target_size_bytes": target, "warnings": ["existing"]}
+    original = {"size_bytes": 120_000_000}
+    limit = target // 20
+    for sign in (-1, 1):
+        for distance in (0, 1, limit - 1, limit, limit + 1):
+            delta = sign * distance
+            report = build_comparison(original, {"size_bytes": target + delta}, plan)
+            assert report["target_deviation_percent"] == round(delta * 100 / target, 2)
+            assert report["warnings"][0] == "existing"
+            assert len(report["warnings"]) == 1 + (distance > limit), (target, delta)
+            if distance > limit:
+                assert f"{delta:+d} bytes" in report["warnings"][-1]
+            assert plan["warnings"] == ["existing"]
+
+
+def test_target_warning_is_independent_of_size_change_and_absent_without_a_target():
+    for original in (10_000_000, 120_000_000):
+        result = {"size_bytes": 26_250_001}
+        report = build_comparison({"size_bytes": original}, result, {"target_size_bytes": 25_000_000})
+        assert report["target_deviation_percent"] == 5.0
+        assert report["warnings"] and report["size_difference_bytes"] == 26_250_001 - original
+        ordinary = build_comparison({"size_bytes": original}, result, {})
+        assert ordinary["target_deviation_percent"] is None and not ordinary["warnings"]

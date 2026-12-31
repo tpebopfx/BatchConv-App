@@ -30,6 +30,28 @@ def media(path, *args):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", *args, str(path)], check=True)
 
 
+def check_size_boundaries(page, lang):
+    compare = """([a,b,t]) => comparison({
+        input: {size_bytes:a}, output:{size_bytes:b}, target_size_bytes:t
+    })"""
+    for target in (25_000_000, 25_000_019):
+        limit = target // 20
+        for sign in (-1, 1):
+            for distance in (limit - 1, limit, limit + 1):
+                text = page.evaluate(compare, [120_000_000, target + sign * distance, target])
+                assert ("⚠" in text) == (distance > limit), text
+                direction = ("меньше цели", "больше цели") if lang == "ru" else ("under target", "over target")
+                assert direction[int(sign > 0)] in text, text
+    for delta in (-1234, 1234):
+        text = page.evaluate(compare, [120_000_000, 120_000_000 + delta, None])
+        assert ("< 0,01%" if lang == "ru" else "< 0.01%") in text, text
+        exact = text.replace(",", "").replace("\u00a0", "").replace("\u202f", "")
+        assert ("1234 Б" if lang == "ru" else "1234 B") in exact, text
+    missing = page.evaluate("() => t('common.unknown')")
+    for a, b in ((-1, 40), (100, 0), (None, 30), (10, -12), ("20", 10)):
+        assert page.evaluate(compare, [a, b, None]) == missing
+
+
 def exercise(page, base, directory):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
@@ -87,6 +109,7 @@ def exercise(page, base, directory):
             get("#language-button").click()
         for _ in range(2):
             get("#theme-button").click()
+            check_size_boundaries(page, lang)
             for tab in ["about", "encoder", "history", "converter"]:
                 get("#tab-" + tab).click()
                 expect(get("#page-" + tab)).to_be_visible()

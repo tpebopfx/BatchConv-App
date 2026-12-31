@@ -1358,10 +1358,13 @@ def build_comparison(
     target_size = plan.get("target_size_bytes")
     target_deviation = None
     if isinstance(target_size, int) and target_size > 0:
-        target_deviation = round((output_size - target_size) / target_size * 100, 2)
-        if abs(target_deviation) > 5:
+        target_delta = output_size - target_size
+        target_deviation = round(target_delta * 100 / target_size, 2) or 0.0
+        # Exactly 5% is allowed. Compare the bytes before rounding the display value.
+        if abs(target_delta) * 20 > target_size:
             warnings.append(
-                f"Actual output differs from the target size by {target_deviation:+.1f}%; target size is an estimate."
+                f"Actual output differs from the target size by {target_delta:+d} bytes "
+                "(outside ±5%). The target size is an estimate."
             )
     return {
         "input": {

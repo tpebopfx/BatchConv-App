@@ -59,7 +59,8 @@ def measure(source, directory, size, sha, preset):
     deviation = round((actual - target) * 100 / target, 2)
     assert result["target_deviation_percent"] == deviation
     assert result["output_bytes"] == actual and result["output"]["codec"] == "h264"
-    assert any("differs from the target" in s for s in result["warnings"]) == (abs(deviation) > 5)
+    outside_tolerance = abs(actual - target) > target // 20
+    assert any("differs from the target" in s for s in result["warnings"]) == outside_tolerance
     return {
         "scenario": "QA-085",
         "preset": preset,
@@ -72,7 +73,7 @@ def measure(source, directory, size, sha, preset):
         "target_bytes": target,
         "actual_bytes": actual,
         "target_deviation_percent": deviation,
-        "outside_tolerance": abs(deviation) > 5,
+        "outside_tolerance": outside_tolerance,
     }
 
 
