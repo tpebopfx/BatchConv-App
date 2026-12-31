@@ -85,6 +85,19 @@ class Experiments(unittest.TestCase):
             time.sleep(0.03)
         self.fail("job timeout")
 
+    def test_missing_response_after_acceptance(self):
+        # Also observe interpreter shutdown. IOBase errors in the writer destructor
+        # would otherwise exit with status zero after a successful replay.
+        result = subprocess.run(
+            [sys.executable, "-m", "batchconv_server.lost_response"],
+            capture_output=True,
+            text=True,
+            timeout=35,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PASS TR-007", result.stdout)
+        self.assertEqual(result.stderr, "")
+
     def test_private_config(self):
         with self.assertRaises(BlockingIOError):
             Store(self.root)

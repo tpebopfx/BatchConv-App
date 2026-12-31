@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S3 · потерянный ответ TR-007 · 31.12.2026
+
+Проверен b4b6452. В [первом CI S3](https://github.com/tpebopfx/BatchConv-App/actions/runs/53027257243) прошли 5 опытов и проверки упаковки, аудит 11 пакетов остановился на KI-01. Вне исходного набора трижды разорвано HTTPS до чтения ответа. Обнаружена ошибка OSError в деструкторе буфера Cheroot при закрытии сокета. В batchconv_server/lab.py выходной поток закрывается до сокета, добавлены lost_response.py и проверка завершения дочернего процесса в checks.py.
+
+До исправления все три повтора сохранили одну квитанцию, но каждый оставил диагностический traceback. После исправления python -m batchconv_server.lost_response прошёл три раза без ошибок закрытия. python -m unittest -v batchconv_server.checks прошёл 6/6, включая проверку stderr при завершении интерпретатора. Ruff прошёл.
+
 ## S3 · первый сквозной опыт на Linux · 31.12.2026
 
 База 4b90f49. Добавлены batchconv_server/app.py, storage.py, worker.py, lab.py, __main__.py, checks.py и audit.py. Обновлены lock, tests/contracts/test_packaging.py, ARCHITECTURE.md и [инструкция](docs/S3.md). Добавлена отдельная проверка .github/workflows/s3-lab.yml. Публикации сервиса нет.

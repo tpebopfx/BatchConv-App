@@ -12,6 +12,7 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
+from cheroot.server import HTTPConnection
 from cheroot.ssl.builtin import BuiltinSSLAdapter
 from cheroot.wsgi import Server
 
@@ -19,6 +20,19 @@ from .app import V1, create_app
 from .worker import Scheduler
 
 ADDRESS = "127.0.0.1"
+
+
+class LabConnection(HTTPConnection):
+    def close(self):
+        # Cheroot 11.1.2 closes the reader and socket but leaves the writer to
+        # GC. A disconnected peer may leave a buffered response to flush.
+        try:
+            self.wfile.close()
+        except (ConnectionError, ssl.SSLEOFError, ssl.SSLZeroReturnError):
+            # The peer has already gone. The receipt was committed before send.
+            pass
+        finally:
+            super().close()
 
 
 def certificates(folder):
@@ -149,6 +163,7 @@ def _listen(store):
             request_queue_size=6,
             timeout=4,
         )
+        httpd.ConnectionClass = LabConnection
         httpd.max_request_header_size = 8192
         httpd.max_request_body_size = 4096
         httpd.ssl_adapter = BuiltinSSLAdapter(str(folder / "server.pem"), str(folder / "server.key"))
