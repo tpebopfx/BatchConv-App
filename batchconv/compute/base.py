@@ -11,6 +11,12 @@ class ProviderCapabilities:
     available: bool
     mode: str
     reason: str | None = None
+    # The legacy 'available' field is the encoder flag, not transport readiness.
+    provider_kind: str = "local"
+    availability: str = "ready"
+    profiles: tuple[str, ...] = ()
+    capability_revision: str = ""
+    version: int = 1
 
 
 class ComputeProvider(Protocol):

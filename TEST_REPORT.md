@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S1 · контракты · WIP · 31.12.2026
+
+Ветка feature/execution-foundation от 072623262237fd1b8b48cdf87f801cd75f81f656. Последний ранее проверенный код e601a92. Снимок Git tar до правок имеет SHA-256 bcf4c39290db451db3261c501c4ba8a70278f8736bd8abe6515472e3cfd8abf0. Добавлены batchconv/core, tools, compute/registry.py, изменения compute/base.py, local.py и colab_handoff.py. Старые маршруты пока без изменений. Регламент в AGENTS.md обновлён.
+
+Прошли ruff и `python -m pytest -q tests/contracts`, 27 из 27. На исходном снимке `python -m scripts.check_audit --run` блокирует только Pillow 13.0.0 (KI-01). Полный повтор исходных проверок продолжается.
+
 ## Этап C · регрессия 31.12.2026
 
 | Код | Локальная проверка | Проверка GitHub |

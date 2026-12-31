@@ -1,5 +1,13 @@
 # Передача работы
 
+## S1 · контракты · WIP · 31.12.2026
+
+Ветка feature/execution-foundation от 072623262237fd1b8b48cdf87f801cd75f81f656. Последний ранее проверенный код e601a92. Снимок Git tar до правок имеет SHA-256 bcf4c39290db451db3261c501c4ba8a70278f8736bd8abe6515472e3cfd8abf0. Добавлены batchconv/core, tools, compute/registry.py, изменения compute/base.py, local.py и colab_handoff.py. Старые маршруты пока без изменений. Регламент в AGENTS.md обновлён.
+
+Прошли ruff и `python -m pytest -q tests/contracts`, 27 из 27. На исходном снимке `python -m scripts.check_audit --run` блокирует только Pillow 13.0.0 (KI-01). Полный повтор исходных проверок продолжается. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее выделить профили конвертера, общий FFmpeg и части энкодера отдельным коммитом. Проверить автономный блокнот, S0, регрессию. Затем S2 с сохранением всех исправлений KI-15…19. Без S3 и публикации версии. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Этап C · KI-18 и KI-19 · 31.12.2026
 
 Ветка feature/tz3. Последний коммит кода с локальной регрессией и результатом GitHub Actions — `e601a92956c80471816e58b9ee655d7a1f98b75f`. Коммит `8435ff33771478807436eeac632b37c35a387eab` исправил точность предупреждения о размере. Обновлены batchconv/encoder.py, colab/BatchConv_Encoder.ipynb, tests/test_encoder.py, scripts/target_check.py, scripts/stress_encoder.py, scripts/ui_check.py и ui/app.js. В e601a92 исправлено чтение старого процента в ui/app.js и ui/messages.json, добавлена проверка истории в scripts/ui_check.py. Схема БД, файлы пользователей и параметры кодирования не менялись.
