@@ -1,0 +1,60 @@
+{
+  "head_sha": "25cf267c1028d4e7023f3ed3cfc253c460fafc58",
+  "run": "https://github.com/tpebopfx/BatchConv-App/actions/runs/53027631543",
+  "conclusion": "failure",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install isolated runtime",
+      "conclusion": "success"
+    },
+    {
+      "name": "Exercise actual TLS and recover a killed process",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check server code and package exclusions",
+      "conclusion": "success"
+    },
+    {
+      "name": "Audit the full server runtime",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Retain audit evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "audit_zip_sha256": "ad77343724421dd72acb4c6f87a5c42a20afc1852605e0f75f11b0badf9eb970",
+  "packages": 11,
+  "findings": [
+    "pillow==13.0.0 CVE-2026-137940"
+  ],
+  "local_source_archive_sha256": "7902a4cec7875d28946b8ec2a2f9e22b284bdbedaccf715f6a9a942de63f3efd",
+  "local_loopback_runs": 3,
+  "tests_each": 6,
+  "local_bandit_medium_or_high": 0
+}
