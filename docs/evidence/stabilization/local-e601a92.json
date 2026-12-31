@@ -1,0 +1,40 @@
+{
+  "head_sha": "e601a92956c80471816e58b9ee655d7a1f98b75f",
+  "platform": "Linux x86_64, Python 3.14.10, FFmpeg 7.1.5, Chromium 156, JVM 17",
+  "zip_sha256": "54963247279f45e52576507835b6152673b2b76a12b31882b34492539065e76f",
+  "local_pytest": {
+    "passed": 241,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0
+  },
+  "ui_checks": [
+    "ui_check",
+    "ui_transitions",
+    "ui_addendum",
+    "ui_fps"
+  ],
+  "device_tested": false,
+  "official_colab_tested": false,
+  "boundary_cases": {
+    "targets": 240,
+    "seed": 18,
+    "remainder_classes": 20,
+    "python_cases": 1920,
+    "browser_cases": 3840,
+    "browser_change_threshold_cases": 18
+  },
+  "legacy_history": {
+    "rows": 8,
+    "locales": [
+      "ru",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewport_width": 320,
+    "records_unchanged": true
+  }
+}

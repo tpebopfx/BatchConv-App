@@ -1,0 +1,132 @@
+{
+  "head_sha": "8435ff33771478807436eeac632b37c35a387eab",
+  "platform": "Linux x86_64, Python 3.14.10, FFmpeg 7.1.5, Chromium 156, JVM 17",
+  "zip_sha256": "a7cc18f79c74843723afcadc4499d4f1f6a51db607e092733228dc0a18f03be3",
+  "local_pytest": {
+    "passed": 241,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0
+  },
+  "ui_checks": [
+    "ui_check",
+    "ui_transitions",
+    "ui_addendum",
+    "ui_fps"
+  ],
+  "device_tested": false,
+  "official_colab_tested": false,
+  "noise": [
+    {
+      "actual_bytes": 20731563,
+      "audio": false,
+      "duration_s": 8,
+      "fps": 25,
+      "input_bytes": 120015270,
+      "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+      "outside_tolerance": true,
+      "preset": "fastest",
+      "resolution": "800x500",
+      "scenario": "QA-085",
+      "target_bytes": 25000000,
+      "target_deviation_percent": -17.07
+    },
+    {
+      "actual_bytes": 21494725,
+      "audio": false,
+      "duration_s": 8,
+      "fps": 25,
+      "input_bytes": 120015270,
+      "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+      "outside_tolerance": true,
+      "preset": "balanced",
+      "resolution": "800x500",
+      "scenario": "QA-085",
+      "target_bytes": 25000000,
+      "target_deviation_percent": -14.02
+    }
+  ],
+  "motion": [
+    {
+      "scenario": "QA-085",
+      "preset": "fastest",
+      "input_bytes": 119760199,
+      "input_sha256": "1f037f6f9d3c970a9086df2a6339a308ccb4a7450c0d45fe7ae6169dab39cb2a",
+      "resolution": "1280x720",
+      "fps": 25,
+      "duration_s": 120,
+      "audio": true,
+      "target_bytes": 25000000,
+      "actual_bytes": 24347939,
+      "target_deviation_percent": -2.61,
+      "outside_tolerance": false
+    },
+    {
+      "scenario": "QA-085",
+      "preset": "balanced",
+      "input_bytes": 119760199,
+      "input_sha256": "1f037f6f9d3c970a9086df2a6339a308ccb4a7450c0d45fe7ae6169dab39cb2a",
+      "resolution": "1280x720",
+      "fps": 25,
+      "duration_s": 120,
+      "audio": true,
+      "target_bytes": 25000000,
+      "actual_bytes": 24341577,
+      "target_deviation_percent": -2.63,
+      "outside_tolerance": false
+    }
+  ],
+  "fullhd": {
+    "case": "fullhd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "elapsed_seconds": 73.4,
+    "frames": 1350,
+    "input_bytes": 14414446,
+    "max_pts_difference_us": 0,
+    "media_seconds": 45,
+    "observed_phases": [
+      "completed",
+      "encoding_pass1",
+      "encoding_pass2",
+      "queued",
+      "verifying"
+    ],
+    "output_bytes": 11014741,
+    "sampled_child_peak_kib": 291540,
+    "stream_duration_difference_s": 0.013,
+    "target_bytes": 12000000,
+    "target_deviation_percent": -8.21
+  },
+  "s0_repeat": {
+    "api_routes": 21,
+    "responses": 26,
+    "source": {
+      "fps": "2877/100",
+      "height": 734,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1306
+    },
+    "video": {
+      "fps": "2877/100",
+      "height": 720,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1280
+    },
+    "python_socket_events": 0,
+    "repeat_count": 5,
+    "video_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a",
+    "jpeg_sha256": "83a1bfda83112794f826893489a6a8d85e1e2b5d8e4a6b9548dd154180eb01ef"
+  },
+  "offline_notebook": [
+    "PASS 7 invalid documents rejected before any video or image prompt",
+    "PASS actual notebook v1 MP4, 2877/100",
+    "PASS actual notebook v2, twice, archives verified, all previous outputs preserved, no Python network requests"
+  ]
+}

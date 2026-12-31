@@ -1,0 +1,48 @@
+{
+  "architecture": "arm64-v8a",
+  "cmake": "3.31.10",
+  "android_ndk": "r28c",
+  "source": "libjpeg-turbo 2.0.1",
+  "source_sha256": "a30db8bcc8a0fab56998ea134233a8cdcb7ac81170e7d87f8bc900f02dda39d4",
+  "strip": "llvm-strip --strip-unneeded",
+  "same_day": "2026-12-30T15:00:00Z",
+  "next_day": "2026-12-31T15:00:00Z",
+  "sha256": {
+    "same_a": {
+      "libjpeg.so": "11c3a3eecd294a62d87810dbd7d5532e507eb39da07cf033a8e4c70f942b9f8e",
+      "libturbojpeg.so": "f4ded817b95db42f1468d71a1cba39aa0f2551bb62a0fb94f1be3eb3cf63c3bf"
+    },
+    "same_b": {
+      "libjpeg.so": "0c8f533d5d090ae8ee5bb4ca78305f98e64d30ddc141c25749365af62fb9fe05",
+      "libturbojpeg.so": "5f0e50bea027b1f857c83bd327edd537fb044469ce1f1b07d7f118b14c72be08"
+    },
+    "next_day": {
+      "libjpeg.so": "d3cd8d1bc0087c7e7432c9573d664fefd8f8fc6feab3293b024e1713ef45d9d8",
+      "libturbojpeg.so": "d564b8369b21d35fec502a8caf73947af4476dba0e1ec8e96fbac85beadc6d6a"
+    },
+    "mapped_a": {
+      "libjpeg.so": "acce8f4591a2ef94b51bbb7201165f7df82866bd32f62ff81b701593084a5be1",
+      "libturbojpeg.so": "e0fbc4f06f562cb832161d73fad20a0714860495cda1864d5d153103aa53f7fd"
+    },
+    "mapped_b": {
+      "libjpeg.so": "acce8f4591a2ef94b51bbb7201165f7df82866bd32f62ff81b701593084a5be1",
+      "libturbojpeg.so": "e0fbc4f06f562cb832161d73fad20a0714860495cda1864d5d153103aa53f7fd"
+    },
+    "mapped_c": {
+      "libjpeg.so": "908f13d777d065bbf6cb1e17c0844c516dba80f7df687d552bb9ae4d4cb30ac7",
+      "libturbojpeg.so": "16c4ce2475556376e525a1a0866077ba8e09c9aef20f8c94be292269abf773fc"
+    },
+    "compare_17": {
+      "libjpeg.so": "bc230d310b2e80f53b573a555259317d3be6497e8457f8c5379c6915f023d9ab",
+      "libturbojpeg.so": "954cfcd32a71b6b219a55763daefeae4cb391d9cd34591297af14d5ef6092c5c"
+    },
+    "compare_18": {
+      "libjpeg.so": "4bc2015cdbb5def8122719bb651141ad9c63fdfb0b5d8060fd2b9e0cbe189261",
+      "libturbojpeg.so": "ce956296cae5d58284333018f14564ad79d2120bb5d15b5a4d28b45cbfe0cf3b"
+    }
+  },
+  "matching_workflow_runs": [
+    17,
+    18
+  ]
+}

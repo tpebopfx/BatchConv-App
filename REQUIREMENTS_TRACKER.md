@@ -31,7 +31,7 @@ LOCAL-001 и CI-001 подтверждены только на S0. [Запуск
 | ID | Приоритет | Статус | Требование | Доказательства или контроль | Оставшееся действие |
 | --- | --- | --- | --- | --- | --- |
 | CI-01 | P0 | VERIFIED | Устранить 19 ошибок Ruff в Python и notebook (04). | Ruff, QA-002…003 | После правок повторять генерацию и линтер |
-| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 235 тестов без пропусков на 6856dc6 | Сохранять lock и контроль пропусков при обновлениях |
+| CI-02 | P0 | VERIFIED | Воспроизводимые тестовые зависимости, jsonschema, наличие FFmpeg и контроль пропусков (04). | QA-001…004, 241 тест без пропусков на 8435ff3 | Сохранять lock и контроль пропусков при обновлениях |
 | CI-03 | P0 | VERIFIED | Переписать сборку SQL в HistoryDatabase, проверить миграции и Bandit (05). | QA-006, QA-100, test_migration_preserves_v1_and_rolls_back | Проверено в SQLite на ПК. Обновление Android отдельно в REL-01 |
 | SEC-01 | P0 | BLOCKED | Проверить предупреждение ImageMath, закрыть выбор декодеров и ввести проверку зависимостей (06). | QA-007…008, [ПК](docs/evidence/actions-15/desktop-audit.json) и [APK](docs/evidence/actions-15/android-audit.json) №15 | KI-01. Нужна исправленная версия и повторный аудит |
 | SEC-02 | P0 | IMPLEMENTED | Обновить реальный Android-рецепт Pillow, проверить ARM64-модули и их версии (07). | APK, SBOM, _imaging, _webp | KI-02. После чистой сборки проверить импорт на устройстве ARM64 |
@@ -52,7 +52,7 @@ LOCAL-001 и CI-001 подтверждены только на S0. [Запуск
 | UI-03 | P1 | IN_PROGRESS | Честный прогресс, частичный успех, пауза и отмена с подтверждением сервера (17, 19). | QA-051…065, test_control_first_pass | 3/1/1 и ETA проверены в Chromium. Проверить системные прерывания Android |
 | ENC-03 | P1 | IMPLEMENTED | Разнести анализ, возможности, состояние задачи и результат по отдельным полям (17). | QA-047, QA-050, Chromium | KI-02. Проверить нативные успешный и ошибочный анализ |
 | ENC-04 | P1 | IN_PROGRESS | Устранить зависание и разрешить повтор после успеха, отказа и отмены (17–19). | QA-050…060, повтор после ошибки места | KI-02. Проверить нативные отмены после прогона очереди на ПК |
-| ENC-05 | P1 | VERIFIED | Корректный рост, уменьшение, единицы измерения и отклонение от цели (23). | QA-083, QA-086…087, test_size_directions, Chromium | Проверена арифметика. Достижимость заданного объёма отдельно в QA-085 |
+| ENC-05 | P1 | VERIFIED | Корректный рост, уменьшение, единицы измерения и отклонение от цели (23). | QA-083, QA-085…087, test_size_directions, test_target_warning, Chromium | Проверена арифметика. Достижимость заданного объёма отдельно в QA-085 |
 | ENC-06 | P1 | IN_PROGRESS | Привести пять режимов к проверяемым гарантиям и одинаковым правилам локально и в Colab (21–25). | QA-079…094, test_encoder.py, test_colab_worker.py | KI-08. Проверить VFR, HDR и сравнение в официальном Colab |
 | DATA-02 | P1 | IN_PROGRESS | Доработать экспорт, очистку истории и ZIP без потери готовых данных (26). | QA-095…100, ZIP с одинаковыми именами | KI-02. Проверить MediaStore и повторное сохранение на Android |
 | LANG-01 | P1 | IN_PROGRESS | Полная локализация RU/EN и сохранение выбора на случайном порту (27–28). | QA-101…105, Chromium, два каталога | KI-06. Проверить системные сообщения Android и смену порта |
@@ -97,7 +97,7 @@ LOCAL-001 и CI-001 подтверждены только на S0. [Запуск
 | QA-001 | CI-02 | P0 | VERIFIED | Установить только заявленный тестовый lock в пустом окружении | pip check, импорт зависимостей в чистом Python 3.14 |
 | QA-002 | CI-01 | P0 | VERIFIED | Запустить ruff check . из корня с включённым notebook | ruff check . |
 | QA-003 | CI-01 | P0 | VERIFIED | Проверить повторную генерацию notebook и каталогов локализации | scripts/generate.py, сравнение SHA-256, nbformat.validate |
-| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest на ПК и в GitHub Actions №17, 235 из 235 · [JUnit](docs/evidence/stabilization/actions-17.xml) |
+| QA-004 | CI-02 | P0 | VERIFIED | Запустить полный набор pytest в окружении с эталонными кодеками | pytest на ПК и в GitHub Actions №18, 241 из 241 · [JUnit](docs/evidence/stabilization/actions-18.xml) |
 | QA-005 | CI-02 | P0 | VERIFIED | Подготовить отдельный образ без FFmpeg | Docker без FFmpeg и сети · scripts/no_media_check.py, JPEG 47×53 и ffmpeg_unavailable |
 | QA-006 | CI-03 | P0 | VERIFIED | Запустить Bandit с релизным порогом и тест SQLite с Unicode и апострофом | Bandit -ll, test_sql_paging_and_unicode |
 | QA-007 | SEC-01 | P0 | VERIFIED | Подставить новый нерассмотренный advisory в тест политики | test_reject_nonfree_and_incomplete_audit |
@@ -178,9 +178,9 @@ LOCAL-001 и CI-001 подтверждены только на S0. [Запуск
 | QA-082 | CODEC-02 | P1 | VERIFIED | Переключить quality на MPEG-4 Part 2 | test_mpeg4_fallback_does_not_receive_libx264_specific_crf_or_preset |
 | QA-083 | ENC-05 | P1 | VERIFIED | Рассчитать 25 МБ на 120 с с AAC 160 кбит/с | test_size_directions |
 | QA-084 | ENC-05 | P1 | VERIFIED | Подать цель, которую полностью занимает звук | test_target_bitrate_respects_audio_budget_and_validates_impossible_size |
-| QA-085 | ENC-05 | P1 | VERIFIED | Обработать 120 МБ до примерно 25 МБ на контрольном файле | scripts.target_check.measure · 119 760 199 → 24 343 847 и 24 342 595 байт. При выходе за ±5% на шуме есть предупреждение |
+| QA-085 | ENC-05 | P1 | VERIFIED | Обработать 120 МБ до примерно 25 МБ на контрольном файле | scripts.target_check.measure · 8435ff3, 119 760 199 → 24 347 939 и 24 341 577 байт. На шуме и при выходе на байт за ±5% есть предупреждение |
 | QA-086 | ENC-05 | P1 | VERIFIED | Проверить рост 100 000 000 → 149 520 000 | test_size_directions, build_comparison |
-| QA-087 | ENC-05 | P1 | VERIFIED | Проверить исходный размер 0, отсутствие данных, равенство и разницу в один байт | test_size_directions и comparison в Chromium |
+| QA-087 | ENC-05 | P1 | VERIFIED | Проверить исходный размер 0, отсутствие данных, равенство и разницу в один байт | test_size_directions, check_size_boundaries и check_history_sizes в Chromium |
 | QA-088 | ENC-06 | P1 | VERIFIED | Выполнить FFV1 с поддерживаемым целочисленным звуком | test_ffv1_integer_audio_and_float_guard |
 | QA-089 | ENC-06 | P1 | VERIFIED | Проверить AAC с float-декодированием | test_ffv1_integer_audio_and_float_guard |
 | QA-090 | ENC-06 | P1 | VERIFIED | Проверить remux с двумя аудио и субтитрами | test_remux_multiple_tracks |
