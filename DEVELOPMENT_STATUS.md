@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## S2.1.0 · план и исходный снимок · 31.12.2026
+
+Снимок 1d51015 в feature/execution-foundation. Исполняемый код a72169e. В ROADMAP.md, docs/S2_1.md, docs/MIGRATION.md, REQUIREMENTS_TRACKER.md и AGENTS.md сохранён план S2.1 и порядок возврата. В этой точке код приложения не менялся.
+
+Команда git archive --format=zip --prefix=BatchConv-App/ 1d51015 воспроизвела SHA-256 c7986f7122745c15d85d06b003b8c691781047e029c6accbe69bf0caddd4217d. Все 321 файла сверены с Git. На чистой распаковке python -m pytest -q tests/contracts tests/providers tests/test_formats.py tests/test_image_profile_matrix.py прошёл 54/54. PYTHONPATH=. python scripts/check_media_plans.py и PYTHONPATH=. python docs/evidence/providers_s0/measure.py подтвердили 22 плана, 21 маршрут, 26 ответов и выходные суммы снимка стабилизации. Обе матрицы проверены. Подробности в [протоколе](TEST_REPORT.md).
+
+Код S2.1 продолжать в feature/s2-1-structure с независимости конвертера от Colab. Актуальная на PyPI Pillow 13.0.0 остаётся под KI-01. Слияний и выпуска нет. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Итог GitHub Actions №22 · S2 · 31.12.2026
 
 Проверен код a72169e4d8d209e6cd9f5ad8ee737bdc1187c5f0, проверка записана в документации после 7b2ad04. [Запуск №22](https://github.com/tpebopfx/BatchConv-App/actions/runs/53024078956) завершился failure. [Этапы и аудиты](docs/evidence/foundation/actions-22.json), [JUnit](docs/evidence/foundation/actions-22.xml), [SBOM](docs/evidence/foundation/components-22.cdx.json). Изменены только отчёты и реестр KI-01.
