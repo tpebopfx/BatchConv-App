@@ -47,7 +47,7 @@ def check_size_boundaries(page, lang):
         assert ("< 0,01%" if lang == "ru" else "< 0.01%") in text, text
         exact = text.replace(",", "").replace("\u00a0", "").replace("\u202f", "")
         assert ("1234 Б" if lang == "ru" else "1234 B") in exact, text
-    missing = page.evaluate("() => t('common.unknown')")
+    missing = 'Нет данных' if lang == 'ru' else 'Unavailable'
     for a, b in ((-1, 40), (100, 0), (None, 30), (10, -12), ("20", 10)):
         assert page.evaluate(compare, [a, b, None]) == missing
 
@@ -262,6 +262,56 @@ def exercise(page, base, directory):
         page.screenshot(path="docs/history.png", animations="disabled")
 
 
+def check_history_sizes(page, database):
+    """Read legacy rows through the real history API, without rewriting stored reports."""
+    reports = [
+        {"size_reduction_percent": -49.52},
+        {"size_reduction_percent": 79.17},
+        {"size_reduction_percent": 0},
+        {"size_reduction_percent": "25"},
+        {"size_reduction_percent": 15, "input": {"size_bytes": 100}, "output": {"size_bytes": 102}},
+        {"size_reduction_percent": -30, "input": {"size_bytes": 0}, "output": {"size_bytes": 102}},
+        {"size_reduction_percent": 40, "input": {"size_bytes": 100}, "output": {"size_bytes": 0}},
+        {},
+    ]
+    for i, report in enumerate(reports):
+        database.upsert_job(
+            dict(
+                job_id=f"{i:032x}",
+                original_name=f"legacy-{i}.mp4",
+                job_type="encoder_compatibility",
+                profile_id="video_mp4_h264_aac",
+                created_at="2025-01-01T00:00:00Z",
+                updated_at="2025-01-01T00:00:01Z",
+                status="completed",
+                stage="completed",
+                elapsed_seconds=1,
+                output_bytes=102,
+                result_metadata=report,
+            )
+        )
+    page.locator("#tab-history").click()
+    for lang in ("en", "ru"):
+        if page.evaluate("state.lang") != lang:
+            page.locator("#language-button").click()
+        for _ in range(2):
+            page.locator("#theme-button").click()
+            page.evaluate("() => loadHistory()")
+            cards = page.locator(".history-card")
+            texts = [cards.filter(has_text=f"legacy-{i}.mp4").inner_text() for i in range(len(reports))]
+            ru = lang == "ru"
+            assert ("увеличился на 49,52%" if ru else "increased by 49.52%") in texts[0], texts[0]
+            assert ("уменьшился на 79,17%" if ru else "decreased by 79.17%") in texts[1], texts[1]
+            assert ("не изменился" if ru else "unchanged") in texts[2], texts[2]
+            assert ("увеличился на 2%" if ru else "increased by 2%") in texts[4], texts[4]
+            for i in (3, 5, 6):
+                assert ("Нет данных" if ru else "Unavailable") in texts[i], texts[i]
+            assert cards.filter(has_text="legacy-7.mp4").locator(".history-copy span").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for i, report in enumerate(reports):
+        assert database.get_job(f"{i:032x}")["result_metadata"] == report
+
+
 def exercise_bridge_contract(browser, base, app, directory):
     """Browser-side contract check only. This does not run Java, SAF or MediaStore."""
     page = browser.new_page(viewport={"width": 320, "height": 760})
@@ -358,6 +408,7 @@ def main():
                         base = f"http://127.0.0.1:{server.server_port}"
                         exercise(page, base, directory)
                         exercise_bridge_contract(browser, base, app, directory)
+                        check_history_sizes(page, app.extensions["batchconv_manager"].database)
                     finally:
                         browser.close()
             finally:

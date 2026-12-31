@@ -75,21 +75,27 @@ function frameRate(video) {
 function comparison(m) {
   const a = m?.input?.size_bytes,
     b = m?.output?.size_bytes;
-  if (!Number.isSafeInteger(a) || a <= 0 || !Number.isSafeInteger(b) || b <= 0) return t('common.unknown');
+  const pct = (x) => (Math.abs(x) < 0.01 ? '< ' + number(0.01) : number(Math.abs(x))) + '%';
+  const change = (x) =>
+    x === 0 ? t('encoder.unchanged') : t(x > 0 ? 'encoder.growth' : 'encoder.reduction', { percent: pct(x) });
+  // Legacy reports with only a reduction use the opposite sign. Never override measured bytes.
+  if (a == null && b == null && m?.size_change_percent == null && Number.isFinite(m?.size_reduction_percent))
+    return change(-m.size_reduction_percent);
+  if (!Number.isSafeInteger(a) || a <= 0 || !Number.isSafeInteger(b) || b <= 0)
+    return t('encoder.sizeUnavailable');
   const delta = b - a,
-    distance = Math.abs(delta),
-    pct = (x) => (Math.abs(x) < 0.01 ? '< ' + number(0.01) : number(Math.abs(x))) + '%';
+    distance = Math.abs(delta);
   let msg =
     formatSize(a) +
     ' → ' +
     formatSize(b) +
     ' · ' +
-    (delta
-      ? t(delta > 0 ? 'encoder.growth' : 'encoder.reduction', { percent: pct((delta * 100) / a) }) +
-        ' (' +
-        (distance * 10000 < a ? number(distance) + (state.lang === 'ru' ? ' Б' : ' B') : formatSize(distance)) +
-        ')'
-      : t('encoder.unchanged'));
+    change((delta * 100) / a);
+  if (delta) {
+    const difference =
+      distance * 10000 < a ? number(distance) + (state.lang === 'ru' ? ' Б' : ' B') : formatSize(distance);
+    msg += ' (' + difference + ')';
+  }
   const target = m.target_size_bytes;
   if (Number.isSafeInteger(target) && target > 0)
     msg +=
@@ -1214,7 +1220,9 @@ async function loadHistory(before = '') {
         el('span', '', t(r.status) + ' · ' + formatSize(r.output_bytes)),
       );
       if (r.error_code) copy.append(el('span', '', errorText(r.error_code)));
-      if (r.result_metadata?.input) copy.append(el('span', '', comparison(r.result_metadata)));
+      const report = r.result_metadata;
+      if (report?.input || report?.size_reduction_percent != null)
+        copy.append(el('span', '', comparison(report)));
       card.append(copy);
       if (r.result_available)
         card.append(action(t('common.save'), () => saveResult(r.job_id, r.output_name)));

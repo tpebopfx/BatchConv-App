@@ -1,5 +1,11 @@
 # Состояние разработки
 
+## Этап C · KI-19 · WIP · 31.12.2026
+
+Ветка feature/tz3. Последний завершённый локальный прогон на момент начала исправления — 6856dc6. На 8435ff3 уже запущен [Android CI №18](https://github.com/tpebopfx/BatchConv-App/actions/runs/52901114669), проверены QA-085 на шуме, Full HD и автономная обработка IPYNB. В ui/app.js и ui/messages.json добавлено чтение процента из прежних записей. В scripts/ui_check.py проверены восемь записей SQLite, языки, темы и сохранность метаданных. Обновлены CHANGELOG, [реестр](KNOWN_ISSUES.md) и [протокол](TEST_REPORT.md).
+
+Следующий шаг — завершить регрессию для обоих исправлений. Дождаться окончания №18 перед запуском CI на новом SHA, чтобы не отменить предыдущую проверку. Не менять main. Переход к S1 и выпуск версии не разрешены.
+
 ## Этап C · KI-18 · WIP · 31.12.2026
 
 В feature/tz3 последний полностью проверенный локально код — 6856dc6. Состояние до правок сохранено в d189c99. Исправлено сравнение с целевым размером в batchconv/encoder.py, обновлены colab/BatchConv_Encoder.ipynb и ui/app.js. Расширены tests/test_encoder.py, scripts/ui_check.py, scripts/stress_encoder.py и scripts/target_check.py. Обновлены CHANGELOG и [протокол](TEST_REPORT.md).
