@@ -1,0 +1,194 @@
+{
+  "run_number": 20,
+  "head_sha": "9189c6e9f4aa2b1ceb6c6f00a05179b7127eb68e",
+  "head_branch": "feature/execution-foundation",
+  "event": "workflow_dispatch",
+  "status": "completed",
+  "conclusion": "failure",
+  "html_url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401",
+  "run_started_at": "2026-12-31T07:11:16Z",
+  "updated_at": "2026-12-31T07:30:44Z",
+  "jobs": [
+    {
+      "name": "quality / tests",
+      "conclusion": "success",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163842215824",
+      "steps": [
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run sudo apt-get update && sudo apt-get install -y ffmpeg",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/quality.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "quality / minimal",
+      "conclusion": "success",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163842216346",
+      "steps": [
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m venv \"$RUNNER_TEMP/minimal\"",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "quality / audit",
+      "conclusion": "failure",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163842216413",
+      "steps": [
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install --require-hashes -r requirements-dev.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m scripts.check_audit --run",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "ARM64 diagnostic build",
+      "conclusion": "failure",
+      "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163843619304",
+      "steps": [
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Python",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Java 17",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/prepare_android.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run touch \"$RUNNER_TEMP/build-start\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build diagnostic APK",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash scripts/verify_android.sh debug",
+          "conclusion": "success"
+        },
+        {
+          "name": "Audit packaged Python distributions",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Preserve dependency reports even when the audit blocks distribution",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload only after audit and distribution review",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "android-dependencies": {
+      "sha256": "f8512b0f9f68bd94fcc56fad6a1bfe16d7bebe433ed5e80c4c126736cdcfc2a5",
+      "size_bytes": 8573,
+      "files": {
+        "components.cdx.json": {
+          "sha256": "c9e21fe95daffb4d56087eb45891f3e73fb410161c5fd0e64f87cf5929280cdf",
+          "components": 153
+        },
+        "android-audit.json": {
+          "sha256": "6ff5045527514e46c37e978a23de122ef872074e21883a11ca09daf0b9425c12",
+          "dependencies": 17,
+          "findings": [
+            {
+              "dependency": "pillow",
+              "version": "13.0.0",
+              "id": "CVE-2026-137940",
+              "fix_versions": []
+            }
+          ]
+        }
+      }
+    },
+    "checks": {
+      "sha256": "4fc3aa00dea09a0655d774f38ea686de4100ff96dc6579bb8e3b019dc67055ba",
+      "size_bytes": 6063,
+      "files": {
+        "bandit.json": {
+          "sha256": "44df32327ba5bb57832dfc5343b9e44470f58f282df78293ff6b25f3de444db3",
+          "results": 0
+        },
+        "tests.xml": {
+          "sha256": "eea7b0f8e69e7fde44b56945cb939fd573457407d9bdca79b121fd76edf34217",
+          "passed": 270,
+          "matches_local_cases": true
+        }
+      }
+    },
+    "audit": {
+      "sha256": "56c0b8c0ec3d351986d9cf92f8d3336936e7ebc5644b683f404d0c370a16453a",
+      "size_bytes": 1197,
+      "files": {
+        "audit.json": {
+          "sha256": "bb79aa00a7ba3a22baefab41285d1faea8a90a105e8238f0650e26c5db0538e8",
+          "dependencies": 8,
+          "findings": [
+            {
+              "dependency": "pillow",
+              "version": "13.0.0",
+              "id": "CVE-2026-137940",
+              "fix_versions": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

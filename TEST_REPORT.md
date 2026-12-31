@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S1 · проверен снимок 9189c6e · 31.12.2026
+
+Ветка `feature/execution-foundation`, код `9189c6e9f4aa2b1ceb6c6f00a05179b7127eb68e`. Получен результат [Actions №20](https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401). В этом коммите добавлены только документы и очищенные [результаты](docs/evidence/foundation/actions-20.json), [JUnit](docs/evidence/foundation/actions-20.xml) и [SBOM](docs/evidence/foundation/components-20.cdx.json).
+
+На чистом ZIP Linux прошли 270 тестов pytest, четыре сценария Chromium, JVM, pressure_check, no_media_check, Bandit, Ruff, генерация и проверка JS. Скрипты `docs/evidence/providers_s0/measure.py` и `scripts/check_media_plans.py` с `PYTHONPATH=.` подтвердили идентичность 21 маршрута, 26 ответов, результата синтетического видео и 22 планов относительно 0726232. GitHub подтвердил все 270 случаев. ARM64 собран и статически проверен, 47 модулей BatchConv и 57 файлов лицензий, только INTERNET. Состав 153 компонентов и группы предупреждений как в №19, отличаются хеши libpython3.14.so и libcrypto.so. В обоих аудитах единственное замечание — Pillow 13.0.0, CVE-2026-137940. Workflow завершён ошибкой, выдача APK пропущена. Устройство и живая сессия Google не проверялись.
+
 ## S1 · разделение медиакода · WIP · 31.12.2026
 
 Ветка feature/execution-foundation. До переноса сохранён снимок 4738804, SHA-256 tar 37246bfa5b6c4dc2c2bbf307aa0ad214cc6094979314a91278414535c7b56c70. Изменены batchconv/encoder.py, converters.py, formats.py, новые файлы media, tools/converter, tools/encoder, генератор, блокнот, проверка APK и tests/contracts. Старые импорты сохранены. Изменений маршрутов, интерфейса и БД нет.
