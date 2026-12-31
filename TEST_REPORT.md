@@ -1,5 +1,38 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2 · итог проверки ветки исполнителей · 31.12.2026
+
+Ветка `feature/execution-foundation`. Проверен код `5fd8796fe2dd95f1959e67c464fe43b9acc6a8f0`. После него изменялись только документы и доказательства проверок. База `0726232`, разделение инструментов `9189c6e`, перенос запуска `80f8f87`. Основная ветка и `feature/tz3` не менялись.
+
+[Actions №21](https://github.com/tpebopfx/BatchConv-App/actions/runs/52966114142) завершены с ошибкой двух аудитов из-за KI-01. Локально и на GitHub одинаковые 286 тестов без пропусков, пройдены четыре сценария Chromium и JVM. Сборка и статическая инспекция ARM64 успешны. Выдача APK пропущена. Физический Android, настоящая Windows и сессия Google Colab не проверены. Стабильного выпуска нет.
+
+[Локальный протокол с медианами и методикой](docs/evidence/foundation/README.md) · [результаты API](docs/evidence/foundation/local.json) · [дополнительные проверки](docs/evidence/foundation/additional.json) · [медиа](docs/evidence/foundation/media.json) · [сводка GitHub](docs/evidence/foundation/actions-21.json) · [JUnit](docs/evidence/foundation/actions-21.xml) · [SBOM](docs/evidence/foundation/components-21.cdx.json).
+
+### Команды и результаты
+
+Чистая распаковка git archive на Linux x86_64. Перед выполнением сверены по байтам все 305 отслеживаемых файлов коммита кода. Версии Python 3.14.10, FFmpeg 7.1.5 и Chromium 156.0.8078.79.
+
+| Проверка | Фактический результат |
+| --- | --- |
+| `python -m pip check`, `python -m compileall -q batchconv main.py colab scripts recipes`, `ruff check .`, `node --check ui/app.js` | Пройдены |
+| `python scripts/generate.py` | SHA-256 JS, JSON, обеих схем и блокнота совпали до и после |
+| `bash scripts/test_transfers.sh`, `python -m scripts.no_media_check` в отдельной минимальной среде, `python -m scripts.pressure_check` | JVM, изображения без FFmpeg, ограничение адресного пространства, реальный ENOSPC и неизменность исходника подтверждены |
+| `bandit -r batchconv main.py colab -ll -f json`, `python -m pytest -q --junitxml=tests.xml` | 0 замечаний на заданном уровне, 286/286 за 212,96 с. На GitHub совпал набор идентификаторов тестов |
+| `python -m scripts.ui_check`, `python -m scripts.ui_transitions`, `python -m scripts.ui_addendum`, `python -m scripts.ui_fps` | RU/EN, темы, меню, лицензии, история, два прохода, отмена, ZIP, точные FPS и устаревшие ответы прошли в Chromium. Android-мост имитировался |
+| `PYTHONPATH=. python docs/evidence/providers_s0/measure.py`, `options_probe.py` из той же папки, `PYTHONPATH=. python scripts/check_media_plans.py` | 21 маршрут, 26 ответов, 30 вариантов параметров и 22 [плана](docs/evidence/foundation/plans.json) без изменения. Сравнение с базой 0726232 и промежуточным S1 |
+| `python -m scripts.check_geometry` и `python -m scripts.check_fps` | 236 775 комбинаций расчёта, 67 реальных сценариев геометрии и 59 FPS. Таблицы результатов совпали с прежними. В том числе 1306×734, 28,77, 28,77123 и VFR |
+| `python -m scripts.stress_encoder` | Все 4 сценария пройдены, в том числе 17 280 кадров VFR за 30 минут медиа, 4K и портретное видео. Максимальная разница PTS 0 мкс. В двухпроходном тесте отклонение −8,21%, предупреждение проверено, см. KI-10 |
+| `python -m scripts.check_audit --run` | Код выхода 1. Pillow 13.0.0, CVE-2026-137940. В отчётах GitHub проверены 8 зависимостей на ПК и 17 в APK, исправленных версий в ответах нет |
+| `python scripts/check_progress.py` и `python docs/evidence/providers_s0/check_matrix.py` с исходным TXT | Согласованы 34 задачи, 112 сценариев, 6 планов P2 и все 120 ID и приоритетов дополнения |
+
+Дополнительный комплект `BatchConv-S2-checks-5fd8796.zip` имеет SHA-256 `637b6bdcdbfb49466662e2f4023f9adec6aafbf2000c9d15a486db9eeb1e092e`. Выполнены `bash run.sh CURRENT_ROOT` и из распакованного комплекта `bash run.sh CURRENT_ROOT BASELINE_ROOT`. Проверены EXIF, все 12 профилей, хеши пакетов и кадров, SQLITE_FULL, 16 конкурентных отправок, 500 МиБ, сохранность внешнего файла, v1 и v2, системные вызовы через strace и повторные измерения старта. В первом запуске вспомогательное имя inspect.py затенило стандартную библиотеку. Скрипт разбора отчётов переименован, проверки выполнены заново. Содержимое APK, исходники приложения и тестовые пороги для этого не менялись.
+
+### Проверка Android
+
+В [журнале сборки](https://github.com/tpebopfx/BatchConv-App/actions/runs/52966114142/job/163991788974) подтверждены 51 модуль BatchConv, 57 файлов лицензий, индекс и единственное разрешение INTERNET. [Группы предупреждений](docs/BUILD_WARNINGS.md) остались прежними. Проверены SHA-256 и CRC загруженных отчётов, соответствие head_sha и состав 153 компонентов. В двух ELF изменились хеши относительно №20. Скачиваемого APK из этого запуска нет. Сборка не подтверждает запуск на физическом устройстве. Устройства, подпись, распространение и испытания в Google остаются отдельными условиями.
+
+## Хронология проверок
+
 ## S2 · регрессия на чистом архиве · 31.12.2026
 
 Код `5fd8796fe2dd95f1959e67c464fe43b9acc6a8f0`, ветка `feature/execution-foundation`, [Actions №21](https://github.com/tpebopfx/BatchConv-App/actions/runs/52966114142). Локальная полная проверка прошла. На момент записи GitHub завершил тесты и минимальную среду, аудит ПК вернул ошибку, сборка Android ещё выполняется. В этом коммите обновлены ARCHITECTURE, CHANGELOG, DECISIONS, README, ROADMAP и docs/{TECHNICAL_SPEC,EXECUTION_PROVIDERS,MIGRATION,QA}.

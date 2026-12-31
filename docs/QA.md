@@ -27,6 +27,6 @@
 | 5bda275, d54b839, abc85d2 | [ADD-05](FRAME_RATE.md), дробный FPS, сохранение меток и длинный тест. [№15](https://github.com/tpebopfx/BatchConv-App/actions/runs/52763948713) проверил код 5bda275. 224/224, сборка и инспекция APK успешны. Два аудита остановлены KI-01 |
 | db0c84c · S0 | [Дополнение №4](TECHNICAL_SPEC.md), сверка ZIP, API, измерения и KI-15. По 224 теста на ПК и в [№16](https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866). ARM64 и инспекция прошли. Оба аудита заблокированы KI-01. Статусы 120 дополнительных проверок в [отдельной матрице](REMOTE_QA.md) |
 | 9189c6e · S1 | 270 тестов и статическая проверка модулей в APK. [№20](evidence/foundation/actions-20.json), оба аудита выявили KI-01 |
-| 80f8f87 → 5fd8796 · S2 | 286 тестов на ПК, сигнатуры API и 22 плана совпадают с базой. [Протокол](../TEST_REPORT.md) и [статус](REMOTE_QA.md) |
+| 80f8f87 → 5fd8796 · S2 | 286 тестов на ПК и в [№21](evidence/foundation/actions-21.json), сигнатуры API и 22 плана совпадают с базой. [Подробные измерения](evidence/foundation/README.md). [Протокол](../TEST_REPORT.md) и [статус](REMOTE_QA.md) |
 
 Основные ссылки для продолжения — [HANDOFF.md](../HANDOFF.md), [статус](../DEVELOPMENT_STATUS.md), [трекер требований](../REQUIREMENTS_TRACKER.md), [приёмка](ACCEPTANCE.md) и [реестр проблем](../KNOWN_ISSUES.md).

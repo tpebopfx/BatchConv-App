@@ -2,7 +2,11 @@
 
 Эта часть [трекера требований](../REQUIREMENTS_TRACKER.md) ведётся отдельно от 112 строк [приложения А](ACCEPTANCE.md). В §14 дополнения 120 проверок, из них 93 P0 и 27 P1. Трёхзначный номер важен, например MED-001 и MED-01 обозначают разные требования.
 
-**S0 · 30.12.2026.** Для исходного снимка подтверждены только LOCAL-001 и CI-001. Ещё 31 строка имеет частичное покрытие или требует исправления, 6 заблокированы и 81 ожидает начала работ. Эти числа описывают матрицу дополнения. Из них нельзя вычислить готовность приложения или процент прохождения исходного ТЗ.
+**S1 и S2 · 31.12.2026.** Снимок 5fd8796 проверен на Linux. В матрице 34 VERIFIED, 7 IN_PROGRESS, 6 BLOCKED и 73 NOT_STARTED. Это статусы сценариев с разными условиями приёмки. Подтверждение Windows, устройства и Google указывается отдельно. Для S3 разрешения нет.
+
+[Протокол и команды](../TEST_REPORT.md) · [Медиа и API](evidence/foundation/local.json) · [Проверки файлов, памяти, SQLite и Colab](evidence/foundation/additional.json) · [Нагрузка и точность](evidence/foundation/media.json) · [JUnit](evidence/foundation/actions-21.xml) · [GitHub Actions](evidence/foundation/actions-21.json)
+
+**Историческая база S0 · 30.12.2026.** Для исходного снимка подтверждены только LOCAL-001 и CI-001. Ещё 31 строка имеет частичное покрытие или требует исправления, 6 заблокированы и 81 ожидает начала работ. Эти числа описывают матрицу дополнения. Из них нельзя вычислить готовность приложения или процент прохождения исходного ТЗ.
 
 Для проверки строк и сводной таблицы запустите `python docs/evidence/providers_s0/check_matrix.py` из корня. Дополнительным аргументом можно передать исходное дополнение №4. Данные [запуска №16](evidence/providers_s0/actions-16.json) зафиксированы отдельно от коммитов документации.
 
@@ -18,59 +22,59 @@
 
 | ID | Приоритет | Этап | Статус | Критерий | Проверка или следующий шаг |
 | --- | --- | --- | --- | --- | --- |
-| MOD-001 | P0 | S1 | NOT_STARTED | Импорт чистых типов без платформы и сети | Linux, свежий интерпретатор, запрет Flask, Kivy, jnius, server и socket |
-| MOD-002 | P0 | S1 | NOT_STARTED | Явный список converter и encoder | Тест реестра, отказ неизвестному ID |
-| MOD-003 | P1 | S1 | NOT_STARTED | Подменный модуль без ветки в диспетчере | Только тестовый реестр, запуск через общий адаптер, отказ Colab, повтор на S4 |
-| MOD-004 | P0 | S1 | NOT_STARTED | Старт без циклов и поиска сторонних модулей | Сравнить импорты с inventory.json и запуск в чистом процессе |
-| MOD-005 | P0 | S1 | IN_PROGRESS | Все зависимости блокнота, без сервера | `test_notebook_replay` и generate.py на S0, повторить после переноса и на S3 |
+| MOD-001 | P0 | S1 | VERIFIED | Импорт чистых типов без платформы и сети | test_portable_imports в отдельном интерпретаторе и отсутствие сетевых вызовов при старте |
+| MOD-002 | P0 | S1 | VERIFIED | Явный список converter и encoder | test_allowlist_only_and_generic_module, штатный реестр содержит ровно converter и encoder |
+| MOD-003 | P1 | S1 | VERIFIED | Подменный модуль без ветки в диспетчере | test_unregistered_tool_real_queue_and_monotonic_state, запуск и проверка результата через JobManager, отказ ручного Colab |
+| MOD-004 | P0 | S1 | VERIFIED | Старт без циклов и поиска сторонних модулей | test_portable_imports, 12 пар отдельных запусков до /api/health, явный список builtins |
+| MOD-005 | P0 | S1 | VERIFIED | Все зависимости блокнота, без сервера | test_standalone_media_sources_are_current, test_notebook_replay и автономное выполнение всех ячеек. Повторить на S3 |
 
 ## EP · Контракт исполнителя
 
 | ID | Приоритет | Этап | Статус | Критерий | Проверка или следующий шаг |
 | --- | --- | --- | --- | --- | --- |
-| EP-001 | P0 | S1 | IN_PROGRESS | Прежние поля и маршрут capabilities | measure.py и `test_encoder_capabilities_explain_manual_colab_handoff`, добавить тест конструктора |
-| EP-002 | P0 | S1 | IN_PROGRESS | Изображения без FFmpeg, причина для аудио и видео | no_media_check проходит, новое объявление по профилям ещё требуется |
-| EP-003 | P0 | S1 | IN_PROGRESS | Закрытые параметры и обязательные поля | KI-15 исправлен на ПК, [30 запросов](evidence/stabilization/options.json). KI-16, тесты типов и дублей в test_tz3.py и test_colab_worker.py. Контракт S1 пока не реализован |
-| EP-004 | P0 | S1 | NOT_STARTED | Ошибка неизвестных инструмента, провайдера, операции и профиля | Контрактный отказ по четырём ID до запуска |
-| EP-005 | P0 | S2 | NOT_STARTED | Ревизия и точная нормализация фиксируют план | Изменить возможности между подготовкой и запуском, запретить устаревший план |
-| EP-006 | P0 | S1 | IN_PROGRESS | Только доверенные команды и приватные пути | `test_manifest_rejects_path_or_control_characters`, дополнить JobSpec с URL и argv |
-| EP-007 | P0 | S2 | NOT_STARTED | Попытка привязана к исполнителю | Поменять выбор после запуска, сверить статус, управление и выдачу по JobRef |
-| EP-008 | P0 | S2 | NOT_STARTED | Неизвестный прогресс, монотонные ревизии и финал | Проверить null, перевод шкалы, поздний ответ и запрет регресса |
-| EP-009 | P1 | S2 | IN_PROGRESS | Реальные can_* по процессу и платформе | `test_control_first_pass` на Linux, проверить отказ паузы на Windows |
-| EP-010 | P0 | S2 | IN_PROGRESS | Результат проходит проверку до завершения | `test_damaged_source_never_publishes_result` и `test_cancel_boundary`, повторить через адаптер |
+| EP-001 | P0 | S1 | VERIFIED | Прежние поля и маршрут capabilities | test_providers_without_ffmpeg_keep_legacy_caps и measure.py, старый конструктор и URL сохранены |
+| EP-002 | P0 | S1 | VERIFIED | Изображения без FFmpeg, причина для аудио и видео | test_legacy_capabilities_without_inventory, test_providers_without_ffmpeg_keep_legacy_caps, no_media_check и проверка минимальной среды в Actions |
+| EP-003 | P0 | S1 | VERIFIED | Закрытые параметры и обязательные поля | test_reject_invalid_specs, test_invalid_asset и 30 запросов options_probe. [Ответы](evidence/stabilization/options.json) совпали, включая KI-15 и KI-16 |
+| EP-004 | P0 | S1 | VERIFIED | Ошибка неизвестных инструмента, провайдера, операции и профиля | test_allowlist_only_and_generic_module, test_freeze_and_normalize_options и test_providers_without_ffmpeg_keep_legacy_caps |
+| EP-005 | P0 | S2 | VERIFIED | Ревизия и точная нормализация фиксируют план | test_reject_stale_preparation, test_freeze_and_normalize_options, test_admitted_job_binds_profile_and_input. Истечение, подмена и изменение возможностей отклонены |
+| EP-006 | P0 | S1 | VERIFIED | Только доверенные команды и приватные пути | test_reject_invalid_specs, test_invalid_asset и test_reject_non_private_paths_before_reading. Сверены [22 плана](evidence/foundation/plans.json) |
+| EP-007 | P0 | S2 | VERIFIED | Попытка привязана к исполнителю | test_one_use_preparation_and_provider_binding. Ссылка другого исполнителя отклонена при запросе состояния, управления и файла. 16 одновременных отправок дали одно задание |
+| EP-008 | P0 | S2 | VERIFIED | Неизвестный прогресс, монотонные ревизии и финал | test_unregistered_tool_real_queue_and_monotonic_state. Проверены null, 1 и 100, повторный опрос, рост ревизии и неизменность финала |
+| EP-009 | P1 | S2 | IN_PROGRESS | Реальные can_* по процессу и платформе | Linux, реальный FFmpeg и ui_transitions. test_windows_control_projection имитирует nt и живой процесс. Проверить на настоящей Windows |
+| EP-010 | P0 | S2 | VERIFIED | Результат проходит проверку до завершения | test_substitution_during_processing_cannot_publish, test_cancel_boundary, test_verify_damaged_second_track и test_unregistered_tool_real_queue_and_monotonic_state |
 
 ## LOCAL · Локальная регрессия
 
 | ID | Приоритет | Этап | Статус | Критерий | Проверка или следующий шаг |
 | --- | --- | --- | --- | --- | --- |
-| LOCAL-001 | P0 | S0 | VERIFIED | Полный существующий набор на исходном снимке | S0, Linux и Actions №16, 224/224 каждый, local.xml и github.xml |
-| LOCAL-002 | P0 | S2 | IN_PROGRESS | Прежние запросы, ответы, авторизация и заголовки | measure.py, S0 охватывает 21 маршрут. Сравнить с S2, добавить ошибочные тела и Android |
-| LOCAL-003 | P0 | S2 | IN_PROGRESS | SAF, владение копией, поздний ответ и повтор | `test_retry_identity_retention_archive`, ui_fps, JVM. Проверить реальный SAF |
-| LOCAL-004 | P0 | S2 | IN_PROGRESS | PNG, JPEG, BMP, WebP, EXIF, прозрачность и отказы | `test_image_profile_matrix.py`, `test_upload_mismatch_animated_and_unicode`, добавить сверку EXIF |
-| LOCAL-005 | P0 | S2 | IN_PROGRESS | WAV, FLAC, AAC, MP3, Opus и доступное видео | `test_optional_ffmpeg_audio_profiles_roundtrip`, `test_optional_ffmpeg_video_roundtrip`, сверить все включённые профили |
-| LOCAL-006 | P0 | S2 | IN_PROGRESS | Пять режимов, хеши, PTS и remux | `test_ffv1_integer_audio_and_float_guard`, `test_remux_multiple_tracks`, `test_media_fps`. Сравнить семантику S2 |
-| LOCAL-007 | P0 | S2 | IN_PROGRESS | Реальные пауза, продолжение и отмена | ui_transitions, `test_control_first_pass`. Повторить на поддерживаемых ОС |
-| LOCAL-008 | P0 | S2 | IN_PROGRESS | Два прохода, невозможная цель, отказ диска | `test_low_space_after_first_pass`, `test_target_bitrate_respects_audio_budget_and_validates_impossible_size`, повтор S2 |
-| LOCAL-009 | P0 | S2 | IN_PROGRESS | Схемы 1 и 2, страницы, ZIP и частная очистка | `test_sql_paging_and_unicode`, `test_migration_preserves_v1_and_rolls_back`, `test_concurrent_publish_cancel_and_zip_clear`, проверить экспорт |
-| LOCAL-010 | P0 | S2 | IN_PROGRESS | Прерванная локальная задача получает app_restarted | `test_missing_lame_and_restart`, повторить после адаптера |
-| LOCAL-011 | P0 | S2 | IN_PROGRESS | ENOSPC, ENOMEM, SQLITE_FULL, откат и повтор | `test_resource_failure_recovery` и pressure_check, раздельно подтвердить все точки отказа |
-| LOCAL-012 | P0 | S2 | IN_PROGRESS | Автономный старт, конвертация и подготовка Colab | `test_offline_image_and_manual_job`, no_media_check, measure.py. Повторить с отключённым Remote и наблюдением за процессами |
-| LOCAL-013 | P0 | S2 | IN_PROGRESS | ADD-01 и ADD-05, геометрия, дробные FPS и звук | `test_real_geometry`, `test_media_fps`, прежние длинные образцы. Повторить по FRAME_RATE и ENCODER_GEOMETRY |
-| LOCAL-014 | P0 | S2 | IN_PROGRESS | WebView, поколения, очередь сохранений, настройки, CSP и лицензии | `test_frontend_security.py`, JVM, ui_addendum. KI-02, проверить на A05s |
-| LOCAL-015 | P1 | S2 | IN_PROGRESS | Сравнение медиан времени и ресурсов | S0 baseline.json, повторить те же пять измерений на S2. Разобрать существенное изменение |
+| LOCAL-001 | P0 | S0 | VERIFIED | Полный существующий набор на исходном снимке | Повтор на 0726232, 241/241. Затем S1 270/270 и S2 286/286. Исходный S0, 224/224 в Actions №16 |
+| LOCAL-002 | P0 | S2 | VERIFIED | Прежние запросы, ответы, авторизация и заголовки | measure.py, 21 маршрут и 26 ответов. test_json_request_limits_and_authorization, test_android_boundaries. Проверены коды, поля и заголовки на Linux |
+| LOCAL-003 | P0 | S2 | IN_PROGRESS | SAF, владение копией, поздний ответ и повтор | test_retry_identity_retention_archive, ui_fps, JVM, отложенное удаление импорта и повтор после SQLITE_FULL. KI-02, проверить системный SAF на A05s |
+| LOCAL-004 | P0 | S2 | VERIFIED | PNG, JPEG, BMP, WebP, EXIF, прозрачность и отказы | test_image_profile_matrix, test_upload_mismatch_animated_and_unicode и test_rgba_to_jpeg_is_real_jpeg_and_alpha_is_flattened. Дополнительно сверены пиксели для всех восьми ориентаций и альфа-канал четырёх форматов |
+| LOCAL-005 | P0 | S2 | VERIFIED | WAV, FLAC, AAC, MP3, Opus и доступное видео | Все пять аудио- и три видеопрофиля через API. Для WebM и Ogg совпали хеши пакетов, PTS и декодированных кадров в четырёх запусках каждого |
+| LOCAL-006 | P0 | S2 | VERIFIED | Пять режимов, хеши, PTS и remux | test_ffv1_integer_audio_and_float_guard, test_remux_multiple_tracks, test_media_fps, check_fps и stress_encoder. Все пять режимов, проверка хешей и меток |
+| LOCAL-007 | P0 | S2 | VERIFIED | Реальные пауза, продолжение и отмена | Linux POSIX, ui_transitions, test_control_first_pass и test_cancel_boundary. Пауза и продолжение с прежним PID, отмена во время паузы |
+| LOCAL-008 | P0 | S2 | VERIFIED | Два прохода, невозможная цель, отказ диска | test_low_space_after_first_pass, test_target_bitrate_respects_audio_budget_and_validates_impossible_size, test_broken_pass_stats_never_start_second_pass и stress_encoder |
+| LOCAL-009 | P0 | S2 | VERIFIED | Схемы 1 и 2, страницы, ZIP и частная очистка | test_sql_paging_and_unicode, test_migration_preserves_v1_and_rolls_back, test_concurrent_publish_cancel_and_zip_clear. После перезапуска и очистки сохранились исходник и внешняя копия, проверены SHA-256 |
+| LOCAL-010 | P0 | S2 | VERIFIED | Прерванная локальная задача получает app_restarted | test_missing_lame_and_restart и проверка доступа к ранее завершённому результату после повторного запуска |
+| LOCAL-011 | P0 | S2 | VERIFIED | ENOSPC, ENOMEM, SQLITE_FULL, откат и повтор | test_resource_failure_recovery, pressure_check, реальный SQLITE_FULL при постановке и завершении в тестовой WAL. Откат, integrity_check и повтор успешны |
+| LOCAL-012 | P0 | S2 | VERIFIED | Автономный старт, конвертация и подготовка Colab | test_offline_image_and_manual_job, no_media_check, measure.py и strace -f. Ноль сетевых обращений при локальной обработке, подготовке и имитации передачи. Серверный режим отсутствует |
+| LOCAL-013 | P0 | S2 | VERIFIED | ADD-01 и ADD-05, геометрия, дробные FPS и звук | check_geometry, check_fps, ui_fps и stress_encoder. Сверены геометрия, точные дроби, PTS и синхронизация аудио по прежним критериям на Linux |
+| LOCAL-014 | P0 | S2 | IN_PROGRESS | WebView, поколения, очередь сохранений, настройки, CSP и лицензии | test_frontend_security.py, JVM, ui_check, ui_addendum и ui_fps. KI-02, проверить реальные WebView, системный выбор, сохранение и перезапуск на A05s |
+| LOCAL-015 | P1 | S2 | VERIFIED | Сравнение медиан времени и ресурсов | measure.py, пять прогонов каждого снимка и 12 пар для старта. [Медианы и отдельные измерения](evidence/foundation/local.json). Порог 10% для старта не воспроизвёлся в парной серии |
 
 ## COL · Ручной Colab
 
 | ID | Приоритет | Этап | Статус | Критерий | Проверка или следующий шаг |
 | --- | --- | --- | --- | --- | --- |
-| COL-001 | P0 | S2 | IN_PROGRESS | Поля v1 и старый манифест в блокноте | `test_generated_manifest_matches_published_json_schema`, measure.py. На этапе C сверены 10 документов из 1.3.0 и b4fcf2d, повторить на S2 |
-| COL-002 | P0 | S2 | IN_PROGRESS | Смешанный v2, частичная ошибка, ZIP успешных | `test_schema_v2_partial_and_duplicates` и `test_colab_mixed_batch_and_no_local_engine`. На 6856dc6 также проверены оба порядка JPEG, повторить S2 |
-| COL-003 | P0 | S2 | IN_PROGRESS | Несовпадение файла, имени, размера, хеша, дубль, лишние поля | `test_refuse_substituted_valid_video`, `test_schema_and_worker_reject_malformed_v1`, обе схемы после S2 |
-| COL-004 | P0 | S2 | IN_PROGRESS | Повторяемый автономный блокнот | generate.py, `test_notebook_replay`. В 6856dc6 проверены v1 и v2 с FFmpeg и локальной имитацией Google. Повторить после S2 |
-| COL-005 | P0 | S2 | IN_PROGRESS | При частичном сохранении повтор той же пары | JVM и ui_check, сравнить байты и callback на Android |
-| COL-006 | P0 | S2 | IN_PROGRESS | Открытие официального URL после согласия | ProjectLinkTest, ui_addendum. Проверить системный диалог и отказ на телефоне |
-| COL-007 | P0 | S2 | IN_PROGRESS | Нет загрузок в Google, прокси, Drive и секретов | Проверить импорты и содержимое блокнота, сетевые события всех процессов |
-| COL-008 | P0 | S2 | IN_PROGRESS | Нет вымышленного хода или статуса обработки в Google | `test_frontend_uses_real_api_and_has_no_fake_conversion_path`, ui_check, повторить S2 |
+| COL-001 | P0 | S2 | VERIFIED | Поля v1 и старый манифест в блокноте | По десять манифестов из 1.3.0 и b4fcf2d совпали с документами S2, provider и worker приняли их. Локальное выполнение v1, 2877/100 |
+| COL-002 | P0 | S2 | VERIFIED | Смешанный v2, частичная ошибка, ZIP успешных | test_schema_v2_partial_and_duplicates и test_colab_mixed_batch_and_no_local_engine. ZIP успешных файлов, два порядка одинаковых JPEG в автономном блокноте |
+| COL-003 | P0 | S2 | VERIFIED | Несовпадение файла, имени, размера, хеша, дубль, лишние поля | test_refuse_substituted_valid_video, test_schema_and_worker_reject_malformed_v1, test_schema_v2_partial_and_duplicates. Семь неверных документов отклонены в ячейках до выбора медиа |
+| COL-004 | P0 | S2 | VERIFIED | Повторяемый автономный блокнот | generate.py, test_standalone_media_sources_are_current и test_notebook_replay. Все ячейки в изоляции с имитацией загрузки, v1 MP4, v2 и повтор, старые результаты сохранены |
+| COL-005 | P0 | S2 | IN_PROGRESS | При частичном сохранении повтор той же пары | JVM и ui_check пройдены. Проверить частичное сохранение, тот же документ и поздний callback на физическом Android, KI-02 |
+| COL-006 | P0 | S2 | IN_PROGRESS | Открытие официального URL после согласия | ProjectLinkTest, ui_addendum и проверка подтверждения в браузере. KI-02, проверить системный диалог и отказ на телефоне |
+| COL-007 | P0 | S2 | VERIFIED | Нет загрузок в Google, прокси, Drive и секретов | test_frontend_security.py, test_offline_image_and_manual_job и strace -f локального приложения и ячеек с дочерними процессами. Нет исходящих вызовов, автоматической передачи, Drive или токенов Google |
+| COL-008 | P0 | S2 | VERIFIED | Нет вымышленного хода или статуса обработки в Google | test_frontend_uses_real_api_and_has_no_fake_conversion_path, test_manual_contract_accepts_portable_video_without_local_engine и ui_check. Подготовка не создаёт задание в очереди |
 | COL-009 | P1 | S7 | BLOCKED | Реальная официальная сессия, среда и кодеки | KI-07, выполнить QA-112 вручную и записать выходы. Локальное воспроизведение отдельно |
 
 ## NET · Сервер и безопасность

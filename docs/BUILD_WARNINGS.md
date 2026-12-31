@@ -107,3 +107,9 @@
 [Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52903696119/job/163785749054) на e601a92. Группы предупреждений Clang и их количество совпали с №18. Для LAME осталось 16 сообщений, для Kivy 74 строки warning. Сохранились диагностика Java и проверка возможностей libffi. Предупреждения о сдвиге отрицательного числа и прежнем синтаксисе Gradle отсутствуют. Сборка и инспекция прошли, выдача APK пропущена после отказа аудита по KI-01.
 
 В [описи №19](evidence/stabilization/components-19.cdx.json) сохранились все 153 компонента. Из 135 ELF по сравнению с №18 изменились суммы libcrypto.so и libpython3.14.so. Обе суммы JPEG совпали с №18. Сравнение касается разных коммитов.
+
+## Ветка исполнителей · 31.12.2026 · №20 и №21
+
+Сравнение [№20](https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163843619304) и [№21](https://github.com/tpebopfx/BatchConv-App/actions/runs/52966114142/job/163991788974) с №19 не выявило новых групп предупреждений. У LAME осталось 10 absolute-value, 3 unused-const-variable, 2 array-parameter и 1 tautological-pointer-compare. У Kivy 74 строки warning. Сохранились по одному упоминанию deprecated API и -print-multi-os-directory. Сдвига отрицательного значения и общего предупреждения Deprecated Gradle features were used нет.
+
+[SBOM №20](evidence/foundation/components-20.cdx.json) и [SBOM №21](evidence/foundation/components-21.cdx.json) содержат 153 компонента, включая 135 ELF. Набор имён и типов сохраняется. При каждом переходе менялись хеши libcrypto.so и libpython3.14.so. Битовая воспроизводимость не подтверждена. Число найденных модулей BatchConv выросло с 47 до 51 после подключения сервиса. В обеих сборках прошла проверка 57 файлов лицензий и автономного индекса. Разрешение только INTERNET. Оба аудита заблокированы KI-01, публикация APK пропущена.
