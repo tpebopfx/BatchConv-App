@@ -38,8 +38,26 @@ def test_standalone_media_sources_are_current():
 
 def test_server_excluded_from_android_sources():
     from configparser import ConfigParser
-    config=ConfigParser(interpolation=None)
+
+    config = ConfigParser(interpolation=None)
     config.read("buildozer.spec")
-    excluded=config["app"]["source.exclude_dirs"].split(",")
+    excluded = config["app"]["source.exclude_dirs"].split(",")
     assert "batchconv_server" in excluded
     assert "cheroot" not in config["app"]["requirements"].lower()
+
+
+def test_server_audit_rejects_partial_report():
+    import re
+
+    import pytest
+
+    from batchconv_server.audit import combined_lock
+    from scripts.check_audit import inspect_report
+
+    pins = combined_lock()
+    expected = re.findall(r"^([A-Za-z0-9._-]+)==([^ ]+)", pins, re.MULTILINE)
+    assert {"cheroot", "pillow", "flask"} <= {name.lower() for name, _ in expected}
+    rows = [dict(name=name, version=version, vulns=[]) for name, version in expected]
+    assert inspect_report({"dependencies": rows}, pins) == []
+    with pytest.raises(ValueError, match="missing dependencies"):
+        inspect_report({"dependencies": rows[-3:]}, pins)

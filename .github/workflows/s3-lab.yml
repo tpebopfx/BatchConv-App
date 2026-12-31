@@ -1,0 +1,50 @@
+name: S3 loopback lab
+on:
+  push:
+    branches: [feature/selfhost-server]
+    paths:
+      - 'batchconv_server/**'
+      - 'batchconv/**'
+      - 'buildozer.spec'
+      - 'requirements*.lock'
+      - 'tests/contracts/test_packaging.py'
+      - 'scripts/check_audit.py'
+      - '.github/workflows/s3-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+      - name: Install isolated runtime
+        run: |
+          python -m venv "$RUNNER_TEMP/lab"
+          "$RUNNER_TEMP/lab/bin/python" -m pip install --only-binary=:all: --require-hashes -r batchconv_server/requirements.lock
+          "$RUNNER_TEMP/lab/bin/python" -m pip check
+      - name: Exercise actual TLS and recover a killed process
+        run: |
+          "$RUNNER_TEMP/lab/bin/python" -m batchconv_server
+          "$RUNNER_TEMP/lab/bin/python" -m unittest -v batchconv_server.checks
+      - name: Check server code and package exclusions
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.lock
+          ruff check batchconv_server
+          bandit -r batchconv_server -ll
+          python -m pytest -q tests/contracts/test_packaging.py tests/test_audit.py
+      - name: Audit the full server runtime
+        run: python -m batchconv_server.audit
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: s3-dependencies
+          path: reports/server-audit.json
+          if-no-files-found: error

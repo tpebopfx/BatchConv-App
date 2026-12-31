@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S3 · первый сквозной опыт на Linux · 31.12.2026
+
+База 4b90f49. Добавлены batchconv_server/app.py, storage.py, worker.py, lab.py, __main__.py, checks.py и audit.py. Обновлены lock, tests/contracts/test_packaging.py, ARCHITECTURE.md и [инструкция](docs/S3.md). Добавлена отдельная проверка .github/workflows/s3-lab.yml. Публикации сервиса нет.
+
+Команды python -m batchconv_server и python -m unittest -v batchconv_server.checks прошли на реальном HTTPS. 5/5, в том числе три одновременных повтора, блокировка чужих ID и авария после захвата. pytest по упаковке и аудиту 19/19. Ruff и Bandit -ll прошли. Первый сертификат отвергнут без KeyUsage. Исправлено создание CA, верификация остаётся включённой. Прямой аудит вложенного списка пропустил 8 общих зависимостей. После разворачивания и сверки проверены 11/11, KI-01 блокирует аудит.
+
 ## S3 · граница и протокол · 31.12.2026
 
 Создана feature/selfhost-server от 1d51015. Исполняемый код S2 a72169e проверен отдельно в №22. Изменены docs/S3.md, DECISIONS.md, buildozer.spec, batchconv_server/requirements.lock и tests/contracts/test_packaging.py. [Согласованный объём прототипа и проект контракта](docs/S3.md).
