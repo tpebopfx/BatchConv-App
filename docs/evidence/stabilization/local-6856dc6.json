@@ -1,0 +1,184 @@
+{
+  "head_sha": "6856dc6edb682ebf8c7bd14892e4e90cd5ec6f1d",
+  "platform": "Linux x86_64, Python 3.14.10, FFmpeg 7.1.5, Chromium 156, JVM 17",
+  "zip_sha256": "119e49af6c57f2612be41d6b716cac45144b68b7ceab53f781f010f620e485aa",
+  "local_pytest": {
+    "passed": 235,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0
+  },
+  "ui_checks": [
+    "ui_check",
+    "ui_transitions",
+    "ui_addendum",
+    "ui_fps"
+  ],
+  "s0_repeat": {
+    "api_routes": 21,
+    "responses": 26,
+    "source": {
+      "fps": "2877/100",
+      "height": 734,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1306
+    },
+    "video": {
+      "fps": "2877/100",
+      "height": 720,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1280
+    },
+    "python_socket_events": 0,
+    "repeat_count": 5,
+    "video_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a",
+    "jpeg_sha256": "83a1bfda83112794f826893489a6a8d85e1e2b5d8e4a6b9548dd154180eb01ef"
+  },
+  "measured_geometry": {
+    "calculation": {
+      "sizes": 33825,
+      "combinations": 236775,
+      "infeasible": 334,
+      "max_dar_error_percent_over_201": 0.5
+    },
+    "cases": 67,
+    "outcomes": {
+      "encoded": 61,
+      "rejected_preset": 2,
+      "rejected_input": 2,
+      "preserved": 2
+    }
+  },
+  "measured_fps": {
+    "cases": 59,
+    "by_input": {
+      "2877/100": 13,
+      "125/8": 2,
+      "1/2": 2,
+      "1001/100": 2,
+      "23999/1000": 2,
+      "24000/1001": 2,
+      "25001/1000": 2,
+      "277777/10000": 2,
+      "2877123/100000": 4,
+      "30000/1001": 4,
+      "30/1": 2,
+      "314159/10000": 2,
+      "48000/1001": 2,
+      "60000/1001": 2,
+      "120000/1001": 4,
+      "144/1": 2,
+      "vfr": 2,
+      "jitter": 8
+    },
+    "fixed_rates": [
+      24,
+      25,
+      30,
+      50,
+      60
+    ],
+    "max_pts_error_us": 500.0
+  },
+  "stress": [
+    {
+      "case": "long",
+      "dimensions": [
+        320,
+        180
+      ],
+      "elapsed_seconds": 60.53,
+      "frames": 17280,
+      "input_bytes": 26285876,
+      "max_pts_difference_us": 0,
+      "media_seconds": 1800,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 38711433,
+      "sampled_child_peak_kib": 77828,
+      "stream_duration_difference_s": 0.083333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "fullhd",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "elapsed_seconds": 50.26,
+      "frames": 1350,
+      "input_bytes": 14414446,
+      "max_pts_difference_us": 0,
+      "media_seconds": 45,
+      "observed_phases": [
+        "completed",
+        "encoding_pass1",
+        "encoding_pass2",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 11014741,
+      "sampled_child_peak_kib": 291500,
+      "stream_duration_difference_s": 0.013,
+      "target_bytes": 12000000,
+      "target_deviation_percent": -8.21
+    },
+    {
+      "case": "uhd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "elapsed_seconds": 10.4,
+      "frames": 144,
+      "input_bytes": 6539796,
+      "max_pts_difference_us": 0,
+      "media_seconds": 6,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 2360218,
+      "sampled_child_peak_kib": 666584,
+      "stream_duration_difference_s": 0.016,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "portrait",
+      "dimensions": [
+        480,
+        854
+      ],
+      "elapsed_seconds": 4.94,
+      "frames": 288,
+      "input_bytes": 4128328,
+      "max_pts_difference_us": 0,
+      "media_seconds": 12,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 1241368,
+      "sampled_child_peak_kib": 205572,
+      "stream_duration_difference_s": 0.043333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    }
+  ],
+  "device_tested": false,
+  "official_colab_tested": false
+}

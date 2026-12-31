@@ -73,3 +73,7 @@
 ## Повторный прогон №16 · 30.12.2026
 
 [Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52776815866/job/163357868841) на db0c84c. У LAME остались 16 предупреждений Clang, из них 10 absolute-value, 3 unused-const-variable, 2 array-parameter и 1 tautological-pointer-compare. Встречаются 74 строки warning для Kivy, сообщение Java об устаревшем API и проверка libffi с -print-multi-os-directory. Не найдены -Wshift-negative-value и прежние предупреждения Gradle о namespace и присваивании свойств. Сборка и инспекция прошли. Причина отказа шага Android — аудит Pillow.
+
+## Повторный прогон №17 · 30.12.2026
+
+[Журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/52823158065/job/163515685805) для 6856dc6. Группы диагностик Clang совпали с №16. Для LAME снова 16 сообщений, для Kivy 74 строки warning. Обнаружены прежнее уведомление об устаревшем Java API и проверка libffi с -print-multi-os-directory. Предупреждения о сдвиге отрицательного числа и прежних настройках Gradle отсутствуют. В [описи](evidence/stabilization/components-17.cdx.json) те же 153 компонента, из 135 файлов ELF контрольные суммы изменились у libcrypto.so и libpython3.14.so. Сравнивались разные SHA. Эта проверка не устанавливает побайтовую воспроизводимость сборок одного коммита.

@@ -63,10 +63,10 @@
 
 | ID | Приоритет | Этап | Статус | Критерий | Проверка или следующий шаг |
 | --- | --- | --- | --- | --- | --- |
-| COL-001 | P0 | S2 | IN_PROGRESS | Поля v1 и старый манифест в блокноте | `test_generated_manifest_matches_published_json_schema`, measure.py. Запустить сохранённый v1 в новом блокноте |
-| COL-002 | P0 | S2 | IN_PROGRESS | Смешанный v2, частичная ошибка, ZIP успешных | `test_schema_v2_partial_and_duplicates` и `test_colab_mixed_batch_and_no_local_engine`, повторить S2 |
+| COL-001 | P0 | S2 | IN_PROGRESS | Поля v1 и старый манифест в блокноте | `test_generated_manifest_matches_published_json_schema`, measure.py. На этапе C сверены 10 документов из 1.3.0 и b4fcf2d, повторить на S2 |
+| COL-002 | P0 | S2 | IN_PROGRESS | Смешанный v2, частичная ошибка, ZIP успешных | `test_schema_v2_partial_and_duplicates` и `test_colab_mixed_batch_and_no_local_engine`. На 6856dc6 также проверены оба порядка JPEG, повторить S2 |
 | COL-003 | P0 | S2 | IN_PROGRESS | Несовпадение файла, имени, размера, хеша, дубль, лишние поля | `test_refuse_substituted_valid_video`, `test_schema_and_worker_reject_malformed_v1`, обе схемы после S2 |
-| COL-004 | P0 | S2 | IN_PROGRESS | Повторяемый автономный блокнот | generate.py, `test_notebook_replay`. Повторить с новым адаптером и реальным FFmpeg |
+| COL-004 | P0 | S2 | IN_PROGRESS | Повторяемый автономный блокнот | generate.py, `test_notebook_replay`. В 6856dc6 проверены v1 и v2 с FFmpeg и локальной имитацией Google. Повторить после S2 |
 | COL-005 | P0 | S2 | IN_PROGRESS | При частичном сохранении повтор той же пары | JVM и ui_check, сравнить байты и callback на Android |
 | COL-006 | P0 | S2 | IN_PROGRESS | Открытие официального URL после согласия | ProjectLinkTest, ui_addendum. Проверить системный диалог и отказ на телефоне |
 | COL-007 | P0 | S2 | IN_PROGRESS | Нет загрузок в Google, прокси, Drive и секретов | Проверить импорты и содержимое блокнота, сетевые события всех процессов |
