@@ -914,6 +914,18 @@ class JobManager:
             archive_path.unlink(missing_ok=True)
             return None, resource_error(exc) or "archive_creation_failed"
 
+    def _close_job(self, job):
+        self._runtime_profiles.pop(job["job_id"], None)
+        self._release(job["job_id"])
+        job["status"] = "cancelled"
+        job["stage"] = "app_closed"
+        job["progress"] = None
+        job["eta_seconds"] = None
+        job["error_code"] = "app_closed"
+        job["error_message"] = "The app was closed before this conversion finished."
+        shutil.rmtree(job.get("job_dir", Path("/nonexistent")), ignore_errors=True)
+        self._persist(job)
+
     def close(self, timeout: float = 8.0) -> None:
         with self._lock:
             self._stop_event.set()
@@ -923,7 +935,11 @@ class JobManager:
                     continue
                 job["cancel_event"].set()
                 if job["status"] == "queued":
+                    # The active worker may outlive join(timeout). It cannot
+                    # drain pending jobs once shutdown begins.
                     self._queue.discard(job["job_id"])
+                    self._close_job(job)
+                    continue
                 process = job.get("process")
                 if process is not None and process.poll() is None:
                     if job.get("status") == "paused" and os.name == "posix":
@@ -956,14 +972,7 @@ class JobManager:
             for job in self._jobs.values():
                 self._release(job["job_id"])
                 if job["status"] not in self.TERMINAL:
-                    job["status"] = "cancelled"
-                    job["stage"] = "app_closed"
-                    job["progress"] = None
-                    job["eta_seconds"] = None
-                    job["error_code"] = "app_closed"
-                    job["error_message"] = "The app was closed before this conversion finished."
-                    shutil.rmtree(job.get("job_dir", Path("/nonexistent")), ignore_errors=True)
-                    self._persist(job)
+                    self._close_job(job)
 
 
 class _MediaRun:

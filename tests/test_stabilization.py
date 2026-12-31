@@ -319,3 +319,71 @@ def test_provider_preserves_shared_import(tmp_path, outcome, monkeypatch):
             assert m.imports.request_delete(key) == "pending_delete"
         m.imports.release(key, "other")
         assert path.exists() == (outcome != "complete")
+
+
+def test_stop_timeout_releases_waiting_import(tmp_path, monkeypatch):
+    with session(tmp_path) as (c, m, _):
+        started, resume = Event(), Event()
+        convert = jobs.convert_image
+
+        def delay(*args, **kwargs):
+            started.set()
+            assert resume.wait(10)
+            return convert(*args, **kwargs)
+
+        monkeypatch.setattr(jobs, "convert_image", delay)
+        active = send(c, "active").json["job_id"]
+        try:
+            assert started.wait(5)
+            key = "a" * 32
+            path = m.settings.import_dir / key / "source.bin"
+            path.parent.mkdir()
+            path.write_bytes(pic)
+            res = c.post(
+                "/api/jobs/import",
+                json={
+                    "profile_id": "image_to_bmp",
+                    "import_id": key,
+                    "original_name": "a.png",
+                    "retain": False,
+                },
+            )
+            queued = res.json["job_id"]
+            assert path.exists()
+            m.close(timeout=0)
+            assert m._worker.is_alive() and m.status(queued)["status"] == "cancelled"
+            assert not path.exists() and not m._leases and queued not in m._runtime_profiles
+            assert m.database.get_job(queued)["error_code"] == "app_closed"
+        finally:
+            resume.set()
+        assert finish(m, active)["status"] == "cancelled"
+        m.close()
+        assert not m._queue.unfinished_tasks
+
+
+def test_discard_preserves_fifo_and_inflight_count(tmp_path, monkeypatch):
+    with session(tmp_path) as (c, m, _):
+        started, resume = Event(), Event()
+        run = m._run_job
+        order = []
+
+        def delay(key):
+            started.set()
+            assert resume.wait(10)
+            order.append(key)
+            return run(key)
+
+        monkeypatch.setattr(m, "_run_job", delay)
+        first = send(c, "first").json["job_id"]
+        try:
+            assert started.wait(5)
+            ids = [send(c, str(i)).json["job_id"] for i in range(5)]
+            for key in [first, ids[1], ids[3]]:
+                assert m.control(key, "cancel")[0]
+                assert not m.control(key, "cancel")[0]
+            assert m._queue.qsize() == 3 and m._queue.unfinished_tasks == 4
+        finally:
+            resume.set()
+        assert finish(m, ids[-1])["status"] == "completed"
+        assert order == [first, *ids[::2]]
+        assert m.status(first)["status"] == "cancelled"
