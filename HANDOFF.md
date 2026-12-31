@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2a · запуск медиазадания · WIP · 31.12.2026
+
+Последний код с полной проверкой — `9189c6e`, Actions №20 завершены с KI-01. Изменён только `batchconv/jobs.py` и журнал. Внутри того же JobManager объект _MediaRun даёт модулю доступ к запуску и проверке. Профиль фиксируется при постановке в очередь. Реестр выбирает модуль до записи задания. Путь результата изображения проверяется до открытия. Время для обоих движков исключает паузы. Владелец блокировок, двухпроходные команды, проверка медиа, очистка и атомарная публикация остались прежними.
+
+`ruff check batchconv/jobs.py` и `PYTHONPATH=. python scripts/check_media_plans.py` прошли. Все 22 набора команд и метаданных совпали с 0726232. Команда `python -m pytest -q tests/test_jobs.py tests/test_tz3.py -k 'jobs or control_first_pass or low_space_after_first_pass or pass_stats or cancel_boundary or substituted_valid_video'` — 17 успешно, 75 вне фильтра. Подробности в [протоколе](TEST_REPORT.md).
+
+Следующий коммит S2b подключает прикладной слой и проверку источника. После него провести полную регрессию из архива и Actions для одного SHA. Не переходить к S3. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S1 · проверен снимок 9189c6e · 31.12.2026
 
 Ветка `feature/execution-foundation`, код `9189c6e9f4aa2b1ceb6c6f00a05179b7127eb68e`. Получен результат [Actions №20](https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401). В этом коммите добавлены только документы и очищенные [результаты](docs/evidence/foundation/actions-20.json), [JUnit](docs/evidence/foundation/actions-20.xml) и [SBOM](docs/evidence/foundation/components-20.cdx.json).

@@ -22,6 +22,7 @@ from .encoder import build_target_size_commands, check_pass_stats
 from .formats import FormatProfile, FormatRegistry
 from .imports import Imports
 from .settings import Settings
+from .tools.registry import builtins
 from .verification import verify_profile
 
 
@@ -62,6 +63,7 @@ class JobManager:
 
     def __init__(self, settings: Settings, registry: FormatRegistry, database: HistoryDatabase):
         self.settings = settings
+        self.tools = builtins()
         self.registry = registry
         self.database = database
         self.imports = Imports(settings.import_dir)
@@ -129,7 +131,13 @@ class JobManager:
         provider: str = "local",
         retain_import: bool = False,
         job_metadata: dict[str, Any] | None = None,
+        module_id: str | None = None,
     ) -> dict[str, Any]:
+        if provider != "local":
+            raise ValueError("invalid_provider")
+        if module_id is None:
+            module_id = "encoder" if job_type.startswith("encoder_") else "converter"
+        self.tools.resolve(module_id, job_type)
         job_id = uuid.uuid4().hex
         stem = Path(original_name).stem[:100] or "converted"
         output_name = f"{stem}.{profile.output_extension}"
@@ -160,6 +168,7 @@ class JobManager:
             "error_message": None,
             "input_bytes": input_bytes,
             "source_path": source_path,
+            "module_id": module_id,
             "job_dir": job_dir,
             "process": None,
             "cancel_event": threading.Event(),
@@ -187,8 +196,8 @@ class JobManager:
                     job_dir.rmdir()
                     raise
             self._jobs[job_id] = job
-            if profile.profile_id not in {item.profile_id for item in self.registry.all()}:
-                self._runtime_profiles[job_id] = profile
+            # Freeze the profile at admission, even if the registry changes before the worker starts.
+            self._runtime_profiles[job_id] = profile
             try:
                 self.database.upsert_job(job)
                 self._queue.put_nowait(job_id)
@@ -303,167 +312,9 @@ class JobManager:
             )
             if shutil.disk_usage(job["job_dir"]).free < reserve_bytes + self.settings.min_free_bytes:
                 raise RuntimeError("insufficient_storage")
-            if profile.engine == "pillow":
-                with self._lock:
-                    job["stage"] = "converting_image"
-                    self._persist(job)
-                size = convert_image(
-                    source,
-                    partial_path,
-                    profile,
-                    self.settings.max_image_pixels,
-                    job["cancel_event"],
-                    job["original_name"],
-                )
-                if partial_path.is_file() and partial_path.stat().st_size > self.settings.max_output_bytes:
-                    raise ValueError("output_too_large")
-                verify_image_output(partial_path, profile.pillow_format or "", size)
-                elapsed = time.monotonic() - started
-            elif profile.engine == "ffmpeg":
-                if not self.registry.ffmpeg_path:
-                    raise RuntimeError("ffmpeg_unavailable")
-                if job["cancel_event"].is_set():
-                    raise InterruptedError("cancelled")
-                encoder_analysis = (job.get("job_metadata") or {}).get("source_analysis") or {}
-                duration = encoder_analysis.get("duration_seconds") or self._optional_duration(source)
-                stage_marker = {"value": "encoding"}
-                with self._lock:
-                    job["stage"] = stage_marker["value"]
-                    self._persist(job)
-
-                def update_progress(progress: float | None, elapsed_s: float, eta: float | None) -> None:
-                    with self._lock:
-                        current = self._jobs.get(job_id)
-                        if not current or current["status"] != "processing":
-                            return
-                        now = time.monotonic()
-                        paused_total = float(current.get("total_paused_seconds") or 0.0)
-                        pause_started = current.get("pause_started_monotonic")
-                        if pause_started is not None:
-                            paused_total += max(0.0, now - float(pause_started))
-                        active_elapsed = max(
-                            0.0, now - float(current.get("started_monotonic", now)) - paused_total
-                        )
-                        current["progress"] = progress
-                        current["elapsed_seconds"] = active_elapsed
-                        current["eta_seconds"] = (
-                            (active_elapsed * (100.0 / progress - 1.0)) if progress and progress > 0 else None
-                        )
-                        current["stage"] = stage_marker["value"]
-                        self._persist(current)
-
-                def set_process(process: subprocess.Popen) -> None:
-                    with self._lock:
-                        current = self._jobs.get(job_id)
-                        if current:
-                            current["process"] = process
-                            try:
-                                if current["cancel_event"].is_set() and process.poll() is None:
-                                    process.terminate()
-                                elif (
-                                    current["pause_event"].is_set()
-                                    and os.name == "posix"
-                                    and process.poll() is None
-                                ):
-                                    process.send_signal(signal.SIGSTOP)
-                            except (OSError, ProcessLookupError):
-                                pass
-
-                if job.get("job_type") == "encoder_compress_target":
-                    stage_marker["value"] = "encoding_pass1"
-                    passlog = job["job_dir"] / "ffmpeg-pass"
-                    pass1, pass2 = build_target_size_commands(
-                        self.registry.ffmpeg_path, source, partial_path, passlog, profile
-                    )
-                    with self._lock:
-                        job["stage"] = stage_marker["value"]
-                        self._persist(job)
-                    run_ffmpeg(
-                        self.registry.ffmpeg_path,
-                        source,
-                        partial_path,
-                        profile,
-                        self.settings.process_timeout_seconds,
-                        job["cancel_event"],
-                        update_progress,
-                        job["pause_event"],
-                        set_process,
-                        duration,
-                        None,
-                        command_override=pass1,
-                        progress_scale=0.5,
-                        progress_offset=0.0,
-                    )
-                    if job["cancel_event"].is_set():
-                        raise InterruptedError("cancelled")
-                    check_pass_stats(
-                        passlog, job["job_metadata"]["options"]["pass_encoder"], job["cancel_event"]
-                    )
-                    target_bytes = int(job["job_metadata"].get("target_size_bytes") or 0)
-                    if shutil.disk_usage(job["job_dir"]).free < target_bytes + self.settings.min_free_bytes:
-                        raise RuntimeError("insufficient_storage")
-                    stage_marker["value"] = "encoding_pass2"
-                    with self._lock:
-                        current = self._jobs.get(job_id)
-                        if current:
-                            current["progress"] = 50.0
-                            current["stage"] = stage_marker["value"]
-                            self._persist(current)
-                    run_ffmpeg(
-                        self.registry.ffmpeg_path,
-                        source,
-                        partial_path,
-                        profile,
-                        self.settings.process_timeout_seconds,
-                        job["cancel_event"],
-                        update_progress,
-                        job["pause_event"],
-                        set_process,
-                        duration,
-                        self.settings.max_output_bytes,
-                        command_override=pass2,
-                        progress_scale=0.5,
-                        progress_offset=50.0,
-                    )
-                else:
-                    run_ffmpeg(
-                        self.registry.ffmpeg_path,
-                        source,
-                        partial_path,
-                        profile,
-                        self.settings.process_timeout_seconds,
-                        job["cancel_event"],
-                        update_progress,
-                        job["pause_event"],
-                        set_process,
-                        duration,
-                        self.settings.max_output_bytes,
-                    )
-                with self._lock:
-                    job.update(stage="verifying", process=None, eta_seconds=None)
-                    self._persist(job)
-                if job["cancel_event"].is_set():
-                    raise InterruptedError("cancelled")
-                if partial_path.is_symlink() or not path_is_inside(job["job_dir"], partial_path):
-                    raise RuntimeError("output_verification_failed")
-                if partial_path.stat().st_size > self.settings.max_output_bytes:
-                    raise ValueError("output_too_large")
-                timeout = self.settings.process_timeout_seconds
-                verify_media_output(
-                    self.registry.ffmpeg_path, partial_path, timeout, set_process, job["cancel_event"]
-                )
-                job["result_metadata"] = verify_profile(
-                    self.registry.ffmpeg_path,
-                    source,
-                    partial_path,
-                    profile,
-                    job["job_metadata"],
-                    set_process,
-                    timeout,
-                )
-                elapsed = max(0.0, time.monotonic() - started - float(job.get("total_paused_seconds") or 0.0))
-            else:
-                raise RuntimeError("unknown_converter")
+            context = _MediaRun(self, job, source, partial_path, profile)
+            self.tools.process(job["module_id"], job["job_type"], profile, context)
+            elapsed = max(0.0, time.monotonic() - started - float(job.get("total_paused_seconds") or 0.0))
 
             if job["cancel_event"].is_set():
                 raise InterruptedError("cancelled")
@@ -969,3 +820,183 @@ class JobManager:
                     job["error_message"] = "The app was closed before this conversion finished."
                     shutil.rmtree(job.get("job_dir", Path("/nonexistent")), ignore_errors=True)
                     self._persist(job)
+
+
+class _MediaRun:
+    """One worker attempt. Tools select operations, the worker controls private I/O."""
+
+    def __init__(self, manager, job, source, partial_path, profile):
+        self.manager = manager
+        self.job = job
+        self.source = source
+        self.partial_path = partial_path
+        self.profile = profile
+
+    def image(self):
+        manager, job = self.manager, self.job
+        source, partial_path, profile = self.source, self.partial_path, self.profile
+        with manager._lock:
+            job["stage"] = "converting_image"
+            manager._persist(job)
+        return convert_image(
+            source,
+            partial_path,
+            profile,
+            manager.settings.max_image_pixels,
+            job["cancel_event"],
+            job["original_name"],
+        )
+
+    def verify_image(self, size):
+        manager, partial_path, profile = self.manager, self.partial_path, self.profile
+        if partial_path.is_symlink() or not path_is_inside(self.job["job_dir"], partial_path):
+            raise RuntimeError("output_verification_failed")
+        if partial_path.is_file() and partial_path.stat().st_size > manager.settings.max_output_bytes:
+            raise ValueError("output_too_large")
+        verify_image_output(partial_path, profile.pillow_format or "", size)
+
+    def media(self, *, two_pass):
+        manager, job = self.manager, self.job
+        source, partial_path, profile = self.source, self.partial_path, self.profile
+        job_id = job["job_id"]
+        if not manager.registry.ffmpeg_path:
+            raise RuntimeError("ffmpeg_unavailable")
+        if job["cancel_event"].is_set():
+            raise InterruptedError("cancelled")
+        encoder_analysis = (job.get("job_metadata") or {}).get("source_analysis") or {}
+        duration = encoder_analysis.get("duration_seconds") or manager._optional_duration(source)
+        stage_marker = {"value": "encoding"}
+        with manager._lock:
+            job["stage"] = stage_marker["value"]
+            manager._persist(job)
+
+        def update_progress(progress: float | None, elapsed_s: float, eta: float | None) -> None:
+            with manager._lock:
+                current = manager._jobs.get(job_id)
+                if not current or current["status"] != "processing":
+                    return
+                now = time.monotonic()
+                paused_total = float(current.get("total_paused_seconds") or 0.0)
+                pause_started = current.get("pause_started_monotonic")
+                if pause_started is not None:
+                    paused_total += max(0.0, now - float(pause_started))
+                active_elapsed = max(0.0, now - float(current.get("started_monotonic", now)) - paused_total)
+                current["progress"] = progress
+                current["elapsed_seconds"] = active_elapsed
+                current["eta_seconds"] = (
+                    (active_elapsed * (100.0 / progress - 1.0)) if progress and progress > 0 else None
+                )
+                current["stage"] = stage_marker["value"]
+                manager._persist(current)
+
+        def set_process(process: subprocess.Popen) -> None:
+            with manager._lock:
+                current = manager._jobs.get(job_id)
+                if current:
+                    current["process"] = process
+                    try:
+                        if current["cancel_event"].is_set() and process.poll() is None:
+                            process.terminate()
+                        elif (
+                            current["pause_event"].is_set() and os.name == "posix" and process.poll() is None
+                        ):
+                            process.send_signal(signal.SIGSTOP)
+                    except (OSError, ProcessLookupError):
+                        pass
+
+        if two_pass:
+            stage_marker["value"] = "encoding_pass1"
+            passlog = job["job_dir"] / "ffmpeg-pass"
+            pass1, pass2 = build_target_size_commands(
+                manager.registry.ffmpeg_path, source, partial_path, passlog, profile
+            )
+            with manager._lock:
+                job["stage"] = stage_marker["value"]
+                manager._persist(job)
+            run_ffmpeg(
+                manager.registry.ffmpeg_path,
+                source,
+                partial_path,
+                profile,
+                manager.settings.process_timeout_seconds,
+                job["cancel_event"],
+                update_progress,
+                job["pause_event"],
+                set_process,
+                duration,
+                None,
+                command_override=pass1,
+                progress_scale=0.5,
+                progress_offset=0.0,
+            )
+            if job["cancel_event"].is_set():
+                raise InterruptedError("cancelled")
+            check_pass_stats(passlog, job["job_metadata"]["options"]["pass_encoder"], job["cancel_event"])
+            target_bytes = int(job["job_metadata"].get("target_size_bytes") or 0)
+            if shutil.disk_usage(job["job_dir"]).free < target_bytes + manager.settings.min_free_bytes:
+                raise RuntimeError("insufficient_storage")
+            stage_marker["value"] = "encoding_pass2"
+            with manager._lock:
+                current = manager._jobs.get(job_id)
+                if current:
+                    current["progress"] = 50.0
+                    current["stage"] = stage_marker["value"]
+                    manager._persist(current)
+            run_ffmpeg(
+                manager.registry.ffmpeg_path,
+                source,
+                partial_path,
+                profile,
+                manager.settings.process_timeout_seconds,
+                job["cancel_event"],
+                update_progress,
+                job["pause_event"],
+                set_process,
+                duration,
+                manager.settings.max_output_bytes,
+                command_override=pass2,
+                progress_scale=0.5,
+                progress_offset=50.0,
+            )
+        else:
+            run_ffmpeg(
+                manager.registry.ffmpeg_path,
+                source,
+                partial_path,
+                profile,
+                manager.settings.process_timeout_seconds,
+                job["cancel_event"],
+                update_progress,
+                job["pause_event"],
+                set_process,
+                duration,
+                manager.settings.max_output_bytes,
+            )
+        self._set_process = set_process
+
+    def verify_media(self):
+        manager, job = self.manager, self.job
+        source, partial_path, profile = self.source, self.partial_path, self.profile
+        set_process = self._set_process
+        with manager._lock:
+            job.update(stage="verifying", process=None, eta_seconds=None)
+            manager._persist(job)
+        if job["cancel_event"].is_set():
+            raise InterruptedError("cancelled")
+        if partial_path.is_symlink() or not path_is_inside(job["job_dir"], partial_path):
+            raise RuntimeError("output_verification_failed")
+        if partial_path.stat().st_size > manager.settings.max_output_bytes:
+            raise ValueError("output_too_large")
+        timeout = manager.settings.process_timeout_seconds
+        verify_media_output(
+            manager.registry.ffmpeg_path, partial_path, timeout, set_process, job["cancel_event"]
+        )
+        job["result_metadata"] = verify_profile(
+            manager.registry.ffmpeg_path,
+            source,
+            partial_path,
+            profile,
+            job["job_metadata"],
+            set_process,
+            timeout,
+        )
