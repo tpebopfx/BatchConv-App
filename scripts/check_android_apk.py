@@ -112,6 +112,7 @@ def inspect_bundle(archive, components):
         assets.add(name)
         if name in notices and (root / name).read_bytes() != data:
             raise ValueError("Outdated license text in APK")
+    check_modules(assets)
     if notices - assets:
         raise ValueError("Missing offline license files")
     print(f"Verified {len(notices) - 1} license files and the offline index")
@@ -126,6 +127,17 @@ def inspect_bundle(archive, components):
         raise ValueError("Missing application resources")
     if any(name.endswith((".sqlite3", ".keystore", ".jks", ".env")) for name in assets):
         raise ValueError("Private files inside APK")
+
+
+def check_modules(assets):
+    root = Path(__file__).resolve().parents[1]
+    modules = {p.relative_to(root).as_posix() for p in (root / "batchconv").rglob("*.py")}
+    missing = sorted(m for m in modules if m not in assets and m + "c" not in assets)
+    if missing:
+        raise ValueError("Missing BatchConv modules: " + ", ".join(missing))
+    if any(name.startswith("batchconv_server/") for name in assets):
+        raise ValueError("Unexpected server code inside APK")
+    print(f"Verified {len(modules)} BatchConv modules")
 
 
 def all_libraries(archive, libraries, components):

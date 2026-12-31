@@ -9,7 +9,37 @@ if messages["ru"].keys() != messages["en"].keys():
     raise ValueError("Divergent message catalogs")
 files = {
     f"batchconv/{name}.py": (root / f"batchconv/{name}.py").read_text()
-    for name in ["__init__", "formats", "verification", "converters", "encoder", "handoff", "json_input"]
+    for name in [
+        "__init__",
+        "formats",
+        "verification",
+        "converters",
+        "encoder",
+        "handoff",
+        "json_input",
+        "media/__init__",
+        "media/errors",
+        "media/ffmpeg",
+        "media/probe",
+        "media/timing",
+        "tools/__init__",
+        "tools/converter/__init__",
+        "tools/converter/audio",
+        "tools/converter/image/__init__",
+        "tools/converter/image/formats",
+        "tools/converter/image/pillow_engine",
+        "tools/converter/video",
+        "tools/encoder/__init__",
+        "tools/encoder/analysis",
+        "tools/encoder/bitrate",
+        "tools/encoder/capabilities",
+        "tools/encoder/comparison",
+        "tools/encoder/geometry",
+        "tools/encoder/manifest",
+        "tools/encoder/options",
+        "tools/encoder/plan",
+        "tools/encoder/two_pass",
+    ]
 }
 files["batchconv_encoder_worker.py"] = (root / "colab/encoder_worker.py").read_text()
 for path in sorted((root / "colab").glob("*.schema.json")):
@@ -66,7 +96,7 @@ sources = """
             + """
 for name, text in sources.items():
     destination = root / name
-    destination.parent.mkdir(exist_ok=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding="utf-8")
 sys.path.insert(0, str(root))
 spec = importlib.util.spec_from_file_location("worker", root / "batchconv_encoder_worker.py")
