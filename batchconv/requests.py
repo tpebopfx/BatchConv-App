@@ -49,7 +49,8 @@ def control_payload() -> dict | None:
 
 
 class Attempts:
-    def __init__(self):
+    def __init__(self, has_job):
+        self.has_job = has_job
         self.responses = OrderedDict()
         self.locks = [threading.Lock() for _ in range(32)]
         self.guard = threading.Lock()
@@ -77,6 +78,8 @@ class Attempts:
                     fingerprint, body, status = previous
                     if digest.digest() != fingerprint:
                         return jsonify(error="request_conflict"), 409
+                    if not self.has_job(body["job_id"]):
+                        return jsonify(error="job_removed"), 410
                     return jsonify(body), status
                 response = make_response(fn())
                 if response.status_code == 202:

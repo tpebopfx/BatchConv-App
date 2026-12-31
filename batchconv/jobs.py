@@ -72,6 +72,24 @@ def _digest(path, identity, cancel=None):
     return digest.hexdigest()
 
 
+class ManagerClosed(RuntimeError):
+    """An in-flight upload reached admission after shutdown started."""
+
+
+class _PendingQueue(queue.Queue):
+    def discard(self, key):
+        # Synchronize with Queue.get. A dequeued item is still owned by the worker.
+        with self.mutex:
+            try:
+                self.queue.remove(key)
+            except ValueError:
+                return
+            self.unfinished_tasks -= 1
+            if not self.unfinished_tasks:
+                self.all_tasks_done.notify_all()
+            self.not_full.notify()
+
+
 class JobManager:
     """Single-worker bounded conversion queue with explicit job state transitions."""
 
@@ -88,7 +106,7 @@ class JobManager:
         self._jobs: dict[str, dict[str, Any]] = {}
         self._runtime_profiles: dict[str, FormatProfile] = {}
         self._lock = threading.RLock()
-        self._queue: queue.Queue[str] = queue.Queue(maxsize=settings.max_queue_size)
+        self._queue = _PendingQueue(maxsize=settings.max_queue_size)
         self._stop_event = threading.Event()
         self._logger = logging.getLogger("batchconv.jobs")
         self._worker = threading.Thread(target=self._worker_loop, name="batchconv-worker", daemon=True)
@@ -117,11 +135,17 @@ class JobManager:
                 self.database.upsert_job(job)
             self._jobs[job["job_id"]] = job
 
+    def has_job(self, job_id):
+        with self._lock:
+            return job_id in self._jobs
+
     def queue_available(self) -> bool:
         with self._lock:
             active = sum(1 for job in self._jobs.values() if job["status"] not in self.TERMINAL)
             return (
-                self._queue.qsize() < self.settings.max_queue_size and active < self.settings.max_active_jobs
+                not self._stop_event.is_set()
+                and self._queue.qsize() < self.settings.max_queue_size
+                and active < self.settings.max_active_jobs
             )
 
     def enqueue(
@@ -146,9 +170,7 @@ class JobManager:
         job_id = uuid.uuid4().hex
         stem = Path(original_name).stem[:100] or "converted"
         output_name = f"{stem}.{profile.output_extension}"
-        shared = (
-            retain_import or job_type.startswith("encoder_")
-        ) and source_path.parent.parent == self.settings.import_dir
+        shared = source_path.parent.parent == self.settings.import_dir
         job_dir = self.settings.work_dir / job_id if shared else source_path.parent
         result_relpath = f"results/{job_id}.{profile.output_extension}"
         job: dict[str, Any] = {
@@ -181,6 +203,8 @@ class JobManager:
             "pause_event": threading.Event(),
         }
         with self._lock:
+            if self._stop_event.is_set():
+                raise ManagerClosed("app_closed")
             active_jobs = [
                 existing for existing in self._jobs.values() if existing["status"] not in self.TERMINAL
             ]
@@ -231,7 +255,10 @@ class JobManager:
                     self._logger.exception("Could not roll back a partially enqueued job")
                 shutil.rmtree(job_dir, ignore_errors=True)
                 raise
-        return self.status(job_id) or {}
+            # A direct, one-shot manager call transfers ownership only on success.
+            if shared and not retain_import and not job_type.startswith("encoder_"):
+                self.imports.request_delete(key)
+            return self.status(job_id) or {}
 
     def _persist(self, job: dict[str, Any]) -> None:
         job["updated_at"] = utc_now()
@@ -793,6 +820,7 @@ class JobManager:
                     return False, "invalid_transition"
                 job["cancel_event"].set()
                 if process is None and status == "queued":
+                    self._queue.discard(job_id)
                     self._release(job_id)
                     self._runtime_profiles.pop(job_id, None)
                     # The worker skips terminal jobs; no conversion can be reading this folder yet.
@@ -884,13 +912,15 @@ class JobManager:
             return None, resource_error(exc) or "archive_creation_failed"
 
     def close(self, timeout: float = 8.0) -> None:
-        self._stop_event.set()
         with self._lock:
+            self._stop_event.set()
             processes = []
             for job in self._jobs.values():
                 if job["status"] in self.TERMINAL:
                     continue
                 job["cancel_event"].set()
+                if job["status"] == "queued":
+                    self._queue.discard(job["job_id"])
                 process = job.get("process")
                 if process is not None and process.poll() is None:
                     if job.get("status") == "paused" and os.name == "posix":

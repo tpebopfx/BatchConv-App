@@ -27,7 +27,7 @@ from .encoder import (
 )
 from .formats import FormatRegistry
 from .handoff import PROFILES
-from .jobs import JobManager, path_is_inside, resource_error, safe_display_name
+from .jobs import JobManager, ManagerClosed, path_is_inside, resource_error, safe_display_name
 from .json_input import MANIFEST_BYTES, read_object
 from .requests import Attempts, control_payload
 from .services.jobs import JobService
@@ -126,7 +126,11 @@ def create_app(
             return False, "unauthorized"
         return True, None
 
-    attempts = Attempts()
+    @app.errorhandler(ManagerClosed)
+    def admission_closed(exc):
+        return jsonify(error="app_closed"), 503
+
+    attempts = Attempts(manager.has_job)
 
     @app.before_request
     def authorize_private_requests():
@@ -400,6 +404,8 @@ def create_app(
         except EncoderError as exc:
             status = 409 if exc.code == "queue_full" else 507 if exc.code == "insufficient_storage" else 400
             return jsonify(error=exc.code, detail=exc.detail), status
+        except ManagerClosed:
+            raise
         except queue.Full:
             return jsonify(error="queue_full"), 409
         except Exception as exc:
@@ -557,6 +563,9 @@ def create_app(
                     "format_extension_mismatch",
                 } else 400
             return jsonify(error="invalid_file"), 400
+        except ManagerClosed:
+            shutil.rmtree(job_dir, ignore_errors=True)
+            raise
         except queue.Full:
             shutil.rmtree(job_dir, ignore_errors=True)
             return jsonify(error="queue_full"), 409
@@ -618,6 +627,8 @@ def create_app(
                 if code in {"empty_file", "image_too_large", "animated_image_unsupported"}
                 else "invalid_file"
             ), 400
+        except ManagerClosed:
+            raise
         except queue.Full:
             # A full queue must not discard an import; the user can retry the request.
             return jsonify(error="queue_full"), 409

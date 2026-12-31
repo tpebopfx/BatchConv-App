@@ -2,12 +2,16 @@
 
 import io
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Event
+from unittest.mock import patch
 
 import pytest
 from PIL import Image
 
+from batchconv import jobs
 from batchconv.api import create_app
 from batchconv.database import HistoryDatabase
 from batchconv.formats import FormatRegistry
@@ -189,3 +193,129 @@ def test_result_changes_while_building_zip(tmp_path, monkeypatch):
         monkeypatch.setattr(zipfile.ZipFile, "write", change)
         assert m.create_archive([key]) == (None, "archive_creation_failed")
         assert not list(m.settings.archive_dir.iterdir())
+
+
+def test_shutdown_during_request(tmp_path):
+    with session(tmp_path) as (c, m, s):
+        gate, proceed = Event(), Event()
+        enqueue = m.enqueue
+
+        def defer(*a, **k):
+            gate.set()
+            assert proceed.wait(10)
+            return enqueue(*a, **k)
+
+        with patch.object(m, "enqueue", side_effect=defer), ThreadPoolExecutor(1) as pod:
+            response = pod.submit(send, c, "inflight")
+            try:
+                assert gate.wait(8)
+                m.close()
+                assert not m._worker.is_alive()
+            finally:
+                proceed.set()
+            r = response.result(timeout=8)
+            assert r.status_code == 503 and r.json["error"] == "app_closed"
+            assert not m.queue_available()
+            assert m.database.list_jobs() == [] and not list(m.settings.work_dir.iterdir())
+            assert send(c, "again").status_code == 503
+
+
+def test_cancelled_waiting(tmp_path):
+    with session(tmp_path) as (c, m, s):
+        gate, proceed = Event(), Event()
+        convert = jobs.convert_image
+
+        def defer(*a, **k):
+            gate.set()
+            assert proceed.wait(25)
+            return convert(*a, **k)
+
+        with patch.object(jobs, "convert_image", side_effect=defer):
+            first = send(c, "first").json["job_id"]
+            try:
+                assert gate.wait(8)
+                ids = [send(c, "queued" + str(i)).json["job_id"] for i in range(m.settings.max_queue_size)]
+                assert send(c, "extra").status_code == 409
+                for j in ids:
+                    assert (
+                        c.post("/api/jobs/" + j + "/control", json={"action": "cancel"}).json["job"]["status"]
+                        == "cancelled"
+                    )
+                r = send(c, "retry")
+                assert r.status_code == 202 and m._queue.qsize() == 1
+                assert m._queue.unfinished_tasks == 2
+            finally:
+                proceed.set()
+        assert finish(m, first)["status"] == "completed"
+        assert finish(m, r.json["job_id"])["status"] == "completed"
+        for _ in range(200):
+            if not m._queue.unfinished_tasks:
+                break
+            time.sleep(0.01)
+        assert m._queue.unfinished_tasks == 0
+        r = send(c, "retry")
+        assert r.status_code == 202 and finish(m, r.json["job_id"])["status"] == "completed"
+
+
+def test_deleted_key_never_replays_or_restarts(tmp_path):
+    with session(tmp_path) as (c, m, _):
+        key = job(c, m, "one")
+        assert send(c, "one").json["job_id"] == key
+        assert c.delete("/api/history/terminal").json["deleted"] == 1
+        gone = send(c, "one")
+        assert gone.status_code == 410 and gone.json == {"error": "job_removed"}
+        assert send(c, "one", name="other.png").status_code == 409
+        assert not m.all_statuses()
+        assert job(c, m, "two") != key
+
+
+@pytest.mark.parametrize("outcome", ["complete", "error", "cancel", "full"])
+def test_provider_preserves_shared_import(tmp_path, outcome, monkeypatch):
+    import queue
+
+    from batchconv.compute.preparation import LocalSource
+    from batchconv.core.models import JobSpec
+
+    with session(tmp_path) as (c, m, s):
+        key = "a" * 32
+        path = m.settings.import_dir / key / "source.bin"
+        path.parent.mkdir()
+        path.write_bytes(pic)
+        assert m.imports.acquire(key, "other", "photo.png") == path
+        src = LocalSource.capture(m.settings, path, "photo.png", len(pic))
+        spec = JobSpec("converter", "convert", src.asset, "image_to_bmp")
+        local = s.local
+        token = local.prepare(spec, src)
+        if outcome == "full":
+            with patch.object(m._queue, "put_nowait", side_effect=queue.Full), pytest.raises(queue.Full):
+                local.submit(token)
+        else:
+            gate, proceed = Event(), Event()
+            convert = jobs.convert_image
+
+            def delay(*args, **kwargs):
+                gate.set()
+                assert proceed.wait(10)
+                if outcome == "error":
+                    raise ValueError("invalid_file")
+                return convert(*args, **kwargs)
+
+            monkeypatch.setattr(jobs, "convert_image", delay)
+            j = local.submit(token).ref.job_id
+            try:
+                assert gate.wait(7)
+                assert m.imports.entries[key].holders == {"other", j}
+                if outcome == "cancel":
+                    assert m.control(j, "cancel")[0]
+            finally:
+                proceed.set()
+            assert (
+                finish(m, j)["status"]
+                == dict(complete="completed", cancel="cancelled", error="failed")[outcome]
+            )
+        assert m.imports.entries[key].holders == {"other"}
+        assert path.read_bytes() == pic
+        if outcome == "complete":
+            assert m.imports.request_delete(key) == "pending_delete"
+        m.imports.release(key, "other")
+        assert path.exists() == (outcome != "complete")

@@ -103,7 +103,7 @@ class LocalComputeProvider:
             raise ContractError("analysis_unavailable")
         return self._probe(path, name, self.formats.ffmpeg_path)
 
-    def prepare(self, spec: JobSpec, source: LocalSource, *, retain_import=False) -> PreparedJob:
+    def prepare(self, spec: JobSpec, source: LocalSource, *, retain_import=True) -> PreparedJob:
         if self.manager is None or self.formats is None:
             raise ContractError("provider_unavailable")
         settings = self.manager.settings

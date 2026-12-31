@@ -63,7 +63,7 @@ class JobService:
         source = LocalSource.receive(self.settings, path, name, stream)
         return self._convert(profile, source, retain_import=False)
 
-    def convert(self, name, profile, path, size, *, retain_import=False):
+    def convert(self, name, profile, path, size, *, retain_import=True):
         source = LocalSource.capture(self.settings, path, name, size)
         return self._convert(profile, source, retain_import=retain_import)
 
