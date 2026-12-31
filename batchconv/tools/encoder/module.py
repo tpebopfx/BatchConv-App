@@ -6,6 +6,7 @@ from ..base import ExecutionPlan, ToolDescriptor
 
 
 class Encoder:
+    requires_probe = True
     descriptor = ToolDescriptor(
         "encoder",
         (

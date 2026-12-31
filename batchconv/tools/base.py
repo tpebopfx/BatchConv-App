@@ -39,6 +39,7 @@ class MediaContext(Protocol):
 
 
 class ToolModule(Protocol):
+    requires_probe: bool
     descriptor: ToolDescriptor
 
     def validate(self, spec: JobSpec) -> JobSpec: ...

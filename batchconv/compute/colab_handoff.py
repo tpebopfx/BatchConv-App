@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from ..core.errors import ContractError
-from ..handoff import batch, checked_encoder_manifest, converter_item, encoder_item
+from ..encoder import build_colab_manifest
+from ..handoff import batch, checked_encoder_manifest, converter_item, describe_source, encoder_item
 from .base import ProviderCapabilities
 
 COLAB_NOTEBOOK_URL = "https://colab.research.google.com/#create=true"
@@ -25,6 +26,19 @@ class ColabNotebookProvider:
 
     def build_handoff(self, manifest: dict[str, Any]) -> dict[str, Any]:
         return checked_encoder_manifest(manifest)
+
+    @staticmethod
+    def describe(name, stream):
+        return describe_source(name, stream)
+
+    def single(self, spec):
+        if spec.module_id != "encoder":
+            raise ContractError("unsupported_module")
+        source = spec.source
+        manifest = build_colab_manifest(
+            source.display_name, source.size_bytes, spec.operation_id, dict(spec.options), source.sha256
+        )
+        return self.build_handoff(manifest)
 
     def item(self, spec):
         asset = spec.source

@@ -10,12 +10,14 @@ from ..core.models import identifier
 class ProviderRegistry(Mapping):
     def __init__(self, providers):
         entries = {}
+        self._kinds = {}
         for provider in providers:
             caps = provider.capabilities()
             key = identifier(caps.provider_id)
             if key in entries or caps.provider_kind not in ("local", "manual_handoff"):
                 raise ContractError("invalid_provider")
             entries[key] = provider
+            self._kinds[key] = caps.provider_kind
         self._providers = MappingProxyType(entries)
 
     def __iter__(self):
@@ -31,6 +33,6 @@ class ProviderRegistry(Mapping):
         if not isinstance(key, str) or key not in self:
             raise ContractError("invalid_provider")
         provider = self[key]
-        if provider.capabilities().provider_kind != kind:
+        if self._kinds[key] != kind:
             raise ContractError("unsupported_provider_operation")
         return provider

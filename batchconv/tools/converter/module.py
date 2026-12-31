@@ -4,6 +4,7 @@ from ..base import ExecutionPlan, ToolDescriptor
 
 
 class Converter:
+    requires_probe = False
     descriptor = ToolDescriptor("converter", ("convert",), ("image", "audio", "video"), "nav.converter")
 
     def validate(self, spec):

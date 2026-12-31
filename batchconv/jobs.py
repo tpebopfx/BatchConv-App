@@ -16,7 +16,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .compute.preparation import file_identity
 from .converters import convert_image, run_ffmpeg, verify_image_output, verify_media_output
+from .core.models import JobSnapshot
 from .database import HistoryDatabase
 from .encoder import build_target_size_commands, check_pass_stats
 from .formats import FormatProfile, FormatRegistry
@@ -132,6 +134,7 @@ class JobManager:
         retain_import: bool = False,
         job_metadata: dict[str, Any] | None = None,
         module_id: str | None = None,
+        source_identity: tuple[int, ...] | None = None,
     ) -> dict[str, Any]:
         if provider != "local":
             raise ValueError("invalid_provider")
@@ -169,6 +172,7 @@ class JobManager:
             "input_bytes": input_bytes,
             "source_path": source_path,
             "module_id": module_id,
+            "source_identity": source_identity,
             "job_dir": job_dir,
             "process": None,
             "cancel_event": threading.Event(),
@@ -312,8 +316,12 @@ class JobManager:
             )
             if shutil.disk_usage(job["job_dir"]).free < reserve_bytes + self.settings.min_free_bytes:
                 raise RuntimeError("insufficient_storage")
+            if job.get("source_identity") is not None and file_identity(source) != job["source_identity"]:
+                raise ValueError("source_unavailable")
             context = _MediaRun(self, job, source, partial_path, profile)
             self.tools.process(job["module_id"], job["job_type"], profile, context)
+            if job.get("source_identity") is not None and file_identity(source) != job["source_identity"]:
+                raise ValueError("source_unavailable")
             elapsed = max(0.0, time.monotonic() - started - float(job.get("total_paused_seconds") or 0.0))
 
             if job["cancel_event"].is_set():
@@ -598,6 +606,35 @@ class JobManager:
                 ),
                 "can_cancel": bool(job["status"] not in self.TERMINAL and job["status"] != "cancelling"),
             }
+
+    def snapshot(self, ref) -> JobSnapshot | None:
+        """Revisions are local to this manager's lifetime. Legacy HTTP keeps 0–100."""
+        with self._lock:
+            job = self._jobs.get(ref.job_id)
+            if not job or job.get("provider", "local") != ref.provider_id:
+                return None
+            current = self.status(ref.job_id)
+            progress = current["progress"]
+            fields = (
+                current["status"],
+                current["stage"],
+                None if progress is None else progress / 100,
+                current["can_pause"],
+                current["can_resume"],
+                current["can_cancel"],
+                current["output_bytes"],
+                current["error_code"],
+                job["updated_at"],
+                current["job_type"],
+                job.get("module_id")
+                or ("encoder" if current["job_type"].startswith("encoder_") else "converter"),
+                current["elapsed_seconds"],
+                current["eta_seconds"],
+            )
+            if fields != job.get("_last_snapshot"):
+                job["_last_snapshot"] = fields
+                job["_revision"] = job.get("_revision", 0) + 1
+            return JobSnapshot(ref, job["_revision"], *fields)
 
     def get_output(self, job_id: str) -> tuple[Path, dict[str, Any]] | None:
         with self._lock:
