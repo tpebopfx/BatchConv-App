@@ -1,5 +1,21 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Проверка стабилизации S2 · a72169e · 31.12.2026
+
+Код a72169e4d8d209e6cd9f5ad8ee737bdc1187c5f0. В [отчёте](docs/STABILIZATION_S2.md) и [данных](docs/evidence/foundation/stabilization.json) приведены проверка KI-20…28 и дополнительный опыт с остановкой занятого исполнителя. Обновлены KNOWN_ISSUES, REQUIREMENTS_TRACKER, docs/ACCEPTANCE, REMOTE_QA, MIGRATION, ARCHITECTURE, DECISIONS, CHANGELOG и ROADMAP. В основной матрице подтверждён 81 из 112 сценариев на ПК. В дополнении 34 из 120.
+
+На Linux из чистого ZIP все 316 файлов совпали с Git. pytest прошёл 312/312 за 243,53 с, без пропусков. Те же 312 имён тестов в [Actions №22](https://github.com/tpebopfx/BatchConv-App/actions/runs/53024078956). Пройдены JVM, 4 сценария Chromium, 67 геометрий, 59 проверок FPS, 4 нагрузочных опыта. Аудит зависимостей ПК блокирует KI-01.
+
+**Как повторить на Linux.** Снимок получен командой `git archive --format=zip --prefix=BatchConv-App/ a72169e`, SHA-256 `60f061f04e401cbf34183a51254a58d53f705080a3122fa237f732fc4a87c666`. Из распаковки выполнены следующие проверки.
+
+- `python -m pip check`, `python -m compileall -q batchconv main.py colab scripts recipes`, `ruff check .`, `node --check ui/app.js`, `python scripts/check_progress.py`, `python docs/evidence/providers_s0/check_matrix.py`, `python scripts/generate.py` с повторным сравнением SHA-256 UI, блокнота и схем. Ошибок нет.
+- `bash scripts/test_transfers.sh`, `python -m scripts.no_media_check` в отдельной среде без FFmpeg, `python -m scripts.pressure_check` с ENOSPC и ограничением адресного пространства. Пройдены. `bandit -r batchconv main.py colab -ll` без замечаний этого уровня.
+- `python -m pytest -q --junitxml=tests.xml` и модули scripts.ui_check, scripts.ui_transitions, scripts.ui_addendum, scripts.ui_fps в Chromium. Полные списки тестов в JUnit локально и в Actions сверены с учётом параметров.
+- `PYTHONPATH=. python scripts/check_media_plans.py` и `PYTHONPATH=. python docs/evidence/providers_s0/measure.py`. С 0726232 совпали 22 плана, 21 маршрут, 26 ответов и контрольные суммы выходных данных. Скорость при одновременной нагрузке не сравнивалась.
+- `python -m scripts.check_geometry` проверил 236 775 комбинаций и 67 сценариев с медиа. В 61 выполнено кодирование, в двух сохранён исходный размер и четыре неприемлемых сочетания отклонены. `python -m scripts.check_fps` прошёл 59 случаев. `python -m scripts.stress_encoder` прошёл получасовой VFR с 17 280 кадрами, два прохода Full HD, UHD и портретное видео. Максимальное отклонение меток в этих четырёх опытах равно 0 мкс.
+- Отдельно повторены 25 наблюдений исходного комплекта на этом же ZIP. При проверке SQLITE_FULL перехват перенесён с delete_job на пакетный delete_jobs. Подробности и ограничения в [отчёте](docs/STABILIZATION_S2.md).
+
+
 ## Дополнительная стабилизация · остановка с тайм-аутом · 31.12.2026
 
 Проверен 2c23db2. В batchconv/jobs.py ожидание занятого потока отделено от завершения ожидающих заданий. Добавлены два сценария tests/test_stabilization.py. На 2c23db2 один из них обнаружил оставшееся задание и удержание копии после close(timeout=0).
