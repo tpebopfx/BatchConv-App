@@ -80,6 +80,8 @@ python main.py
 
 ## Разработка
 
+В ветке `feature/execution-foundation` код разделён на [конвертер, энкодер и общее медиаядро](ARCHITECTURE.md). [Схема выполнения](docs/EXECUTION_PROVIDERS.md) показывает путь задания от локального API до проверенного файла или пары документов для Colab.
+
 | | |
 | --- | --- |
 | Начать работу | [Регламент](AGENTS.md) · [Вклад в проект](CONTRIBUTING.md) · [Архитектура](ARCHITECTURE.md) |
