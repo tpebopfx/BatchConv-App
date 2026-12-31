@@ -7,6 +7,7 @@ import mimetypes
 import queue
 import secrets
 import shutil
+import sqlite3
 import uuid
 from functools import wraps
 from logging.handlers import RotatingFileHandler
@@ -37,7 +38,6 @@ from .tools.converter.validation import valid_media_signature
 def runtime_report(registry):
     """Return only non-sensitive build information to the authenticated UI."""
     import platform
-    import sqlite3
     from importlib.metadata import PackageNotFoundError, version
 
     import PIL
@@ -751,7 +751,13 @@ def create_app(
         ok, error = require_token()
         if not ok:
             return jsonify(error=error), 401 if error == "unauthorized" else 403
-        deleted = manager.clear_terminal_history()
+        try:
+            deleted = manager.clear_terminal_history()
+        except (sqlite3.Error, OSError, MemoryError) as exc:
+            code = resource_error(exc) or "history_cleanup_failed"
+            return jsonify(error=code), {"insufficient_storage": 507, "insufficient_memory": 503}.get(
+                code, 500
+            )
         return jsonify(status="ok", deleted=deleted)
 
     @app.get("/api/history")
@@ -777,14 +783,9 @@ def create_app(
         rows = database.list_jobs(limit=limit, before=before)
         items = []
         for row in rows:
-            current = service.status(row["job_id"]) or row
-            path = settings.data_dir / (row.get("output_relpath") or "")
-            available = bool(
-                current.get("status") == "completed"
-                and row.get("output_relpath")
-                and path_is_inside(settings.result_dir, path)
-                and path.is_file()
-            )
+            current = service.status(row["job_id"])
+            available = bool(current and current["status"] == "completed")
+            current = current or row
             items.append(
                 {
                     "job_id": row["job_id"],

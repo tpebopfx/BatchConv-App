@@ -179,6 +179,10 @@ class HistoryDatabase:
             rows = conn.execute("SELECT * FROM jobs ORDER BY created_at DESC").fetchall()
             return [self._decode_row(dict(row)) for row in rows]
 
+    def delete_jobs(self, ids: list[str]) -> None:
+        with self._lock, self.connection() as conn:
+            conn.executemany("DELETE FROM jobs WHERE job_id = ?", ((key,) for key in ids))
+
     def delete_job(self, job_id: str) -> None:
         with self._lock, self.connection() as conn:
             conn.execute("DELETE FROM jobs WHERE job_id = ?", (job_id,))

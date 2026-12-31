@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import errno
+import hashlib
 import logging
 import os
 import queue
+import re
 import shutil
 import signal
 import sqlite3
@@ -58,6 +60,18 @@ def path_is_inside(root: Path, candidate: Path) -> bool:
     return candidate_resolved == root_resolved or root_resolved in candidate_resolved.parents
 
 
+def _digest(path, identity, cancel=None):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while block := stream.read(1024 * 1024):
+            if cancel is not None and cancel.is_set():
+                raise InterruptedError("cancelled")
+            digest.update(block)
+    if file_identity(path) != identity:
+        raise RuntimeError("result_verification_failed")
+    return digest.hexdigest()
+
+
 class JobManager:
     """Single-worker bounded conversion queue with explicit job state transitions."""
 
@@ -79,6 +93,7 @@ class JobManager:
         self._logger = logging.getLogger("batchconv.jobs")
         self._worker = threading.Thread(target=self._worker_loop, name="batchconv-worker", daemon=True)
         self._restore_jobs()
+        self._recover_deletions()
         self._worker.start()
 
     def _restore_jobs(self) -> None:
@@ -100,19 +115,6 @@ class JobManager:
                 job["updated_at"] = utc_now()
                 job["progress"] = None
                 self.database.upsert_job(job)
-            if job.get("output_relpath"):
-                output = self.settings.data_dir / job["output_relpath"]
-                if job["status"] == "completed" and (
-                    not path_is_inside(self.settings.result_dir, output)
-                    or not output.is_file()
-                    or output.stat().st_size == 0
-                ):
-                    job["status"] = "failed"
-                    job["error_code"] = "result_unavailable"
-                    job["error_message"] = "The converted output is no longer available."
-                    job["stage"] = "failed"
-                    job["updated_at"] = utc_now()
-                    self.database.upsert_job(job)
             self._jobs[job["job_id"]] = job
 
     def queue_available(self) -> bool:
@@ -328,6 +330,8 @@ class JobManager:
                 raise InterruptedError("cancelled")
             if not partial_path.is_file() or partial_path.stat().st_size <= 0:
                 raise RuntimeError("empty_output")
+            identity = file_identity(partial_path)
+            checksum = _digest(partial_path, identity, job["cancel_event"])
             # Publish the verified output and the completed state under the same lock. A
             # concurrent cancel can therefore happen either before commit (cancel wins) or
             # after completion (the API rejects it), never in between.
@@ -335,6 +339,8 @@ class JobManager:
                 current = self._jobs[job_id]
                 if current["cancel_event"].is_set() or current["status"] == "cancelling":
                     raise InterruptedError("cancelled")
+                if file_identity(partial_path) != identity:
+                    raise RuntimeError("result_verification_failed")
                 os.replace(partial_path, final_path)
                 if not path_is_inside(self.settings.result_dir, final_path) or final_path.stat().st_size <= 0:
                     final_path.unlink(missing_ok=True)
@@ -347,7 +353,8 @@ class JobManager:
                         "progress": 100.0,
                         "elapsed_seconds": elapsed,
                         "eta_seconds": 0.0,
-                        "output_bytes": final_path.stat().st_size,
+                        "output_bytes": identity[2],
+                        "job_metadata": {**current["job_metadata"], "output_sha256": checksum},
                         "error_code": None,
                         "error_message": None,
                         "process": None,
@@ -572,7 +579,7 @@ class JobManager:
             job = self._jobs.get(job_id)
             if not job:
                 return None
-            return {
+            state = {
                 "job_id": job["job_id"],
                 "original_name": job["original_name"],
                 "output_name": job.get("output_name"),
@@ -607,6 +614,17 @@ class JobManager:
                 "can_cancel": bool(job["status"] not in self.TERMINAL and job["status"] != "cancelling"),
             }
 
+        # Project availability for legacy clients without mutating terminal execution state.
+        if state["status"] == "completed" and not self._valid_output(job):
+            state.update(
+                status="failed",
+                stage="failed",
+                progress=None,
+                error_code="result_unavailable",
+                error_message="The converted output is no longer available.",
+            )
+        return state
+
     def snapshot(self, ref) -> JobSnapshot | None:
         """Revisions are local to this manager's lifetime. Legacy HTTP keeps 0–100."""
         with self._lock:
@@ -636,40 +654,94 @@ class JobManager:
                 job["_revision"] = job.get("_revision", 0) + 1
             return JobSnapshot(ref, job["_revision"], *fields)
 
+    def _output_path(self, job):
+        # Only manage our own flat result files, never arbitrary database paths.
+        rel = job.get("output_relpath") or ""
+        if not re.fullmatch(r"results/[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}", rel):
+            return None
+        path = self.settings.data_dir / rel
+        if path.stem != job["job_id"] or path.parent.is_symlink():
+            return None
+        return path
+
+    def _valid_output(self, job):
+        path = self._output_path(job)
+        if path is None:
+            return False
+        try:
+            identity = file_identity(path)
+            if not identity[2] or identity[2] != job.get("output_bytes"):
+                return False
+            metadata = job.get("job_metadata") or {}
+            # Pre-integrity history only recorded the expected length.
+            if "output_sha256" in metadata and job.get("_verified") != identity:
+                if _digest(path, identity) != metadata["output_sha256"]:
+                    return False
+                job["_verified"] = identity
+            return True
+        except (ValueError, OSError, RuntimeError):
+            return False
+
     def get_output(self, job_id: str) -> tuple[Path, dict[str, Any]] | None:
-        with self._lock:
-            job = self._jobs.get(job_id)
-            if not job or job["status"] != "completed" or not job.get("output_relpath"):
-                return None
-            output = self.settings.data_dir / job["output_relpath"]
-            if (
-                not path_is_inside(self.settings.result_dir, output)
-                or not output.is_file()
-                or output.stat().st_size <= 0
-            ):
-                return None
-            return output, self.status(job_id) or {}
+        with self.results_lock:
+            state = self.status(job_id)
+            if state and state["status"] == "completed":
+                return self._output_path(self._jobs[job_id]), state
+            return None
 
     def all_statuses(self) -> list[dict[str, Any]]:
         with self._lock:
             ids = list(self._jobs)
         return [status for job_id in ids if (status := self.status(job_id)) is not None]
 
+    def _recover_deletions(self):
+        root = self.settings.result_dir
+        if root.is_symlink():
+            return
+        for pending in root.glob("*.deleting"):
+            if not re.fullmatch(r"[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}[.]deleting", pending.name):
+                continue
+            output = pending.with_suffix("")
+            job = self._jobs.get(output.stem)
+            try:
+                if pending.is_symlink() or not pending.is_file():
+                    continue
+                if job is None:
+                    pending.unlink()
+                elif self._output_path(job) == output and not os.path.lexists(output):
+                    pending.rename(output)
+            except OSError:
+                self._logger.warning("Could not recover a pending result deletion")
+
     def clear_terminal_history(self) -> int:
-        """Delete terminal history and private outputs after an explicit user action."""
+        """SQLite commit decides whether staged private files are restored or removed."""
         with self.results_lock, self._lock:
-            terminal_ids = [job_id for job_id, job in self._jobs.items() if job["status"] in self.TERMINAL]
-            for job_id in terminal_ids:
-                job = self._jobs[job_id]
-                self._runtime_profiles.pop(job_id, None)
-                output_relpath = job.get("output_relpath")
-                if output_relpath:
-                    output = self.settings.data_dir / output_relpath
-                    if path_is_inside(self.settings.result_dir, output):
-                        output.unlink(missing_ok=True)
-                self.database.delete_job(job_id)
-                self._jobs.pop(job_id, None)
-            return len(terminal_ids)
+            self._recover_deletions()
+            ids = [key for key, job in self._jobs.items() if job["status"] in self.TERMINAL]
+            try:
+                for key in ids:
+                    path = self._output_path(self._jobs[key])
+                    if path is None:
+                        continue
+                    pending = path.with_name(path.name + ".deleting")
+                    if os.path.lexists(pending) or path.is_symlink():
+                        raise OSError("result_cleanup_conflict")
+                    try:
+                        file_identity(path)
+                    except ValueError:
+                        if os.path.lexists(path):
+                            raise OSError("unexpected_result_type") from None
+                        continue
+                    path.rename(pending)
+                self.database.delete_jobs(ids)
+            except Exception:
+                self._recover_deletions()
+                raise
+            for key in ids:
+                self._runtime_profiles.pop(key, None)
+                self._jobs.pop(key)
+            self._recover_deletions()
+            return len(ids)
 
     def control(self, job_id: str, action: str) -> tuple[bool, str]:
         with self._lock:
@@ -767,16 +839,15 @@ class JobManager:
         unique_ids = list(dict.fromkeys(job_ids))
         outputs = []
         total_bytes = 0
-        with self._lock:
-            for job_id in unique_ids:
-                item = self.get_output(job_id)
-                if not item:
-                    return None, "job_result_not_ready"
-                path, status = item
-                total_bytes += path.stat().st_size
-                if total_bytes > self.settings.max_archive_bytes:
-                    return None, "archive_too_large"
-                outputs.append((path, status["output_name"]))
+        for job_id in unique_ids:
+            item = self.get_output(job_id)
+            if not item:
+                return None, "job_result_not_ready"
+            path, status = item
+            total_bytes += path.stat().st_size
+            if total_bytes > self.settings.max_archive_bytes:
+                return None, "archive_too_large"
+            outputs.append((path, status["output_name"]))
         if shutil.disk_usage(self.settings.archive_dir).free < total_bytes + self.settings.min_free_bytes:
             return None, "insufficient_storage"
         archive_id = uuid.uuid4().hex
@@ -795,7 +866,10 @@ class JobManager:
                         candidate = f"{stem}_{counter}{suffix}"
                         counter += 1
                     used_names.add(candidate)
+                    before = file_identity(path)
                     archive.write(path, arcname=candidate)
+                    if before != file_identity(path) or not self.get_output(path.stem):
+                        raise OSError("result_changed")
             if archive_path.stat().st_size <= 0:
                 raise OSError("empty archive")
             if archive_path.stat().st_size > self.settings.max_archive_bytes:
