@@ -2,7 +2,7 @@
 
 Эта часть [трекера требований](../REQUIREMENTS_TRACKER.md) ведётся отдельно от 112 строк [приложения А](ACCEPTANCE.md). В §14 дополнения 120 проверок, из них 93 P0 и 27 P1. Трёхзначный номер важен, например MED-001 и MED-01 обозначают разные требования.
 
-**S1 и S2 · 31.12.2026.** Снимок 5fd8796 проверен на Linux. В матрице 34 VERIFIED, 7 IN_PROGRESS, 6 BLOCKED и 73 NOT_STARTED. Это статусы сценариев с разными условиями приёмки. Подтверждение Windows, устройства и Google указывается отдельно. Для S3 разрешения нет.
+**S1 и S2 · 31.12.2026.** Снимок 5fd8796 проверен на Linux. После [проверки перед S3](PRE_S3_REVIEW.md) в матрице 30 VERIFIED, 11 IN_PROGRESS, 6 BLOCKED и 73 NOT_STARTED. Повторно открыты LOCAL-007, LOCAL-009, LOCAL-011 и COL-003. Это статусы сценариев с разными условиями приёмки. Подтверждение Windows, устройства и Google указывается отдельно. Для S3 разрешения нет.
 
 [Протокол и команды](../TEST_REPORT.md) · [Медиа и API](evidence/foundation/local.json) · [Проверки файлов, памяти, SQLite и Colab](evidence/foundation/additional.json) · [Нагрузка и точность](evidence/foundation/media.json) · [JUnit](evidence/foundation/actions-21.xml) · [GitHub Actions](evidence/foundation/actions-21.json)
 
@@ -49,15 +49,15 @@
 | --- | --- | --- | --- | --- | --- |
 | LOCAL-001 | P0 | S0 | VERIFIED | Полный существующий набор на исходном снимке | Повтор на 0726232, 241/241. Затем S1 270/270 и S2 286/286. Исходный S0, 224/224 в Actions №16 |
 | LOCAL-002 | P0 | S2 | VERIFIED | Прежние запросы, ответы, авторизация и заголовки | measure.py, 21 маршрут и 26 ответов. test_json_request_limits_and_authorization, test_android_boundaries. Проверены коды, поля и заголовки на Linux |
-| LOCAL-003 | P0 | S2 | IN_PROGRESS | SAF, владение копией, поздний ответ и повтор | test_retry_identity_retention_archive, ui_fps, JVM, отложенное удаление импорта и повтор после SQLITE_FULL. KI-02, проверить системный SAF на A05s |
+| LOCAL-003 | P0 | S2 | IN_PROGRESS | SAF, владение копией, поздний ответ и повтор | KI-22, прямой вызов локального адаптера без retain_import удалил занятую приватную копию. Проверить владение и физический SAF по KI-02 |
 | LOCAL-004 | P0 | S2 | VERIFIED | PNG, JPEG, BMP, WebP, EXIF, прозрачность и отказы | test_image_profile_matrix, test_upload_mismatch_animated_and_unicode и test_rgba_to_jpeg_is_real_jpeg_and_alpha_is_flattened. Дополнительно сверены пиксели для всех восьми ориентаций и альфа-канал четырёх форматов |
 | LOCAL-005 | P0 | S2 | VERIFIED | WAV, FLAC, AAC, MP3, Opus и доступное видео | Все пять аудио- и три видеопрофиля через API. Для WebM и Ogg совпали хеши пакетов, PTS и декодированных кадров в четырёх запусках каждого |
 | LOCAL-006 | P0 | S2 | VERIFIED | Пять режимов, хеши, PTS и remux | test_ffv1_integer_audio_and_float_guard, test_remux_multiple_tracks, test_media_fps, check_fps и stress_encoder. Все пять режимов, проверка хешей и меток |
-| LOCAL-007 | P0 | S2 | VERIFIED | Реальные пауза, продолжение и отмена | Linux POSIX, ui_transitions, test_control_first_pass и test_cancel_boundary. Пауза и продолжение с прежним PID, отмена во время паузы |
+| LOCAL-007 | P0 | S2 | IN_PROGRESS | Реальные пауза, продолжение и отмена | KI-23, Linux и настоящий FFmpeg. После 20 отмен на паузе ожидающих ноль, повтор получает queue_full. KI-25, проверить остановку при входящем запросе |
 | LOCAL-008 | P0 | S2 | VERIFIED | Два прохода, невозможная цель, отказ диска | test_low_space_after_first_pass, test_target_bitrate_respects_audio_budget_and_validates_impossible_size, test_broken_pass_stats_never_start_second_pass и stress_encoder |
-| LOCAL-009 | P0 | S2 | VERIFIED | Схемы 1 и 2, страницы, ZIP и частная очистка | test_sql_paging_and_unicode, test_migration_preserves_v1_and_rolls_back, test_concurrent_publish_cancel_and_zip_clear. После перезапуска и очистки сохранились исходник и внешняя копия, проверены SHA-256 |
+| LOCAL-009 | P0 | S2 | IN_PROGRESS | Схемы 1 и 2, страницы, ZIP и частная очистка | KI-20, KI-21 и KI-24. ZIP содержит повреждённый результат, после неудачной очистки состояние расходится с диском, старый ответ может вести к 404 |
 | LOCAL-010 | P0 | S2 | VERIFIED | Прерванная локальная задача получает app_restarted | test_missing_lame_and_restart и проверка доступа к ранее завершённому результату после повторного запуска |
-| LOCAL-011 | P0 | S2 | VERIFIED | ENOSPC, ENOMEM, SQLITE_FULL, откат и повтор | test_resource_failure_recovery, pressure_check, реальный SQLITE_FULL при постановке и завершении в тестовой WAL. Откат, integrity_check и повтор успешны |
+| LOCAL-011 | P0 | S2 | IN_PROGRESS | ENOSPC, ENOMEM, SQLITE_FULL, откат и повтор | Ошибки при приёме и завершении обработаны. KI-21, реальный SQLITE_FULL во время очистки дал 500 и запись без результата. Повторить после исправления |
 | LOCAL-012 | P0 | S2 | VERIFIED | Автономный старт, конвертация и подготовка Colab | test_offline_image_and_manual_job, no_media_check, measure.py и strace -f. Ноль сетевых обращений при локальной обработке, подготовке и имитации передачи. Серверный режим отсутствует |
 | LOCAL-013 | P0 | S2 | VERIFIED | ADD-01 и ADD-05, геометрия, дробные FPS и звук | check_geometry, check_fps, ui_fps и stress_encoder. Сверены геометрия, точные дроби, PTS и синхронизация аудио по прежним критериям на Linux |
 | LOCAL-014 | P0 | S2 | IN_PROGRESS | WebView, поколения, очередь сохранений, настройки, CSP и лицензии | test_frontend_security.py, JVM, ui_check, ui_addendum и ui_fps. KI-02, проверить реальные WebView, системный выбор, сохранение и перезапуск на A05s |
@@ -69,9 +69,9 @@
 | --- | --- | --- | --- | --- | --- |
 | COL-001 | P0 | S2 | VERIFIED | Поля v1 и старый манифест в блокноте | По десять манифестов из 1.3.0 и b4fcf2d совпали с документами S2, provider и worker приняли их. Локальное выполнение v1, 2877/100 |
 | COL-002 | P0 | S2 | VERIFIED | Смешанный v2, частичная ошибка, ZIP успешных | test_schema_v2_partial_and_duplicates и test_colab_mixed_batch_and_no_local_engine. ZIP успешных файлов, два порядка одинаковых JPEG в автономном блокноте |
-| COL-003 | P0 | S2 | VERIFIED | Несовпадение файла, имени, размера, хеша, дубль, лишние поля | test_refuse_substituted_valid_video, test_schema_and_worker_reject_malformed_v1, test_schema_v2_partial_and_duplicates. Семь неверных документов отклонены в ячейках до выбора медиа |
+| COL-003 | P0 | S2 | IN_PROGRESS | Несовпадение файла, имени, размера, хеша, дубль, лишние поля | KI-27 и KI-28. Одинаковые байты под другим именем приняты обработчиком v2 и ячейками блокнота. В v1 оригинал с длинным именем отклонён. Согласовать проверку имён |
 | COL-004 | P0 | S2 | VERIFIED | Повторяемый автономный блокнот | generate.py, test_standalone_media_sources_are_current и test_notebook_replay. Все ячейки в изоляции с имитацией загрузки, v1 MP4, v2 и повтор, старые результаты сохранены |
-| COL-005 | P0 | S2 | IN_PROGRESS | При частичном сохранении повтор той же пары | JVM и ui_check пройдены. Проверить частичное сохранение, тот же документ и поздний callback на физическом Android, KI-02 |
+| COL-005 | P0 | S2 | IN_PROGRESS | При частичном сохранении повтор той же пары | KI-26, скрыть или маркировать устаревшую пару после смены параметров, сохранить исходный документ при частичном повторе. Проверить на Android по KI-02 |
 | COL-006 | P0 | S2 | IN_PROGRESS | Открытие официального URL после согласия | ProjectLinkTest, ui_addendum и проверка подтверждения в браузере. KI-02, проверить системный диалог и отказ на телефоне |
 | COL-007 | P0 | S2 | VERIFIED | Нет загрузок в Google, прокси, Drive и секретов | test_frontend_security.py, test_offline_image_and_manual_job и strace -f локального приложения и ячеек с дочерними процессами. Нет исходящих вызовов, автоматической передачи, Drive или токенов Google |
 | COL-008 | P0 | S2 | VERIFIED | Нет вымышленного хода или статуса обработки в Google | test_frontend_uses_real_api_and_has_no_fake_conversion_path, test_manual_contract_accepts_portable_video_without_local_engine и ui_check. Подготовка не создаёт задание в очереди |

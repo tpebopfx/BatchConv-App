@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-31",
+  "branch": "feature/execution-foundation",
+  "archive_sha256": "924c03869ca80984934ada5299781224e5332e0f3b0a93ee614d690a271ab8bd",
+  "environment": {
+    "os": "Linux x86_64",
+    "python": "3.14.10",
+    "ffmpeg": "7.1.5",
+    "browser": "Chromium",
+    "google_colab": "simulated upload and download, embedded notebook on Linux",
+    "physical_android": false
+  },
+  "pytest": {
+    "total": 286,
+    "skipped": 0,
+    "failed": 0,
+    "same_cases_as_actions_21": true
+  },
+  "observations": {
+    "51422a34ece383257d66eefda0e2b82b1d2cbb2f": [
+      {
+        "case": "repeat_after_clear",
+        "jobs": 0,
+        "new_http": 202,
+        "old_id": true,
+        "read_http": 404
+      },
+      {
+        "available": true,
+        "case": "empty",
+        "download": 409,
+        "returns_bad": false,
+        "size": 0,
+        "stored": 88,
+        "zip_contains_bad": false
+      },
+      {
+        "available": true,
+        "case": "truncated",
+        "download": 200,
+        "returns_bad": true,
+        "size": 8,
+        "stored": 88,
+        "zip_contains_bad": true
+      },
+      {
+        "available": true,
+        "case": "same_size",
+        "download": 200,
+        "returns_bad": true,
+        "size": 88,
+        "stored": 88,
+        "zip_contains_bad": true
+      },
+      {
+        "case": "restart_truncated",
+        "download": 200,
+        "state": "completed"
+      },
+      {
+        "case": "clear_full",
+        "download": 409,
+        "http": 500,
+        "is_json": false,
+        "result_exists": false,
+        "row_exists": true,
+        "sqlite": "SQLITE_FULL",
+        "state": "completed"
+      },
+      {
+        "archive": true,
+        "case": "batch_v2",
+        "data_same": true,
+        "name_same": true,
+        "status": "completed"
+      },
+      {
+        "archive": true,
+        "case": "batch_v2",
+        "data_same": true,
+        "name_same": false,
+        "status": "completed"
+      },
+      {
+        "archive": false,
+        "case": "batch_v2",
+        "data_same": false,
+        "name_same": true,
+        "status": "failed"
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": null,
+        "error_v2": null,
+        "length": 180,
+        "v1": 200,
+        "v2": 200
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": "invalid_media_file",
+        "error_v2": "invalid_manifest",
+        "length": 181,
+        "v1": 400,
+        "v2": 400
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": "invalid_media_file",
+        "error_v2": "invalid_manifest",
+        "length": 184,
+        "v1": 400,
+        "v2": 400
+      },
+      {
+        "case": "import_during_other_lease",
+        "retain": true,
+        "source_still_exists": true,
+        "status": "completed"
+      },
+      {
+        "case": "import_during_other_lease",
+        "retain": false,
+        "source_still_exists": false,
+        "status": "completed"
+      },
+      {
+        "case": "after_close",
+        "http": 202,
+        "rows": 1,
+        "state": "queued",
+        "worker": false
+      },
+      {
+        "case": "shutdown_during_request",
+        "http": 202,
+        "jobs": 1,
+        "status": "queued",
+        "worker_alive": false
+      },
+      {
+        "cancelled": 20,
+        "case": "cancelled_still_occupy_queue",
+        "error": "queue_full",
+        "http": 409,
+        "max_jobs": 20,
+        "queue_entries": 20,
+        "waiting": 0
+      },
+      {
+        "case": "v1_unicode",
+        "generated": 200,
+        "original_accepted": true,
+        "stem_bytes": 180
+      },
+      {
+        "case": "v1_unicode",
+        "generated": 200,
+        "original_accepted": false,
+        "stem_bytes": 183
+      },
+      {
+        "case": "repeat_after_restart_documented_limit",
+        "duplicate_job": true,
+        "jobs": 2
+      },
+      {
+        "cancelled": 20,
+        "case": "real_paused_encoder",
+        "error": "queue_full",
+        "output_verified": true,
+        "queued": 0,
+        "retry_after_unblocking": 202,
+        "retry_while_paused": 409,
+        "source_held": true
+      },
+      {
+        "can_download": true,
+        "case": "old_queue_json",
+        "downloaded": "image_to_png",
+        "selected": "image_to_bmp"
+      },
+      {
+        "can_download": true,
+        "case": "old_encoder_json",
+        "downloaded": "encoder_compatibility",
+        "selected": "encoder_remux"
+      },
+      {
+        "case": "unicode_filename",
+        "http": 200,
+        "same_name": false
+      },
+      {
+        "case": "offline_notebook_v2",
+        "connections": 0,
+        "original": true,
+        "renamed": true
+      }
+    ],
+    "072623262237fd1b8b48cdf87f801cd75f81f656": [
+      {
+        "case": "repeat_after_clear",
+        "jobs": 0,
+        "new_http": 202,
+        "old_id": true,
+        "read_http": 404
+      },
+      {
+        "available": true,
+        "case": "empty",
+        "download": 409,
+        "returns_bad": false,
+        "size": 0,
+        "stored": 88,
+        "zip_contains_bad": false
+      },
+      {
+        "available": true,
+        "case": "truncated",
+        "download": 200,
+        "returns_bad": true,
+        "size": 8,
+        "stored": 88,
+        "zip_contains_bad": true
+      },
+      {
+        "available": true,
+        "case": "same_size",
+        "download": 200,
+        "returns_bad": true,
+        "size": 88,
+        "stored": 88,
+        "zip_contains_bad": true
+      },
+      {
+        "case": "restart_truncated",
+        "download": 200,
+        "state": "completed"
+      },
+      {
+        "case": "clear_full",
+        "download": 409,
+        "http": 500,
+        "is_json": false,
+        "result_exists": false,
+        "row_exists": true,
+        "sqlite": "SQLITE_FULL",
+        "state": "completed"
+      },
+      {
+        "archive": true,
+        "case": "batch_v2",
+        "data_same": true,
+        "name_same": true,
+        "status": "completed"
+      },
+      {
+        "archive": true,
+        "case": "batch_v2",
+        "data_same": true,
+        "name_same": false,
+        "status": "completed"
+      },
+      {
+        "archive": false,
+        "case": "batch_v2",
+        "data_same": false,
+        "name_same": true,
+        "status": "failed"
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": null,
+        "error_v2": null,
+        "length": 180,
+        "v1": 200,
+        "v2": 200
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": "invalid_media_file",
+        "error_v2": "invalid_manifest",
+        "length": 181,
+        "v1": 400,
+        "v2": 400
+      },
+      {
+        "accepted": 200,
+        "case": "name_length",
+        "error_v1": "invalid_media_file",
+        "error_v2": "invalid_manifest",
+        "length": 184,
+        "v1": 400,
+        "v2": 400
+      },
+      {
+        "case": "shutdown_during_request",
+        "http": 202,
+        "jobs": 1,
+        "status": "queued",
+        "worker_alive": false
+      },
+      {
+        "cancelled": 20,
+        "case": "cancelled_still_occupy_queue",
+        "error": "queue_full",
+        "http": 409,
+        "max_jobs": 20,
+        "queue_entries": 20,
+        "waiting": 0
+      },
+      {
+        "case": "v1_unicode",
+        "generated": 200,
+        "original_accepted": true,
+        "stem_bytes": 180
+      },
+      {
+        "case": "v1_unicode",
+        "generated": 200,
+        "original_accepted": false,
+        "stem_bytes": 183
+      },
+      {
+        "case": "repeat_after_restart_documented_limit",
+        "duplicate_job": true,
+        "jobs": 2
+      },
+      {
+        "cancelled": 20,
+        "case": "real_paused_encoder",
+        "error": "queue_full",
+        "output_verified": true,
+        "queued": 0,
+        "retry_after_unblocking": 202,
+        "retry_while_paused": 409,
+        "source_held": true
+      },
+      {
+        "can_download": true,
+        "case": "old_queue_json",
+        "downloaded": "image_to_png",
+        "selected": "image_to_bmp"
+      },
+      {
+        "can_download": true,
+        "case": "old_encoder_json",
+        "downloaded": "encoder_compatibility",
+        "selected": "encoder_remux"
+      },
+      {
+        "case": "unicode_filename",
+        "http": 200,
+        "same_name": false
+      },
+      {
+        "case": "offline_notebook_v2",
+        "connections": 0,
+        "original": true,
+        "renamed": true
+      }
+    ]
+  }
+}
