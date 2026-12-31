@@ -13,7 +13,27 @@ PROFILES = {
 }
 
 
+class HandoffNameError(ValueError):
+    pass
+
+
+def portable_name(name):
+    # Both wire schemas count characters. Colab also needs one filesystem component.
+    if (
+        not isinstance(name, str)
+        or not 1 <= len(name) <= 180
+        or not name.isprintable()
+        or name in {".", ".."}
+        or "/" in name
+        or chr(92) in name
+        or len(name.encode()) > 255
+    ):
+        raise HandoffNameError("handoff_filename")
+    return name
+
+
 def describe_source(name, stream):
+    portable_name(name)
     digest = hashlib.sha256()
     count = 0
     while chunk := stream.read(1024 * 1024):
@@ -21,14 +41,7 @@ def describe_source(name, stream):
         if count > 524288000:
             raise ValueError("file_too_large")
         digest.update(chunk)
-    if (
-        not count
-        or not name
-        or name != Path(name).name
-        or len(name) > 180
-        or "\\" in name
-        or not name.isprintable()
-    ):
+    if not count:
         raise ValueError("invalid_file")
     return dict(name=name, size_bytes=count, sha256=digest.hexdigest())
 

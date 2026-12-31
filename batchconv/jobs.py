@@ -49,6 +49,9 @@ def safe_display_name(name: str) -> str:
     # Keep Unicode for display but remove both path separators and control characters.
     name = (name or "uploaded_file").replace("\\", "/").split("/")[-1]
     name = "".join(ch for ch in name if ch.isprintable() and ch not in "\x00\r\n")
+    # Keep the exact display label when it fits. It is never a storage path.
+    if name not in {"", ".", ".."} and len(name) <= 196 and len(name.encode()) <= 255:
+        return name
     suffix = Path(name).suffix[:16]
     stem = Path(name).stem.encode()[:180].decode(errors="ignore").strip(". ")
     return (stem or "uploaded_file") + suffix

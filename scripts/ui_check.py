@@ -122,6 +122,18 @@ def exercise(page, base, directory):
     expect(get(".item-profile").first).to_have_value("audio_to_aac")
     get("#queue-colab").click()
     expect(get("#queue-handoff")).to_contain_text("BatchConv.json")
+    get(".item-profile").nth(1).select_option("image_to_bmp")
+    expect(get("#queue-handoff button")).to_have_count(0)
+    get("#queue-colab").click()
+    fresh = get("#queue-handoff").get_by_text("BatchConv.json", exact=True)
+    with page.expect_download() as download:
+        fresh.click()
+    doc = json.loads(download.value.path().read_text())
+    assert doc["items"][1]["job"]["profile_id"] == "image_to_bmp"
+    get("#language-button").click()
+    expect(get("#queue-handoff button")).to_have_count(0)
+    get("#language-button").click()
+    get(".item-profile").nth(1).select_option("image_to_webp")
     get("#converter-provider").select_option("local")
     expect(get(".item-profile").first).to_have_value("audio_to_aac")
     # Lose the first POST response after the server accepted it and interrupt polling.
@@ -226,12 +238,40 @@ def exercise(page, base, directory):
     items = packed.value.json()["manifest"]["items"]
     assert [i["job"]["type"] for i in items] == ["convert", "encoder_compress_target"]
     expect(get("#queue-handoff")).to_contain_text("BatchConv.json")
+    get("#pack-video").uncheck()
+    expect(get("#queue-handoff button")).to_have_count(0)
+    # A real response arriving after the selection changes must be discarded too.
+    page.evaluate("""() => {
+      const fetch = window.fetch.bind(window);
+      window.fetch=async(url,opts)=>{
+        const result=await fetch(url,opts);
+        if(url.endsWith('/api/handoffs/colab/notebook')){
+          window.fetch=fetch;
+          await new Promise(resolve=>{window.releasePair=resolve});
+        }
+        return result;
+      };
+    }""")
+    get("#queue-colab").click()
+    wait_for_state(page,"() => !!window.releasePair")
+    get("#language-button").click()
+    page.evaluate("window.releasePair()")
+    wait_for_state(page,"() => !state.packing")
+    expect(get("#queue-handoff button")).to_have_count(0)
+    get("#language-button").click()
     get("#converter-provider").select_option("local")
     get("#clear-button").click()
     get("#tab-encoder").click()
     get("#encoder-colab-open").click()
     expect(get("#encoder-handoff")).to_contain_text("BatchConv.ipynb")
+    get("#encoder-mode").select_option("encoder_remux")
+    expect(get("#encoder-handoff button")).to_have_count(0)
+    get("#encoder-colab-open").click()
+    with page.expect_download() as download:
+        get("#encoder-handoff").get_by_text("BatchConv.json", exact=True).click()
+    assert json.loads(download.value.path().read_text())["job"]["type"] == "encoder_remux"
     get("#language-button").click()
+    expect(get("#encoder-handoff button")).to_have_count(0)
     expect(get("#encoder-analysis-status")).to_have_text("Analysis complete")
     expect(get("#encoder-result strong")).to_have_count(2)
     get("#tab-history").click()
@@ -351,11 +391,13 @@ def exercise_bridge_contract(browser, base, app, directory):
         expect(buttons.first).to_have_text("Сохранить недостающий блокнот")
         page.locator("#language-button").click()
         expect(buttons.first).to_have_text("Save missing notebook")
+        expect(page.locator("#queue-handoff")).to_contain_text("previous pair")
         retry = buttons.first
         retry.click()
         assert page.evaluate("events.at(-1)") == ["retry", False, True]
-        expect(buttons.last).to_be_enabled()
-        expect(retry).to_be_hidden()
+        # Retry used the unchanged bytes of the original pair. A language
+        # change must not present the old pair as current after saving it.
+        expect(buttons).to_have_count(0)
         # Invert which document was saved. The already-saved one must never be requested again.
         page.evaluate("""() => {
             AndroidBridge.saveColabHandoff=(json,book)=>{

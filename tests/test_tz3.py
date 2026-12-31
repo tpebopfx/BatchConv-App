@@ -1613,3 +1613,61 @@ def test_batch_json_rejects_duplicate_fields_and_bad_types(client, video):
         with video.open("rb") as source:
             result = client.post(uri, data={"request": valid.ljust(size), "0": (source, video.name)})
         assert result.status_code == status
+
+
+@pytest.mark.parametrize("stem", ["a" * 176, "a" * 177, "a" * 180, "а" * 90 + "abc", "я" * 125])
+def test_portable_name_boundaries(client, video, tmp_path, stem):
+    from colab.encoder_worker import validate_manifest
+
+    name = stem + ".mp4"
+    body = video.read_bytes()
+    res = client.post(
+        "/api/encoder/analyze", data={"provider": "colab_notebook", "file": (io.BytesIO(body), name)}
+    )
+    assert res.status_code == 200
+    key = res.json["input_id"]
+    first = client.post(
+        "/api/encoder/colab-manifest",
+        json=dict(
+            input_id=key,
+            original_name=res.json["original_name"],
+            job_type="encoder_compatibility",
+            options={},
+        ),
+    )
+    second = client.post(
+        "/api/handoffs/colab",
+        data={
+            "request": json.dumps(
+                dict(locale="en", items=[dict(import_id=key, name=name, profile_id="video_mp4_h264_aac")])
+            )
+        },
+    )
+    if len(name) > 180:
+        for reply in [first, second]:
+            assert reply.status_code == 400 and reply.json["error"] == "handoff_filename"
+        return
+    assert first.status_code == second.status_code == 200
+    assert second.json["manifest"]["items"][0]["source"]["name"] == name
+    original = tmp_path / name
+    original.write_bytes(body)
+    assert validate_manifest(first.json["manifest"], original)["source_name"] == name
+
+
+def test_v2_exact_names_and_partial_zip(tmp_path, client):
+    one, two = tmp_path / "first.png", tmp_path / "second.png"
+    Image.new("RGB", (18, 21), "green").save(one)
+    two.write_bytes(one.read_bytes())
+    form = {"request": json.dumps({"items": [dict(profile_id="image_to_png")] * 2, "locale": "en"})}
+    for i, source in enumerate([one, two]):
+        form[str(i)] = (io.BytesIO(source.read_bytes()), source.name)
+    doc = client.post("/api/handoffs/colab", data=form).json["manifest"]
+    success = run_batch(doc, [two, one], tmp_path)
+    assert all(e["status"] == "completed" for e in success["items"])
+    renamed = one.rename(tmp_path / "renamed.png")
+    partial = run_batch(doc, [two, renamed], tmp_path)
+    assert partial["items"][0]["error"] == "source_checksum_mismatch"
+    assert partial["items"][1]["status"] == "completed"
+    with zipfile.ZipFile(partial["zip"]) as archive:
+        assert len(archive.namelist()) == 1 and archive.testzip() is None
+    assert not run_batch(doc, [renamed], tmp_path).get("zip")

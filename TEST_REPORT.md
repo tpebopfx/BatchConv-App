@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## KI-26…28 · передача Colab · 31.12.2026
+
+Проверен d77047c. Изменены batchconv/api.py, jobs.py, handoff.py, tools/encoder/manifest.py, colab/encoder_worker.py, блокнот, colab/README.md, ui/app.js, messages.json, scripts/ui_check.py и tests/test_tz3.py. Смена выбора убирает устаревшую пару. Частичный нативный повтор явно помечен и сохраняет прежние байты. Для v1/v2 требуется точное имя до 180 символов и 255 байт UTF-8.
+
+До правки упали пять из шести новых проверок имён. После python scripts/generate.py прошли 28 выбранных тестов pytest по manifest, colab, portable, v2, handoff и notebook. Два прогона python -m scripts.ui_check успешны, второй включает запоздалый ответ при смене языка. Проверены два направления частичного сохранения через модель моста.
+
 ## KI-22…25 · жизненный цикл очереди · 31.12.2026
 
 Проверен f470faf. В batchconv/jobs.py, compute/base.py, compute/local.py, services/jobs.py, requests.py и api.py добавлены удержание копии на каждое задание, снятие ожидающего элемента при отмене, 410 job_removed после очистки и 503 app_closed при остановке. В tests/test_stabilization.py добавлены регрессии с барьерами потоков.

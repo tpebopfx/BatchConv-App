@@ -172,8 +172,8 @@ def run_batch(manifest, sources, output_dir):
     for path in sources:
         with path.open("rb") as stream:
             f = describe_source(path.name, stream)
-        # Keep distinct container suffixes even when two uploads have identical bytes.
-        files[f["sha256"], f["size_bytes"], path.suffix.lower()] = path
+        # Name is part of the contract, even for byte-identical files.
+        files[f["sha256"], f["size_bytes"], f["name"]] = path
     results = []
     completed = []
     total_output = 0
@@ -182,7 +182,7 @@ def run_batch(manifest, sources, output_dir):
         entry = {"item_id": item["item_id"], "status": "failed"}
         results.append(entry)
         desc = item["source"]
-        source = files.get((desc["sha256"], desc["size_bytes"], Path(desc["name"]).suffix.lower()))
+        source = files.get((desc["sha256"], desc["size_bytes"], desc["name"]))
         mode = item["job"]["type"]
         profile = registry.get(item["job"].get("profile_id", ""))
         if source is None:

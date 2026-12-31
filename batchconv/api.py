@@ -26,7 +26,7 @@ from .encoder import (
     resolution_choices,
 )
 from .formats import FormatRegistry
-from .handoff import PROFILES
+from .handoff import PROFILES, HandoffNameError, portable_name
 from .jobs import JobManager, ManagerClosed, path_is_inside, resource_error, safe_display_name
 from .json_input import MANIFEST_BYTES, read_object
 from .requests import Attempts, control_payload
@@ -445,7 +445,7 @@ def create_app(
                 ):
                     raise ValueError
                 if key := item.get("import_id"):
-                    spec = service.imported_item(key, safe_display_name(item["name"]), item)
+                    spec = service.imported_item(key, portable_name(item["name"]), item)
                 else:
                     upload = request.files[str(index)]
                     source = service.manual.describe(upload.filename, upload.stream)
@@ -462,6 +462,8 @@ def create_app(
                 else "Upload notebook, JSON and sources manually.",
                 notebook_sha256=hashlib.sha256(notebook.read_bytes()).hexdigest(),
             )
+        except HandoffNameError:
+            return jsonify(error="handoff_filename"), 400
         except (KeyError, ValueError, TypeError, OSError, AttributeError):
             return jsonify(error="invalid_manifest"), 400
 
@@ -492,6 +494,7 @@ def create_app(
         if not isinstance(payload, dict) or not isinstance(payload.get("options", {}), dict):
             return jsonify(error="invalid_request"), 400
         try:
+            portable_name(payload.get("original_name"))
             source, original_name, size, _analysis = _encoder_input(
                 payload.get("input_id"), str(payload.get("original_name") or ""), analyze=False
             )
@@ -516,6 +519,8 @@ def create_app(
             )
         except EncoderError as exc:
             return jsonify(error=exc.code, detail=exc.detail), 400
+        except HandoffNameError:
+            return jsonify(error="handoff_filename"), 400
         except (TypeError, ValueError):
             return jsonify(error="invalid_manifest"), 400
 

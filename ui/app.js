@@ -480,7 +480,6 @@ function bindEvents() {
     state.items.forEach((i) => discardNativeImport(i.nativeImportId));
     state.items = [];
     state.skipped = 0;
-    $('queue-handoff').replaceChildren();
     renderQueue();
   };
   $('start-button').onclick = startBatch;
@@ -492,7 +491,6 @@ function bindEvents() {
       .sort()
       .join(' · ');
     $('profile-hint').dataset.i18n = state.remote ? 'portableHint' : 'profileHint';
-    $('queue-handoff').replaceChildren();
     for (const i of state.items.filter((i) => !i.jobId)) {
       reconcileProfile(i);
     }
@@ -522,11 +520,11 @@ function bindEvents() {
     discardNativeImport(state.encoder.inputId);
     state.encoder = {};
     $('pack-video').checked = false;
-    $('encoder-handoff').replaceChildren();
     renderEncoder();
   };
   $('encoder-colab-open').onclick = () => handoff(false);
   $('pack-video').onchange = renderQueue;
+  $('page-encoder').addEventListener('input', refreshHandoffs);
   $('queue-colab').onclick = () => handoff(true);
   document.querySelectorAll('#page-encoder select,#page-encoder input:not([type=file])').forEach(
     (n) =>
@@ -641,6 +639,7 @@ function addFiles(files, rejected = 0) {
 }
 const profileLabel = (p) => p.label.replace('16-bit', state.lang === 'ru' ? '16 бит' : '16-bit');
 function renderQueue() {
+  refreshHandoffs();
   const items = state.items,
     idle = items.filter((i) => !i.jobId),
     ready = idle.filter((i) => i.profileId && !i.error);
@@ -909,10 +908,10 @@ async function analyze(file) {
   discardNativeImport(state.encoder.inputId);
   $('pack-video').checked = false;
   const e = (state.encoder = { originalName: file.name, inputSize: file.size, analyzing: true });
+  e.portableName = file.name;
   $('encoder-fps').value = 'source';
   $('encoder-hdr').checked = false;
   $('legacy').checked = false;
-  $('encoder-handoff').replaceChildren();
   renderEncoder();
   try {
     const data = await probeVideo(file);
@@ -1036,6 +1035,7 @@ function renderEncoder() {
   if (strict) $('encoder-fps').value = 'source';
   $('fps-hint').hidden = strict || $('encoder-fps').value === 'source';
   renderResolution(e, strict, lock);
+  refreshHandoffs();
   const options = encoderOptions();
   let reason = null;
   const type = {
@@ -1252,7 +1252,41 @@ async function clearHistory() {
   }
 }
 // Capture exactly the two documents prepared by this request, including across retries.
+// Fingerprint the actual selection, including identity of same-name replacements.
+function handoffSelection(queue) {
+  const video = !queue || $('pack-video').checked;
+  return JSON.stringify([
+    state.lang,
+    queue && [state.remote, state.items.map((item) => [item.localId, item.profileId])],
+    video && [state.encoder.inputId, $('encoder-provider').value, $('encoder-mode').value, encoderOptions()],
+  ]);
+}
+
+function refreshHandoffs() {
+  for (const queue of [true, false]) {
+    const region = $(queue ? 'queue-handoff' : 'encoder-handoff');
+    const pair = region.pair;
+    if (!pair || pair.selection === handoffSelection(queue)) continue;
+    if (pair.pending) {
+      // A native picker may already have written half of this exact pair.
+      pair.stale = true;
+      pair.open.disabled = true;
+      pair.notice.hidden = false;
+    } else {
+      region.replaceChildren();
+      delete region.pair;
+    }
+  }
+}
+
 function saveHandoffPair(region, open, manifest, notebook) {
+  const pair = region.pair;
+  pair.open = open;
+  pair.pending = true;
+  pair.notice = el('p', 'hint', t('handoff.previous'));
+  pair.notice.dataset.i18n = 'handoff.previous';
+  pair.notice.hidden = true;
+  region.append(pair.notice);
   const status = el('p', 'hint');
   const retry = action('', () => {
     if (state.packing || !region.contains(retry)) return;
@@ -1274,7 +1308,12 @@ function saveHandoffPair(region, open, manifest, notebook) {
       notebookSaved ||= book;
       const complete = jsonSaved && notebookSaved;
       const partial = jsonSaved !== notebookSaved;
-      open.disabled = !complete;
+      pair.pending = !complete && partial;
+      open.disabled = !complete || !!pair.stale;
+      if (complete && pair.stale) {
+        region.replaceChildren();
+        delete region.pair;
+      }
       status.dataset.i18n = complete ? 'savedPair'
         : partial ? 'error_handoff_partial'
         : cancelled ? 'export.cancelled' : 'error_export_failed';
@@ -1306,6 +1345,8 @@ async function handoff(queue) {
   state.packing = true;
   const region = $(queue ? 'queue-handoff' : 'encoder-handoff'),
     e = state.encoder;
+  const selection = handoffSelection(queue);
+  delete region.pair;
   region.replaceChildren(el('p', 'hint', t('export.saving')));
   renderEncoder();
   renderQueue();
@@ -1322,7 +1363,7 @@ async function handoff(queue) {
         });
       if (state.remote && $('pack-video').checked && e.inputId) {
         items.push({
-          name: e.originalName,
+          name: e.portableName || e.originalName,
           import_id: e.inputId,
           job_type: $('encoder-mode').value,
           options: encoderOptions(),
@@ -1335,7 +1376,7 @@ async function handoff(queue) {
         method: 'POST',
         json: {
           input_id: e.inputId,
-          original_name: e.originalName,
+          original_name: e.portableName || e.originalName,
           job_type: $('encoder-mode').value,
           options: encoderOptions(),
         },
@@ -1353,10 +1394,12 @@ async function handoff(queue) {
       )
         throw new Error('notebook_mismatch');
     }
-    if (!queue && e !== state.encoder) {
+    if (selection !== handoffSelection(queue)) {
+      region.replaceChildren();
       state.packing = false;
       return;
     }
+    region.pair = { selection };
     region.replaceChildren(el('p', 'hint', t('encoderColabHow')));
     region.firstElementChild.dataset.i18n = 'encoderColabHow';
     const open = action(t('confirmed'), () => {

@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from batchconv.handoff import HandoffNameError, portable_name
 from batchconv.media.errors import EncoderError
 from batchconv.tools.encoder.options import VIDEO_EXTENSIONS, validate_encoder_options
 
@@ -13,7 +14,10 @@ def build_colab_manifest(
 ) -> dict[str, Any]:
     """Create a portable Colab handoff. It contains no local paths, tokens, or argv."""
     normalized = validate_encoder_options(job_type, options)
-    name = Path(source_name).name[:180]
+    try:
+        name = portable_name(source_name)
+    except HandoffNameError as exc:
+        raise EncoderError("handoff_filename") from exc
     if not name or Path(name).suffix.lower() not in VIDEO_EXTENSIONS or source_size <= 0:
         raise EncoderError("invalid_media_file")
     if not isinstance(source_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
