@@ -5,23 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-import stat
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ..core.errors import ContractError
 from ..core.models import AssetRef, JobSpec
+from ..storage.files import file_identity as file_identity
 from ..tools.base import ExecutionPlan
-
-
-def file_identity(path: Path) -> tuple[int, ...]:
-    try:
-        info = path.lstat()
-    except FileNotFoundError as exc:
-        raise ContractError("source_unavailable") from exc
-    if path.parent.is_symlink() or not stat.S_ISREG(info.st_mode):
-        raise ContractError("source_unavailable")
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
 @dataclass(frozen=True, slots=True)

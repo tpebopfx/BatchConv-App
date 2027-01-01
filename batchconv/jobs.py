@@ -1,79 +1,36 @@
 from __future__ import annotations
 
-import errno
-import hashlib
 import logging
 import os
 import queue
-import re
 import shutil
 import signal
-import sqlite3
 import subprocess
 import threading
 import time
 import uuid
-import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .compute.preparation import file_identity
 from .converters import convert_image, run_ffmpeg, verify_image_output, verify_media_output
-from .core.errors import ContractError
 from .core.models import JobSnapshot
 from .database import HistoryDatabase
 from .encoder import build_target_size_commands, check_pass_stats
 from .formats import FormatProfile, FormatRegistry
 from .imports import Imports
 from .settings import Settings
+from .storage.archives import create_archive
+from .storage.errors import resource_error
+from .storage.files import file_identity, path_is_inside
+from .storage.files import safe_display_name as safe_display_name
+from .storage.results import ResultStore, result_digest
 from .tools.registry import builtins
 from .verification import verify_profile
 
 
 def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
-
-
-def resource_error(exc: Exception) -> str | None:
-    """Map only confirmed resource failures. Never expose paths or raw driver errors."""
-    if isinstance(exc, MemoryError) or isinstance(exc, OSError) and exc.errno == errno.ENOMEM:
-        return "insufficient_memory"
-    if isinstance(exc, OSError) and exc.errno in (errno.ENOSPC, errno.EDQUOT):
-        return "insufficient_storage"
-    if isinstance(exc, sqlite3.Error) and getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
-        return "insufficient_storage"
-    return None
-
-
-def safe_display_name(name: str) -> str:
-    # Keep Unicode for display but remove both path separators and control characters.
-    name = (name or "uploaded_file").replace("\\", "/").split("/")[-1]
-    name = "".join(ch for ch in name if ch.isprintable() and ch not in "\x00\r\n")
-    # Keep the exact display label when it fits. It is never a storage path.
-    if name not in {"", ".", ".."} and len(name) <= 196 and len(name.encode()) <= 255:
-        return name
-    suffix = Path(name).suffix[:16]
-    stem = Path(name).stem.encode()[:180].decode(errors="ignore").strip(". ")
-    return (stem or "uploaded_file") + suffix
-
-
-def path_is_inside(root: Path, candidate: Path) -> bool:
-    root_resolved = root.resolve()
-    candidate_resolved = candidate.resolve()
-    return candidate_resolved == root_resolved or root_resolved in candidate_resolved.parents
-
-
-def _digest(path, identity, cancel=None):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        while block := stream.read(1024 * 1024):
-            if cancel is not None and cancel.is_set():
-                raise InterruptedError("cancelled")
-            digest.update(block)
-    if file_identity(path) != identity:
-        raise RuntimeError("result_verification_failed")
-    return digest.hexdigest()
 
 
 class ManagerClosed(RuntimeError):
@@ -105,6 +62,7 @@ class JobManager:
         self.registry = registry
         self.database = database
         self.imports = Imports(settings.import_dir)
+        self._results = ResultStore(settings)
         self.results_lock = threading.RLock()
         self._leases = {}
         self._jobs: dict[str, dict[str, Any]] = {}
@@ -115,7 +73,7 @@ class JobManager:
         self._logger = logging.getLogger("batchconv.jobs")
         self._worker = threading.Thread(target=self._worker_loop, name="batchconv-worker", daemon=True)
         self._restore_jobs()
-        self._recover_deletions()
+        self._results.recover(self._jobs)
         self._worker.start()
 
     def _restore_jobs(self) -> None:
@@ -362,7 +320,7 @@ class JobManager:
             if not partial_path.is_file() or partial_path.stat().st_size <= 0:
                 raise RuntimeError("empty_output")
             identity = file_identity(partial_path)
-            checksum = _digest(partial_path, identity, job["cancel_event"])
+            checksum = result_digest(partial_path, identity, job["cancel_event"])
             # Publish the verified output and the completed state under the same lock. A
             # concurrent cancel can therefore happen either before commit (cancel wins) or
             # after completion (the API rejects it), never in between.
@@ -646,7 +604,7 @@ class JobManager:
             }
 
         # Project availability for legacy clients without mutating terminal execution state.
-        if state["status"] == "completed" and not self._valid_output(job):
+        if state["status"] == "completed" and not self._results.valid(job):
             state.update(
                 status="failed",
                 stage="failed",
@@ -685,39 +643,11 @@ class JobManager:
                 job["_revision"] = job.get("_revision", 0) + 1
             return JobSnapshot(ref, job["_revision"], *fields)
 
-    def _output_path(self, job):
-        # Only manage our own flat result files, never arbitrary database paths.
-        rel = job.get("output_relpath") or ""
-        if not isinstance(rel, str) or not re.fullmatch(r"results/[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}", rel):
-            return None
-        path = self.settings.data_dir / rel
-        if path.stem != job["job_id"] or path.parent.is_symlink():
-            return None
-        return path
-
-    def _valid_output(self, job):
-        path = self._output_path(job)
-        if path is None:
-            return False
-        try:
-            identity = file_identity(path)
-            if not identity[2] or identity[2] != job.get("output_bytes"):
-                return False
-            metadata = job.get("job_metadata") or {}
-            # Pre-integrity history only recorded the expected length.
-            if "output_sha256" in metadata and job.get("_verified") != identity:
-                if _digest(path, identity) != metadata["output_sha256"]:
-                    return False
-                job["_verified"] = identity
-            return True
-        except (ValueError, OSError, RuntimeError):
-            return False
-
     def get_output(self, job_id: str) -> tuple[Path, dict[str, Any]] | None:
         with self.results_lock:
             state = self.status(job_id)
             if state and state["status"] == "completed":
-                return self._output_path(self._jobs[job_id]), state
+                return self._results.path_for(self._jobs[job_id]), state
             return None
 
     def all_statuses(self) -> list[dict[str, Any]]:
@@ -725,53 +655,22 @@ class JobManager:
             ids = list(self._jobs)
         return [status for job_id in ids if (status := self.status(job_id)) is not None]
 
-    def _recover_deletions(self):
-        root = self.settings.result_dir
-        if root.is_symlink():
-            return
-        for pending in root.glob("*.deleting"):
-            if not re.fullmatch(r"[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}[.]deleting", pending.name):
-                continue
-            output = pending.with_suffix("")
-            job = self._jobs.get(output.stem)
-            try:
-                if pending.is_symlink() or not pending.is_file():
-                    continue
-                if job is None:
-                    pending.unlink()
-                elif self._output_path(job) == output and not os.path.lexists(output):
-                    pending.rename(output)
-            except OSError:
-                self._logger.warning("Could not recover a pending result deletion")
-
     def clear_terminal_history(self) -> int:
         """SQLite commit decides whether staged private files are restored or removed."""
         with self.results_lock, self._lock:
-            self._recover_deletions()
+            self._results.recover(self._jobs)
             ids = [key for key, job in self._jobs.items() if job["status"] in self.TERMINAL]
             try:
                 for key in ids:
-                    path = self._output_path(self._jobs[key])
-                    if path is None:
-                        continue
-                    pending = path.with_name(path.name + ".deleting")
-                    if os.path.lexists(pending) or path.is_symlink():
-                        raise OSError("result_cleanup_conflict")
-                    try:
-                        file_identity(path)
-                    except ValueError:
-                        if os.path.lexists(path):
-                            raise OSError("unexpected_result_type") from None
-                        continue
-                    path.rename(pending)
+                    self._results.stage_deletion(self._jobs[key])
                 self.database.delete_jobs(ids)
             except Exception:
-                self._recover_deletions()
+                self._results.recover(self._jobs)
                 raise
             for key in ids:
                 self._runtime_profiles.pop(key, None)
                 self._jobs.pop(key)
-            self._recover_deletions()
+            self._results.recover(self._jobs)
             return len(ids)
 
     def control(self, job_id: str, action: str) -> tuple[bool, str]:
@@ -856,69 +755,7 @@ class JobManager:
 
     def create_archive(self, job_ids: list[str]) -> tuple[str, Path] | tuple[None, str]:
         with self.results_lock:
-            return self._archive(job_ids)
-
-    def _archive(self, job_ids):
-        if not job_ids or len(job_ids) > self.settings.max_batch_files:
-            return None, "invalid_job_count"
-        if any(
-            not isinstance(item, str)
-            or len(item) != 32
-            or any(char not in "0123456789abcdef" for char in item.lower())
-            for item in job_ids
-        ):
-            return None, "invalid_job_ids"
-        try:
-            unique_ids = list(dict.fromkeys(job_ids))
-            outputs = []
-            total_bytes = 0
-            for job_id in unique_ids:
-                item = self.get_output(job_id)
-                if not item:
-                    return None, "job_result_not_ready"
-                path, status = item
-                total_bytes += file_identity(path)[2]
-                if total_bytes > self.settings.max_archive_bytes:
-                    return None, "archive_too_large"
-                outputs.append((path, status["output_name"]))
-            if shutil.disk_usage(self.settings.archive_dir).free < total_bytes + self.settings.min_free_bytes:
-                return None, "insufficient_storage"
-        except ContractError:
-            return None, "job_result_not_ready"
-        except (MemoryError, OSError) as exc:
-            return None, resource_error(exc) or "archive_creation_failed"
-        archive_id = uuid.uuid4().hex
-        archive_path = self.settings.archive_dir / f"{archive_id}.zip"
-        try:
-            with zipfile.ZipFile(
-                archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
-            ) as archive:
-                used_names: set[str] = set()
-                for path, name in outputs:
-                    safe_name = safe_display_name(name)
-                    candidate = safe_name
-                    counter = 1
-                    while candidate in used_names:
-                        stem, suffix = os.path.splitext(safe_name)
-                        candidate = f"{stem}_{counter}{suffix}"
-                        counter += 1
-                    used_names.add(candidate)
-                    before = file_identity(path)
-                    archive.write(path, arcname=candidate)
-                    if before != file_identity(path) or not self.get_output(path.stem):
-                        raise OSError("result_changed")
-            if archive_path.stat().st_size <= 0:
-                raise OSError("empty archive")
-            if archive_path.stat().st_size > self.settings.max_archive_bytes:
-                archive_path.unlink()
-                return None, "archive_too_large"
-            with zipfile.ZipFile(archive_path) as archive:
-                if archive.testzip() is not None:
-                    raise OSError("bad CRC")
-            return archive_id, archive_path
-        except Exception as exc:
-            archive_path.unlink(missing_ok=True)
-            return None, resource_error(exc) or "archive_creation_failed"
+            return create_archive(self.settings, job_ids, self.get_output)
 
     def _close_job(self, job):
         self._runtime_profiles.pop(job["job_id"], None)

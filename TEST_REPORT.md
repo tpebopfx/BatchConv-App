@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.3 · файлы и архивы · 01.01.2027
+
+После исправлений 4726228 добавлены batchconv/storage/{files,errors,results,archives}.py, изменены jobs.py, compute/preparation.py, tests/contracts/test_storage.py и архитектурные документы. Операции с файлами вынесены из менеджера. Контракт вызовов JobManager и схема SQLite сохранены.
+
+Linux. Повторён набор KI-29…31 и регрессии хранения из предыдущей записи, 38 прошли. Отдельно 4/4 python -m pytest -q tests/contracts/test_storage.py, ruff check . и python -m scripts.pressure_check прошли, включая ENOSPC, ограничение памяти и сохранность оригинала. На cc24412 завершены 67 запусков геометрии и 236775 расчётных комбинаций.
+
 ## S2.1.3 · подготовка хранилища, KI-29…31 · 01.01.2027
 
 На cc24412 с новыми тестами выявлены две общие ошибки HTTP 500 и исключение TypeError. В batchconv/jobs.py проверка пути отклоняет нетекстовое значение, выбор файлов ZIP повторно проверяет обычный файл и возвращает прежние коды ошибок. Добавлены четыре случая в tests/test_stabilization.py, обновлены KNOWN_ISSUES.md и CHANGELOG.md.
