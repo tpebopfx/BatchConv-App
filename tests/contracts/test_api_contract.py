@@ -157,3 +157,47 @@ def test_declared_length_uses_batch_limit_only_for_handoff(app):
             response = Response.from_app(app, env)
             assert response.status_code == 413 and response.json["error"] == "file_too_large"
             assert_headers(response)
+
+
+def test_concurrent_retry_precedes_import_lease_and_is_scoped_to_one_app(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from PIL import Image
+
+    registry = FormatRegistry(ffmpeg_path=str(tmp_path / "missing"))
+    settings = Settings(tmp_path / "first")
+    app = create_app(settings, registry=registry)
+    manager = app.extensions["batchconv_manager"]
+    key = "c" * 32
+    source = settings.import_dir / key / "source.bin"
+    source.parent.mkdir()
+    Image.new("RGB", (11, 17), "orange").save(source, "PNG")
+    headers = {**auth(app), "Idempotency-Key": "same-attempt"}
+    payload = {"import_id": key, "original_name": "input.png", "profile_id": "image_to_png"}
+    uri = "/api/jobs/import"
+    gate = Barrier(4)
+
+    def send():
+        gate.wait(timeout=10)
+        return app.test_client().post(uri, headers=headers, json=payload)
+
+    try:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            replies = [task.result(timeout=20) for task in [pool.submit(send) for _ in range(4)]]
+        assert all(r.status_code == 202 and r.json == replies[0].json for r in replies)
+        assert len(manager.database.list_jobs()) == 1
+        client = app.test_client()
+        conflict = client.post("/api/encoder/jobs", headers=headers, json={"input_id": key})
+        assert conflict.status_code == 409 and conflict.json == {"error": "request_conflict"}
+        assert client.post(uri, headers=headers, json=payload).json == replies[0].json
+
+        other = create_app(Settings(tmp_path / "second"), registry=registry)
+        try:
+            own_headers = {**headers, **auth(other)}
+            missing = other.test_client().post(uri, headers=own_headers, json=payload)
+            assert missing.status_code == 404 and missing.json == {"error": "import_not_found"}
+        finally:
+            other.extensions["batchconv_manager"].close()
+    finally:
+        manager.close()

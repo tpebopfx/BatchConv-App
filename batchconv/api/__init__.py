@@ -5,33 +5,27 @@ from __future__ import annotations
 import hashlib
 import logging
 import mimetypes
-import queue
 import secrets
-import shutil
 import sqlite3
-import uuid
-from functools import wraps
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from flask import Flask, g, jsonify, request, send_file
 
-from ..core.errors import ContractError
 from ..database import HistoryDatabase
 from ..encoder import (
     EncoderError,
     analyze_video,
-    resolution_choices,
 )
 from ..formats import FormatRegistry
 from ..handoff import HandoffNameError, portable_name
-from ..jobs import JobManager, ManagerClosed, path_is_inside, resource_error, safe_display_name
+from ..jobs import JobManager, path_is_inside, resource_error
 from ..json_input import MANIFEST_BYTES, read_object
 from ..services.jobs import JobService
 from ..settings import Settings
-from ..tools.converter.validation import valid_media_signature
-from . import catalog, resources, security
+from . import catalog, converter, encoder, inputs, jobs, resources, security
 from .catalog import runtime_report as runtime_report
+from .inputs import video_size, with_import
 from .requests import Attempts
 from .resources import NOTEBOOK
 
@@ -76,174 +70,7 @@ def create_app(
     resources.register(app, settings)
     catalog.register(app, settings, registry)
 
-    def with_import(fn):
-        @wraps(fn)
-        def leased():
-            data = g.control_payload
-            if not isinstance(data, dict):
-                return jsonify(error="invalid_request"), 400
-            key = data.get("input_id") or data.get("import_id")
-            name = safe_display_name(str(data.get("original_name") or "uploaded_file"))
-            try:
-                with service.lease(key, name):
-                    return fn()
-            except ContractError as exc:
-                return jsonify(error=exc.code), 404 if exc.code == "import_not_found" else 400
-
-        return leased
-
-    def _encoder_input(import_id: str, display_name: str, *, analyze: bool = True):
-        if (
-            not isinstance(import_id, str)
-            or len(import_id) != 32
-            or any(char not in "0123456789abcdef" for char in import_id.lower())
-        ):
-            raise EncoderError("invalid_import_id")
-        original_name = safe_display_name(display_name)
-        extension = Path(original_name).suffix.lower()
-        from ..encoder import VIDEO_EXTENSIONS
-
-        if extension not in VIDEO_EXTENSIONS:
-            raise EncoderError("unsupported_video_format")
-        folder = settings.import_dir / import_id
-        source_path = folder / "source.bin"
-        if not path_is_inside(settings.import_dir, source_path) or not source_path.is_file():
-            raise EncoderError("import_not_found")
-        size = source_path.stat().st_size
-        if size <= 0:
-            raise EncoderError("invalid_media_file")
-        if size > settings.max_file_bytes:
-            raise EncoderError("file_too_large")
-        if not valid_media_signature(source_path, extension):
-            raise EncoderError("invalid_media_file")
-        analysis = service.analyze(source_path, original_name) if analyze else None
-        return source_path, original_name, size, analysis
-
-    @app.post("/api/encoder/analyze")
-    def analyze_encoder_upload():
-        upload = request.files.get("file")
-        if upload is None or not upload.filename:
-            return jsonify(error="invalid_media_file"), 400
-        original_name = safe_display_name(upload.filename)
-        upload_id = uuid.uuid4().hex
-        folder = settings.import_dir / upload_id
-        try:
-            from ..encoder import VIDEO_EXTENSIONS
-
-            if Path(original_name).suffix.lower() not in VIDEO_EXTENSIONS:
-                raise EncoderError("unsupported_video_format")
-            folder.mkdir(mode=0o700, parents=True, exist_ok=False)
-            source_path = folder / "source.bin"
-            total = 0
-            with source_path.open("xb") as output:
-                while True:
-                    chunk = upload.stream.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    total += len(chunk)
-                    if total > settings.max_file_bytes:
-                        raise EncoderError("file_too_large")
-                    if shutil.disk_usage(settings.import_dir).free < len(chunk) + settings.min_free_bytes:
-                        raise EncoderError("insufficient_storage")
-                    output.write(chunk)
-            if total <= 0:
-                raise EncoderError("invalid_media_file")
-            if not valid_media_signature(source_path, Path(original_name).suffix.lower()):
-                raise EncoderError("invalid_media_file")
-            provider = request.form.get("provider", "local")
-            if provider not in ("local", "colab_notebook"):
-                raise EncoderError("invalid_provider")
-            try:
-                analysis = service.analyze(source_path, original_name) if provider == "local" else None
-            except EncoderError as probe_error:
-                if probe_error.code != "analysis_unavailable" or provider != "local":
-                    raise
-                analysis = None
-            manager.imports.acquire(upload_id, "upload", original_name)
-            manager.imports.release(upload_id, "upload")
-            return jsonify(
-                input_id=upload_id,
-                original_name=original_name,
-                size_bytes=total,
-                analysis=analysis,
-                resolutions=resolution_choices(analysis),
-            )
-        except EncoderError as exc:
-            shutil.rmtree(folder, ignore_errors=True)
-            status = (
-                413 if exc.code == "file_too_large" else 507 if exc.code == "insufficient_storage" else 415
-            )
-            return jsonify(error=exc.code, detail=exc.detail), status
-        except Exception as exc:
-            shutil.rmtree(folder, ignore_errors=True)
-            if code := resource_error(exc):
-                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
-            app.logger.info("Encoder analysis upload failed (%s)", type(exc).__name__)
-            return jsonify(error="analysis_failed"), 400
-
-    @app.post("/api/encoder/analyze/import")
-    @with_import
-    def analyze_native_encoder_import():
-        payload = g.control_payload
-        if not isinstance(payload, dict) or not isinstance(payload.get("original_name"), str):
-            return jsonify(error="invalid_request"), 400
-        try:
-            provider = payload.get("provider", "local")
-            if provider not in ("local", "colab_notebook"):
-                raise EncoderError("invalid_provider")
-            source, original_name, size, analysis = _encoder_input(
-                payload.get("import_id"), payload["original_name"], analyze=(provider == "local")
-            )
-            return jsonify(
-                input_id=payload["import_id"],
-                original_name=original_name,
-                size_bytes=size,
-                analysis=analysis,
-                resolutions=resolution_choices(analysis),
-            )
-        except EncoderError as exc:
-            return jsonify(
-                error=exc.code, detail=exc.detail
-            ), 404 if exc.code == "import_not_found" else 413 if exc.code == "file_too_large" else 415
-
-    @app.post("/api/encoder/jobs")
-    @attempts.once
-    @with_import
-    def create_encoder_job():
-        payload = g.control_payload
-        if not isinstance(payload, dict):
-            return jsonify(error="invalid_request"), 400
-        try:
-            job_type = payload.get("job_type")
-            options = payload.get("options", {})
-            if not isinstance(job_type, str) or not isinstance(options, dict):
-                raise EncoderError("invalid_encoder_options")
-            source, original_name, size, _ = _encoder_input(
-                payload.get("input_id"), str(payload.get("original_name") or ""), analyze=False
-            )
-            submitted = service.encode(
-                source, original_name, size, job_type, options, payload.get("allow_mpeg4", False)
-            )
-            return jsonify(
-                job_id=submitted.ref.job_id,
-                status="queued",
-                original_name=original_name,
-                profile_id=submitted.profile_id,
-                output_name=submitted.output_name,
-                plan=submitted.plan,
-            ), 202
-        except EncoderError as exc:
-            status = 409 if exc.code == "queue_full" else 507 if exc.code == "insufficient_storage" else 400
-            return jsonify(error=exc.code, detail=exc.detail), status
-        except ManagerClosed:
-            raise
-        except queue.Full:
-            return jsonify(error="queue_full"), 409
-        except Exception as exc:
-            if code := resource_error(exc):
-                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
-            app.logger.info("Encoder job creation failed (%s)", type(exc).__name__)
-            return jsonify(error="encoder_job_failed"), 500
+    encoder.register(app, settings, service, manager, attempts)
 
     @app.post("/api/handoffs/colab")
     def prepare_batch():
@@ -313,16 +140,14 @@ def create_app(
         )
 
     @app.post("/api/encoder/colab-manifest")
-    @with_import
-    def create_colab_manifest():
+    @with_import(service)
+    def create_colab_manifest(source: Path, original_name: str):
         payload = g.control_payload
         if not isinstance(payload, dict) or not isinstance(payload.get("options", {}), dict):
             return jsonify(error="invalid_request"), 400
         try:
             portable_name(payload.get("original_name"))
-            source, original_name, size, _analysis = _encoder_input(
-                payload.get("input_id"), str(payload.get("original_name") or ""), analyze=False
-            )
+            size = video_size(settings, source, original_name)
             job_type = payload.get("job_type")
             if not isinstance(job_type, str):
                 raise EncoderError("invalid_encoder_options")
@@ -345,151 +170,10 @@ def create_app(
         except (TypeError, ValueError):
             return jsonify(error="invalid_manifest"), 400
 
-    @app.post("/api/jobs")
-    @attempts.once
-    def create_job():
-        upload = request.files.get("file")
-        profile_id = (request.form.get("profile_id") or "").strip()
-        profile = registry.get(profile_id)
-        if upload is None or not upload.filename:
-            return jsonify(error="invalid_file"), 400
-        if profile is None:
-            return jsonify(error="invalid_profile"), 400
-        original_name = safe_display_name(upload.filename)
-        if not registry.validate_input_extension(profile, original_name):
-            return jsonify(error="unsupported_format"), 415
-        upload_id = uuid.uuid4().hex
-        job_dir = settings.work_dir / upload_id
-        try:
-            job_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
-            source_path = job_dir / "source.bin"
-            ref = service.upload_conversion(original_name, profile, source_path, upload.stream)
-            return jsonify(job_id=ref.job_id, status="queued", original_name=original_name), 202
-        except ValueError as exc:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            code = str(exc)
-            if code == "file_too_large":
-                return jsonify(error=code), 413
-            if code == "insufficient_storage":
-                return jsonify(error=code), 507
-            if code in {
-                "unsupported_format",
-                "invalid_file",
-                "format_extension_mismatch",
-                "empty_file",
-                "image_too_large",
-                "animated_image_unsupported",
-            }:
-                return jsonify(error=code), 415 if code in {
-                    "unsupported_format",
-                    "invalid_file",
-                    "format_extension_mismatch",
-                } else 400
-            return jsonify(error="invalid_file"), 400
-        except ManagerClosed:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            raise
-        except queue.Full:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            return jsonify(error="queue_full"), 409
-        except Exception as exc:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            if code := resource_error(exc):
-                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
-            app.logger.warning("Job creation failed (%s)", type(exc).__name__)
-            return jsonify(error="internal_error"), 500
+    converter.register(app, settings, registry, service, manager, attempts)
+    inputs.register(app, settings, manager)
 
-    @app.post("/api/jobs/import")
-    @attempts.once
-    @with_import
-    def create_job_from_native_import():
-        payload = g.control_payload
-        if not isinstance(payload, dict):
-            return jsonify(error="invalid_request"), 400
-        import_id = payload.get("import_id")
-        profile_id = payload.get("profile_id")
-        if (
-            not isinstance(import_id, str)
-            or len(import_id) != 32
-            or any(char not in "0123456789abcdef" for char in import_id.lower())
-        ):
-            return jsonify(error="invalid_import_id"), 400
-        if not isinstance(profile_id, str):
-            return jsonify(error="invalid_profile"), 400
-        profile = registry.get(profile_id)
-        if profile is None:
-            return jsonify(error="invalid_profile"), 400
-        import_folder = settings.import_dir / import_id
-        source_path = import_folder / "source.bin"
-        if not path_is_inside(settings.import_dir, source_path) or not source_path.is_file():
-            return jsonify(error="import_not_found"), 404
-        original_name = safe_display_name(str(payload.get("original_name") or "uploaded_file"))
-        if not registry.validate_input_extension(profile, original_name):
-            return jsonify(error="unsupported_format"), 415
-        try:
-            size = source_path.stat().st_size
-            if size <= 0:
-                raise ValueError("empty_file")
-            if size > settings.max_file_bytes:
-                raise ValueError("file_too_large")
-            ref = service.convert(original_name, profile, source_path, size, retain_import=True)
-            if payload.get("retain") is not True:
-                manager.imports.request_delete(import_id)
-            return jsonify(job_id=ref.job_id, status="queued", original_name=original_name), 202
-        except ValueError as exc:
-            code = str(exc)
-            if code == "file_too_large":
-                return jsonify(error=code), 413
-            if code in {"unsupported_format", "invalid_file", "format_extension_mismatch"}:
-                return jsonify(error=code), 415
-            return jsonify(
-                error=code
-                if code in {"empty_file", "image_too_large", "animated_image_unsupported"}
-                else "invalid_file"
-            ), 400
-        except ManagerClosed:
-            raise
-        except queue.Full:
-            # A full queue must not discard an import; the user can retry the request.
-            return jsonify(error="queue_full"), 409
-        except Exception as exc:
-            if code := resource_error(exc):
-                return jsonify(error=code), 507 if code == "insufficient_storage" else 503
-            app.logger.warning("Native import enqueue failed (%s)", type(exc).__name__)
-            return jsonify(error="internal_error"), 500
-
-    @app.delete("/api/imports/<import_id>")
-    def delete_native_import(import_id: str):
-        if len(import_id) != 32 or any(char not in "0123456789abcdef" for char in import_id.lower()):
-            return jsonify(error="invalid_import_id"), 400
-        folder = settings.import_dir / import_id
-        if not path_is_inside(settings.import_dir, folder):
-            return jsonify(error="invalid_import_id"), 400
-        try:
-            return jsonify(status=manager.imports.request_delete(import_id))
-        except ValueError:
-            return jsonify(error="invalid_import_id"), 400
-
-    @app.get("/api/jobs/<job_id>")
-    def get_job(job_id: str):
-        status = service.status(job_id)
-        if not status:
-            return jsonify(error="job_not_found"), 404
-        return jsonify(status)
-
-    @app.post("/api/jobs/<job_id>/control")
-    def control_job(job_id: str):
-        payload = g.control_payload
-        if not isinstance(payload, dict):
-            return jsonify(error="invalid_request"), 400
-        action = payload.get("action")
-        if not isinstance(action, str) or action not in {"pause", "resume", "cancel"}:
-            return jsonify(error="invalid_action"), 400
-        success, code = service.control(job_id, action)
-        if not success:
-            status_code = 404 if code == "job_not_found" else 409
-            return jsonify(error=code), status_code
-        return jsonify(status="ok", job=service.status(job_id))
+    jobs.register(app, service)
 
     @app.get("/api/jobs/<job_id>/result")
     def job_result(job_id: str):

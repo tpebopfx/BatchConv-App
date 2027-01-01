@@ -1671,3 +1671,36 @@ def test_v2_exact_names_and_partial_zip(tmp_path, client):
     with zipfile.ZipFile(partial["zip"]) as archive:
         assert len(archive.namelist()) == 1 and archive.testzip() is None
     assert not run_batch(doc, [renamed], tmp_path).get("zip")
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_native_analysis_holds_input_until_success_or_error(client, video, tmp_path, monkeypatch, interrupted):
+    from batchconv.encoder import EncoderError
+
+    key = "f" * 32
+    source = tmp_path / "imports" / key / "source.bin"
+    source.parent.mkdir()
+    source.write_bytes(video.read_bytes())
+    app = client.application
+    service = app.extensions["batchconv_service"]
+    analyze = service.analyze
+    seen = []
+
+    def delete_while_reading(path, name):
+        assert path == source and name == video.name
+        other = app.test_client()
+        response = other.delete("/api/imports/" + key, headers={"X-App-Token": app.config["APP_TOKEN"]})
+        assert response.json == {"status": "pending_delete"}
+        assert path.read_bytes() == video.read_bytes()
+        seen.append(name)
+        if interrupted:
+            raise EncoderError("invalid_media_file")
+        return analyze(path, name)
+
+    monkeypatch.setattr(service, "analyze", delete_while_reading)
+    payload = {"import_id": key, "original_name": video.name}
+    response = client.post("/api/encoder/analyze/import", json=payload)
+    assert response.status_code == (415 if interrupted else 200)
+    assert seen == [video.name] and not source.parent.exists()
+    assert key not in service.manager.imports.entries
+    assert client.post("/api/encoder/analyze/import", json=payload).status_code == 404

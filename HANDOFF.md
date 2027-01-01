@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.4 · импорт и локальные задания · 01.01.2027
+
+После 70834c1 вынесены api/{inputs,encoder,converter,jobs}.py. Обработчики используют путь, полученный при удержании импорта. Прежний порядок сохранён. Сначала авторизация и чтение управляющих полей, далее проверка повтора и только затем удержание файла. Кеш общий для обоих инструментов в рамках одного приложения. Изменены tests/test_tz3.py и tests/contracts/test_api_contract.py.
+
+Linux. После выделения анализа и после выделения создания заданий отдельно совпали 21 маршрут, 26 ответов и SHA-256 результатов через measure.py. Прошли 13 тестов фильтра 'analy or import or resource_failure or options_errors or handoff' и 19 фильтра 'native_analysis_holds or retry or cancel or control_first_pass or deleted_key or provider_preserves or shutdown or enqueues or auth_upload' в tests/test_api.py, tests/test_tz3.py и tests/test_stabilization.py. Два новых случая удаления входа при анализе прошли. 30/30 test_api_contract.py на новом коде и на 67e9644. Дополнительно пять повторов -k concurrent_retry прошли. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее выделить подготовку Colab, результаты и историю. Затем отдельно проверить SQLite и переиспользование входов, полный ZIP, открытые KI-01 и Android. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.4 · общие проверки и ресурсы · 01.01.2027
 
 После 3a38e6f файл batchconv/api.py преобразован в пакет. Вынесены security.py, requests.py, resources.py и catalog.py. Сохранены импорты create_app и runtime_report, а также прежний модуль batchconv.requests. Обновлены ARCHITECTURE.md, DECISIONS.md и ссылка в FUTURE_FEATURES.md.
