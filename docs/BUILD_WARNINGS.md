@@ -113,3 +113,13 @@
 Сравнение [№20](https://github.com/tpebopfx/BatchConv-App/actions/runs/52921424401/job/163843619304) и [№21](https://github.com/tpebopfx/BatchConv-App/actions/runs/52966114142/job/163991788974) с №19 не выявило новых групп предупреждений. У LAME осталось 10 absolute-value, 3 unused-const-variable, 2 array-parameter и 1 tautological-pointer-compare. У Kivy 74 строки warning. Сохранились по одному упоминанию deprecated API и -print-multi-os-directory. Сдвига отрицательного значения и общего предупреждения Deprecated Gradle features were used нет.
 
 [SBOM №20](evidence/foundation/components-20.cdx.json) и [SBOM №21](evidence/foundation/components-21.cdx.json) содержат 153 компонента, включая 135 ELF. Набор имён и типов сохраняется. При каждом переходе менялись хеши libcrypto.so и libpython3.14.so. Битовая воспроизводимость не подтверждена. Число найденных модулей BatchConv выросло с 47 до 51 после подключения сервиса. В обеих сборках прошла проверка 57 файлов лицензий и автономного индекса. Разрешение только INTERNET. Оба аудита заблокированы KI-01, публикация APK пропущена.
+
+## Сопоставление №22 и №23 · 01.01.2027
+
+[Ветка структурирования, журнал ARM64](https://github.com/tpebopfx/BatchConv-App/actions/runs/53174763944/job/164666092310) · [Результат сравнения](evidence/s217/inspection.json).
+
+На 4636cc1 совпали группы и количество предупреждений Clang из №22. Для LAME получены 10 absolute-value, 3 unused-const-variable, 2 array-parameter и одно tautological-pointer-compare. В Kivy 74 строки предупреждений. Отмечены прежняя проверка флага -print-multi-os-directory и одно сообщение об устаревших API Java. В журнале есть применение vbr-unsigned.patch и вызов before_apk_assemble. Предупреждений об отрицательном сдвиге и устаревших возможностях Gradle нет. На GitHub ошибок применения патчей не обнаружено.
+
+В локальной повторной упаковке два патча SDL уже присутствовали в подготовленном дистрибутиве. Это подтверждено командой patch --dry-run -R для SDLSurface.java и SDLActivity.java. Локальные сообщения SDK Manager об ошибке сетевого запроса не использовались как подтверждение установки SDK на чистой машине.
+
+Состав [№22](evidence/foundation/components-22.cdx.json) и [№23](evidence/s217/components-23.cdx.json) совпал по именам и типам всех 153 компонентов, а также версиям библиотек Python. Между запусками различаются SHA-256 четырёх из 135 файлов ELF — libcrypto.so, libjpeg.so, libpython3.14.so и libturbojpeg.so. Это разные коммиты. Между локальным дистрибутивом и №23 различаются 80 ELF. Для проверки побайтовой воспроизводимости остаётся KI-14. Остановку обоих аудитов вызвала KI-01.

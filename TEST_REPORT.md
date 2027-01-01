@@ -1,5 +1,26 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.7 · итог проверки перед объединением · BLOCKED · 01.01.2027
+
+Последний проверенный в GitHub Actions коммит — 4636cc138d6d0e33315d3c71b1790cc6f8917981 в feature/s2-1-structure. [Запуск №23](https://github.com/tpebopfx/BatchConv-App/actions/runs/53174763944) завершён со статусом failure. Причина — KI-01. После проверенного SHA изменялись только журналы разработки, CHANGELOG.md, ROADMAP.md, KNOWN_ISSUES.md, REQUIREMENTS_TRACKER.md, docs/S2_1.md, docs/BUILD_WARNINGS.md и [материалы проверки](docs/evidence/s217/README.md). Слияний, публикации APK и тегов не было.
+
+В GitHub прошли 405/405 тестов, Chromium, сборка и инспекция ARM64 debug APK. Оба аудита выявили только CVE-2026-137940 в Pillow 13.0.0. Загрузка APK пропущена. На отдельном стенде S3 с d437540 трижды прошли все 6 сценариев, демонстрация и восстановление после потери ответа. Физический Android и реальная сессия Colab остаются без проверки.
+
+### GitHub Actions и состав Android
+
+Ручной запуск через `gh workflow run build-android.yml -R tpebopfx/BatchConv-App --ref feature/s2-1-structure`. Результат сверяли через `gh run view 53174763944 -R tpebopfx/BatchConv-App` и GitHub API. Первая попытка с 17:40:13 до 17:59:33 UTC. Ветка и head_sha подтверждены в [сводке](docs/evidence/s217/actions-23.json).
+
+| Команда или проверка | Результат |
+| --- | --- |
+| minimal и `bash scripts/quality.sh` | Успех. Состав [405 тестов](docs/evidence/s217/actions-23.xml) совпал с локальным JUnit S2.1.6. В CI нет пропусков, ошибок и отказов. Прошли Ruff, pip check, JVM, ограничение памяти, ENOSPC и четыре сценария Chromium. Bandit выдал 25 замечаний низкой важности, средних и высоких нет |
+| `python -m scripts.check_audit --run` | Ошибка. Из восьми зависимостей только Pillow 13.0.0 имеет указанную уязвимость. Исправленная версия в ответе отсутствует |
+| `bash scripts/prepare_android.sh` и `buildozer -v android debug` | GitHub собрал диагностический APK на ubuntu-24.04. Сверены [предупреждения компилятора](docs/BUILD_WARNINGS.md) относительно №22 |
+| `bash scripts/verify_android.sh debug` | Успех. Проверены подпись, выравнивание ZIP, манифест, ARM64, параметры FFmpeg и состав пакета. minSdk 24, targetSdk 36, versionCode 102410400, разрешение только INTERNET. У 135 ELF выравнивание PT_LOAD не менее 16 КиБ. Найдены 91 модуль приложения, 57 файлов лицензий, локальный индекс, ресурсы интерфейса и блокнот. См. [инспекцию](docs/evidence/s217/inspection.json) |
+| `bash scripts/audit_android.sh` | Ошибка. Из 18 дистрибутивов Python в [CycloneDX](docs/evidence/s217/components-23.cdx.json) проверены 17. Встроенный мост android не относится к PyPI. Единственная находка совпала с аудитом приложения |
+| Получение результатов | Размеры, SHA-256 и CRC трёх архивов checks, audit и android-dependencies проверены. В копии JUnit удалены имя машины и время, синтетический абсолютный путь обезличен. Для APK доступна только контрольная сумма из отчёта сборки. Шаг загрузки APK пропущен |
+
+Состав и версии 153 компонентов между №22 и №23 совпадают, у четырёх ELF изменились SHA-256. В сравнении №23 с локальной сборкой на готовых нативных библиотеках различаются 80 ELF. Эти сравнения не подтверждают побайтовую воспроизводимость двух чистых сборок одного SHA. Отдельная проверка остаётся в KI-14.
+
 ## S2.1.7 · дополнительные проверки · 01.01.2027
 
 [Повторение проверки](docs/evidence/s217/README.md) · [Серверный стенд](docs/evidence/s217/s3.json) · [Локальная сборка](docs/evidence/s217/local.json)
