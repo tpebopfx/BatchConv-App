@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import shutil
 import uuid
-from contextlib import contextmanager
 
 from ..compute.base import ExecutingProvider, ManualHandoffProvider
 from ..compute.colab_handoff import ColabNotebookProvider
@@ -39,18 +38,8 @@ class JobService:
     def manual(self) -> ManualHandoffProvider:
         return self.providers.resolve("colab_notebook", "manual_handoff")
 
-    @contextmanager
     def lease(self, key, name):
-        imports = self.manager.imports
-        holder = "request:" + uuid.uuid4().hex
-        try:
-            path = imports.acquire(key, holder, name)
-        except ValueError as exc:
-            raise ContractError(str(exc)) from exc
-        try:
-            yield path
-        finally:
-            imports.release(key, holder)
+        return self.manager.imports.lease(key, name)
 
     def imported_item(self, key, display_name, item):
         with self.lease(key, display_name) as path, path.open("rb") as stream:

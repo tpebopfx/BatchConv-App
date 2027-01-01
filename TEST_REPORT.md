@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.4 · приватные копии · 01.01.2027
+
+После 20daa5a реестр импортов и удержание на время запроса перенесены в storage/imports.py. Сохранены прежние имена в imports.py. Обновлены storage/__init__.py, jobs/manager.py, services/jobs.py, архитектурные заметки, план S2.1 и tests/contracts/{test_storage,test_packaging,test_api_contract}.py. Воспроизведён и исправлен KI-35.
+
+Linux. До исправления при отказе удаления получены 500 и 400. После исправления в пяти прогонах по два запроса вернули 202 с одинаковым идентификатором, повторное удаление сработало. Одновременная отправка четырёх запросов тоже проверена пять раз. В новой проверке зависимостей оказалось ошибочным предположение о полном отсутствии sqlite3 после импорта archives. Обработчик SQLITE_FULL использует стандартную библиотеку. Проверяем независимость от хранилища истории и отдельно отсутствие sqlite3 при импорте results и imports. Прошли ruff check ., 39 тестов python -m pytest -q tests/contracts/{test_storage,test_packaging,test_api_contract}.py и 35 тестов python -m pytest -q tests/test_database.py tests/test_stabilization.py tests/test_jobs.py tests/test_api.py tests/test_tz3.py -k 'import or lease or storage or retry or database or native_analysis or shutdown or clear or restart or retain or queue_full'. Повторное сравнение measure.py и 31 тест API прошли.
+
 ## S2.1.4 · хранение истории · 01.01.2027
 
 После 7399e63 перенесены storage/database.py и storage/schema.py, сохранён импорт через database.py, обновлены api/__init__.py, api/history.py и jobs/manager.py. В tests/test_database.py и docs/evidence/s214 добавлены проверки совместимости и конкуренции KI-33, KI-34. Перед переносом сверены 370 файлов архива 7399e63 с Git, SHA-256 архива 7f3a721a749b81ff1cf7c58638a499b4eb4367a1e47dead8b187c5de5e1113a2.

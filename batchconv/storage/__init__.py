@@ -1,1 +1,1 @@
-"""Private files, result integrity, deletion recovery and ZIP creation."""
+"""SQLite history, private imports, result integrity, deletion recovery and ZIP creation."""

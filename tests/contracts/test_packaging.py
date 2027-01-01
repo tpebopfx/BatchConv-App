@@ -53,6 +53,9 @@ def test_standalone_media_sources_are_current():
                 "batchconv/api.",
                 "batchconv/api/",
                 "batchconv/storage/",
+                "batchconv/database.py",
+                "batchconv/imports.py",
+                "batchconv/requests.py",
                 "batchconv/jobs/",
                 "batchconv/jobs.",
             )

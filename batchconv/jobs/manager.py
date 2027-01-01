@@ -13,12 +13,12 @@ from typing import Any
 
 from ..core.models import JobSnapshot
 from ..formats import FormatProfile, FormatRegistry
-from ..imports import Imports
 from ..settings import Settings
 from ..storage.archives import create_archive
 from ..storage.database import HistoryDatabase
 from ..storage.errors import resource_error
 from ..storage.files import file_identity, path_is_inside
+from ..storage.imports import Imports
 from ..storage.results import ResultStore, result_digest
 from ..tools.registry import builtins
 from . import control
@@ -188,10 +188,7 @@ class JobManager:
         with self._lock:
             key = self._leases.pop(job_id, None)
         if key:
-            try:
-                self.imports.release(key, job_id)
-            except OSError:
-                self._logger.warning("Could not remove pending import for %s", job_id)
+            self.imports.release(key, job_id)
 
     def _worker_loop(self) -> None:
         while not self._stop_event.is_set():

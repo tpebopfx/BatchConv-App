@@ -1,4 +1,4 @@
-"""Exercise the result store without a background worker, FFmpeg, HTTP or SQLite."""
+"""Test private storage independently of the worker and web application."""
 
 import subprocess
 import sys
@@ -22,9 +22,16 @@ def test_storage_can_be_imported_independently():
             "-c",
             """
 import sys
+from batchconv.storage.imports import Imports
 from batchconv.storage.results import ResultStore
+assert "sqlite3" not in sys.modules
 from batchconv.storage.archives import create_archive
-for name in ("batchconv.jobs", "batchconv.api", "batchconv.tools", "batchconv.compute", "batchconv.database"):
+# Archive errors use sqlite3.SQLITE_FULL but never initialize the repository.
+assert "batchconv.storage.database" not in sys.modules
+assert "batchconv.storage.schema" not in sys.modules
+from batchconv.storage.database import HistoryDatabase
+for name in ("batchconv.jobs", "batchconv.api", "batchconv.tools", "batchconv.compute",
+             "batchconv.database", "batchconv.imports", "batchconv.services", "flask", "PIL"):
     assert name not in sys.modules, name
 """,
         ],
@@ -107,3 +114,49 @@ def test_archive_preserves_order_and_handles_duplicate_names_and_ids(output):
         assert archive.namelist() == ["Фото.png", "Фото_1.png"]
         assert archive.read("Фото.png") == b"second"
         assert archive.read("Фото_1.png") == b"result"
+
+
+def test_legacy_imports_share_the_same_implementations():
+    from batchconv import database, imports, requests
+    from batchconv.api.requests import Attempts, control_payload
+    from batchconv.storage.database import HistoryDatabase
+    from batchconv.storage.imports import Entry, Imports
+
+    assert database.HistoryDatabase is HistoryDatabase
+    assert imports.Entry is Entry and imports.Imports is Imports
+    assert requests.Attempts is Attempts and requests.control_payload is control_payload
+
+
+def test_nested_request_leases_and_worker_release_only_their_own_hold(tmp_path):
+    from batchconv.core.errors import ContractError
+    from batchconv.storage.imports import Imports
+
+    registry = Imports(tmp_path)
+    key, name = "a" * 32, "август.png"
+    source = registry.path(key)
+    source.parent.mkdir()
+    source.write_bytes(b"photo")
+    registry.acquire(key, "worker", name)
+    with registry.lease(key, name) as first:
+        with pytest.raises(ContractError, match="source_unavailable"):
+            with registry.lease(key, "other.png"):
+                pytest.fail("changed name accepted")
+        failure = ValueError("consumer failed")
+        with pytest.raises(ValueError) as caught:
+            with registry.lease(key, name) as second:
+                assert second == first == source
+                assert len(registry.entries[key].holders) == 3
+                assert registry.request_delete(key) == "pending_delete"
+                raise failure
+        assert caught.value is failure
+        assert first.read_bytes() == b"photo" and len(registry.entries[key].holders) == 2
+        with pytest.raises(ContractError, match="source_unavailable"):
+            with registry.lease(key, name):
+                pytest.fail("pending import reused")
+    assert registry.entries[key].holders == {"worker"}
+    assert source.read_bytes() == b"photo"
+    registry.release(key, "worker")
+    assert key not in registry.entries and not source.parent.exists()
+    with pytest.raises(ContractError, match="import_not_found"):
+        with registry.lease(key, name):
+            pytest.fail("missing file accepted")

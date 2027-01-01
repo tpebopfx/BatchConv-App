@@ -201,3 +201,57 @@ def test_concurrent_retry_precedes_import_lease_and_is_scoped_to_one_app(tmp_pat
             other.extensions["batchconv_manager"].close()
     finally:
         manager.close()
+
+
+def test_deferred_import_cleanup_failure_does_not_lose_submission(tmp_path, monkeypatch):
+    """A fast worker can finish before the HTTP request releases its own lease."""
+    import shutil
+    from threading import Event
+
+    from PIL import Image
+
+    settings = Settings(tmp_path / "data")
+    app = create_app(settings, registry=FormatRegistry(ffmpeg_path=str(tmp_path / "missing")))
+    manager = app.extensions["batchconv_manager"]
+    key = "d" * 32
+    path = settings.import_dir / key / "source.bin"
+    path.parent.mkdir()
+    Image.new("RGB", (9, 7), "red").save(path, "PNG")
+    headers = {**auth(app), "Idempotency-Key": "fast-import"}
+    data = {"import_id": key, "original_name": "file.png", "profile_id": "image_to_png"}
+    client = app.test_client()
+    completed = Event()
+    release = manager.imports.release
+    remove = shutil.rmtree
+    failures = []
+
+    def worker_first(import_id, holder):
+        if holder.startswith("request:"):
+            assert completed.wait(5)
+            release(import_id, holder)
+        else:
+            release(import_id, holder)
+            completed.set()
+
+    def fail_once(directory, *args, **kwargs):
+        if directory == path.parent and not failures:
+            failures.append(True)
+            raise PermissionError("temporary failure")
+        return remove(directory, *args, **kwargs)
+
+    try:
+        monkeypatch.setattr(manager.imports, "release", worker_first)
+        monkeypatch.setattr(shutil, "rmtree", fail_once)
+        first = client.post("/api/jobs/import", headers=headers, json=data)
+        second = client.post("/api/jobs/import", headers=headers, json=data)
+        assert failures and completed.is_set()
+        assert (first.status_code, second.status_code) == (202, 202)
+        assert first.json == second.json
+        assert len(manager.database.list_jobs()) == 1
+        assert manager.status(first.json["job_id"])["status"] == "completed"
+        assert path.is_file() and manager.imports.entries[key].pending
+        assert not manager.imports.entries[key].holders
+        assert client.delete(f"/api/imports/{key}", headers=auth(app)).json == {"status": "deleted"}
+        assert not path.parent.exists() and key not in manager.imports.entries
+    finally:
+        manager.close()
