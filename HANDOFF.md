@@ -1,5 +1,13 @@
 # Передача работы
 
+## Уведомления Android · итоги проверки · 01.01.2027
+
+Последний проверенный код в feature/android-job-notification — [1c3c659](https://github.com/tpebopfx/BatchConv-App/commit/1c3c659255f2aaabff84881c01e90232248c0c86). Включает S2.1.5 от 34be19c, наблюдатель заданий Python, Android-службу, действия очереди и проверки APK. После испытаний добавлены материалы в docs/evidence/ntf, [сценарий для устройства](docs/NOTIFICATION_QA.md), обновлены README, план, трекер и отчёты. Код приложения с момента проверки не менялся.
+
+В чистом снимке кода прошли 409 тестов pytest без пропусков, четыре сценария Chromium и проверки JVM. Совпали 40 из 40 снимков интерфейса. Локальный ARM64 debug APK проверен с повторным использованием нативных библиотек. Отдельно прошли 13 тестов Robolectric на API 24, 28, 33 и 35. См. [сводку](docs/evidence/ntf/report.json) и [JUnit](docs/evidence/ntf/tests.xml). Оба аудита блокирует KI-01. Подробности в [протоколе](TEST_REPORT.md).
+
+NTF-01…03 остаются IMPLEMENTED. Для NTF-04 нужен телефон с ARM64, в первую очередь Galaxy A05s. Проверить разрешение, кнопки, переход между заданиями, экран блокировки и завершение службы. Отдельно в feature/s2-1-structure следующий этап S2.1.6 от 630c9d2. До S2.1.7 и проверки точного SHA в GitHub Actions ветки не объединять. Стабильный выпуск не подтверждён. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## NTF-01…03 · локальное уведомление · 01.01.2027
 
 После 6e32bdd добавлены JobNotice, JobNotifier и ProcessingService в android_src, значок android_res, подключение main.py, BatchConvBridge.java и buildozer.spec. Обновлены ui/js/core/jobs.js и оба инструмента, проверка APK, scripts/test_transfers.sh, ui_transitions.py и проверки Python и JVM.

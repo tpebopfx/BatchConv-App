@@ -1,5 +1,30 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Протокол дополнения №5 · 01.01.2027
+
+Ветка feature/android-job-notification. Проверен исходный код `1c3c659255f2aaabff84881c01e90232248c0c86`. ZIP с префиксом BatchConv-App/ получен через git archive. Все 417 файлов сверены с Git. SHA-256 снимка до добавления отчётов — `512fecf475aa7b1247f8ecd8219ec96309535ad1a4965f7bc2c18b3353ad12f5`. Итоговый архив также содержит протокол и тестовый проект Robolectric и имеет отдельную контрольную сумму.
+
+| Команды и среда | Что установлено |
+| --- | --- |
+| `python -m pytest -q --junitxml=tests.xml --tb=short` | 409 прошли за 317,16 с. Ошибок и пропусков нет. Включены проверки управления реальным FFmpeg с имитацией канала уведомлений. Результат включает тесты этапа S2.1.5 |
+| `python -m pip check`, compileall, `ruff check .`, Node, check_progress.py, check_matrix.py, generate.py | Ошибок нет. Повторная генерация сохранила хеши ресурсов и блокнота |
+| `PYTHONPATH=. python scripts/check_media_plans.py` и `PYTHONPATH=. python docs/evidence/providers_s0/measure.py` | Совпали 22 плана, 21 маршрут, 26 ответов и SHA-256 изображения и видео. Пройдены `python -m scripts.no_media_check` без FFmpeg и `python -m scripts.pressure_check` с ограничениями памяти и места |
+| `python -m scripts.ui_check`, ui_transitions, ui_addendum, ui_fps | Chromium на Linux. Реальный процесс и имитация моста. Проверены пауза, продолжение и отмена во время отправки следующего файла. Третий файл не ушёл в обработку, новая серия выполнена. Пройдены проверки FPS, нестандартных размеров, смены языка, тем, отказа записи и устаревших ответов |
+| `bash scripts/test_transfers.sh`, `python docs/evidence/ntf/robo/run.py` | Прошли три группы JVM и 13 тестов Robolectric 4.14.1 без пропусков на API 24, 28, 33, 35. Проверены разрешение, заголовки, кнопки, просроченные команды, тип службы, освобождение CPU и запрет перезапуска в фоне после тайм-аута. [Условия запуска](docs/evidence/ntf/robo/README.md) |
+| `buildozer -v android debug`, `bash scripts/verify_android.sh debug` | Локально с готовым нативным дистрибутивом. ARM64, minSdk 24, targetSdk 36. Проверены подпись, выравнивание, разрешения, закрытая служба в процессе приложения, 92 модуля, 57 лицензий и индекс. SHA-256 APK `c1b5ca046f920fa2c7ffcbb3d2a023b4e075e2ea2d3e8334d61686069980edc8` |
+| `PYTHONPATH=. python docs/evidence/s215/compare_views.py` | Сверены 34 файла UI в APK. В Chromium на Linux на извлечённых ресурсах и байткоде совпали все 40 снимков с 5e3c92d. Пять экранов, RU/EN, обе темы, ширина 320 и 768 px. Системная шторка в эти 40 снимков не входит |
+| `bandit -r batchconv main.py colab -ll`, `python -m scripts.check_audit --run`, `python -m scripts.audit_android` | Bandit показал 25 замечаний низкого уровня, средних и высоких нет. Оба аудита завершились с кодом 1. В 8 зависимостях проекта и 17 поставляемых дистрибутивах APK найдена одна и та же CVE-2026-137940 в Pillow 13.0.0. Исправленная версия не указана |
+
+При первой загрузке SDK для Robolectric JVM не смогла подключиться к Maven. Для повтора SDK получены с Maven Central, сверены с SHA-512 и переданы через ROBOLECTRIC_SDK_DIR. В первом запуске с тайм-аутом оставалась блокировка запуска службы для следующего теста. Сценарий дополнен проверкой запрета фонового перезапуска и возврата в приложение. После этого прошли все 13 случаев без изменения самой службы. Gradle и javac по-прежнему предупреждают об устаревших API.
+
+GitHub Actions для этого коммита, реальная сессия Google Colab и физическое устройство не проверены. На телефоне остаётся проверить совместную работу Kivy, системного уведомления, WebView и FFmpeg, в том числе при отключённом экране. Для испытаний использовать только доверенные данные.
+
+## Уведомления Android · итоги проверки · 01.01.2027
+
+Последний проверенный код в feature/android-job-notification — [1c3c659](https://github.com/tpebopfx/BatchConv-App/commit/1c3c659255f2aaabff84881c01e90232248c0c86). Включает S2.1.5 от 34be19c, наблюдатель заданий Python, Android-службу, действия очереди и проверки APK. После испытаний добавлены материалы в docs/evidence/ntf, [сценарий для устройства](docs/NOTIFICATION_QA.md), обновлены README, план, трекер и отчёты. Код приложения с момента проверки не менялся.
+
+В чистом снимке кода прошли 409 тестов pytest без пропусков, четыре сценария Chromium и проверки JVM. Совпали 40 из 40 снимков интерфейса. Локальный ARM64 debug APK проверен с повторным использованием нативных библиотек. Отдельно прошли 13 тестов Robolectric на API 24, 28, 33 и 35. См. [сводку](docs/evidence/ntf/report.json) и [JUnit](docs/evidence/ntf/tests.xml). Оба аудита блокирует KI-01.
+
 ## NTF-01…03 · локальное уведомление · 01.01.2027
 
 После 6e32bdd добавлены JobNotice, JobNotifier и ProcessingService в android_src, значок android_res, подключение main.py, BatchConvBridge.java и buildozer.spec. Обновлены ui/js/core/jobs.js и оба инструмента, проверка APK, scripts/test_transfers.sh, ui_transitions.py и проверки Python и JVM.

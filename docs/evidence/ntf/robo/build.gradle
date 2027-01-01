@@ -1,0 +1,27 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.11.0' }
+}
+apply plugin: 'com.android.library'
+repositories {
+    mavenCentral()
+    google()
+}
+android {
+    namespace 'org.batchconv.batchconv'
+    compileSdk 36
+    defaultConfig { minSdk 24; targetSdk 36 }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty "robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2"
+            def localSdk = System.getenv("ROBOLECTRIC_SDK_DIR")
+            if (localSdk) systemProperty 'robolectric.dependency.dir', file(localSdk).absolutePath
+            maxHeapSize = "2000m"
+        }
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
