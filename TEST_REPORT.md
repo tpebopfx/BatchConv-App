@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.6 · контроль зависимостей · 01.01.2027
+
+База feature/s2-1-structure — 630c9d2, проверенный код 34be19c. SHA-256 ZIP 4bd4125d1aa1c17fdc6f2647295c6b173958a6a3d54f4874dad7636c79ee30d3, совпали 411 файлов. Для сравнения заново распакован S2 от 1d51015 и сверены 321 файл. В tests/contracts добавлен test_dependencies.py и усилен test_ui_assets.py. Правила описаны в ARCHITECTURE.md. Код приложения не менялся.
+
+На входном снимке python -m pytest -q tests/contracts tests/test_stabilization.py дал 109 успешных проверок. После изменений python -m pytest -q tests/contracts дал 104 успешные проверки, ruff check tests/contracts прошёл. Временные копии с четырьмя нарушениями были отклонены. Проверены отложенная зависимость ядра от очереди, цикл SQLite, прямой импорт между экранами и внешний реэкспорт JavaScript.
+
 ## Проверка S2.1.5 · 01.01.2027
 
 [Сводка и результаты сравнения](docs/evidence/s215/report.json) · [JUnit](docs/evidence/s215/tests.xml) · [Сценарий снимков](docs/evidence/s215/compare_views.py)

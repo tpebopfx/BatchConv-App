@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## S2.1.6 · контроль зависимостей · 01.01.2027
+
+База feature/s2-1-structure — 630c9d2, проверенный код 34be19c. SHA-256 ZIP 4bd4125d1aa1c17fdc6f2647295c6b173958a6a3d54f4874dad7636c79ee30d3, совпали 411 файлов. Для сравнения заново распакован S2 от 1d51015 и сверены 321 файл. В tests/contracts добавлен test_dependencies.py и усилен test_ui_assets.py. Правила описаны в ARCHITECTURE.md. Код приложения не менялся.
+
+На входном снимке python -m pytest -q tests/contracts tests/test_stabilization.py дал 109 успешных проверок. После изменений python -m pytest -q tests/contracts дал 104 успешные проверки, ruff check tests/contracts прошёл. Временные копии с четырьмя нарушениями были отклонены. Проверены отложенная зависимость ядра от очереди, цикл SQLite, прямой импорт между экранами и внешний реэкспорт JavaScript. Подробности в [протоколе](TEST_REPORT.md).
+
+Продолжить S2.1.6. Запустить нагрузку, проверить автономный блокнот и выполнить полную регрессию чистой выгрузки. На PyPI версия Pillow 13.0.0 без указанного исправления KI-01. Слияний нет. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.5 · проверка интерфейса · 01.01.2027
 
 Полностью проверенный на Linux [код 34be19c](https://github.com/tpebopfx/BatchConv-App/commit/34be19ce77a3868754beed53c3647445346a8824) в feature/s2-1-structure. Модули ui/js, ui/styles, интеграция WebView, проверки сборки и Playwright описаны ниже. В этом шаге обновлены план, CHANGELOG, ROADMAP и docs/evidence/s215. Ветка уведомлений feature/android-job-notification создана отдельно от 34be19c.
