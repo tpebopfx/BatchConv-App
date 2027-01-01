@@ -18,6 +18,15 @@ class ToolRegistry:
     def descriptors(self):
         return tuple(module.descriptor for module in self._modules.values())
 
+    def owner(self, operation_id: str) -> str:
+        """Resolve legacy jobs that have an operation but no module identifier."""
+        owners = [d.module_id for d in self.descriptors if operation_id in d.operations]
+        if not owners:
+            raise ContractError("unknown_operation")
+        if len(owners) != 1:
+            raise ContractError("ambiguous_operation")
+        return owners[0]
+
     def resolve(self, module_id, operation_id):
         if not isinstance(module_id, str) or module_id not in self._modules:
             raise ContractError("unknown_module")

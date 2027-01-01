@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Any
 
 from .converters import convert_image, run_ffmpeg, verify_image_output, verify_media_output
-from .core.models import JobSnapshot
+from .core.errors import ContractError
+from .core.models import JobSnapshot, identifier
 from .database import HistoryDatabase
 from .encoder import build_target_size_commands, check_pass_stats
 from .formats import FormatProfile, FormatRegistry
@@ -76,9 +77,20 @@ class JobManager:
         self._results.recover(self._jobs)
         self._worker.start()
 
+    def _restored_module(self, job: dict[str, Any]) -> str:
+        # Historical ownership is descriptive. Never load or run a tool from SQLite.
+        try:
+            return identifier(job.get("job_metadata", {}).get("module_id"))
+        except ContractError:
+            try:
+                return self.tools.owner(job.get("job_type", "convert"))
+            except ContractError:
+                return "unknown"
+
     def _restore_jobs(self) -> None:
         for row in self.database.restore_jobs():
             job = dict(row)
+            job["module_id"] = self._restored_module(job)
             job.update(
                 {
                     "process": None,
@@ -127,7 +139,7 @@ class JobManager:
         if provider != "local":
             raise ValueError("invalid_provider")
         if module_id is None:
-            module_id = "encoder" if job_type.startswith("encoder_") else "converter"
+            module_id = self.tools.owner(job_type)
         self.tools.resolve(module_id, job_type)
         job_id = uuid.uuid4().hex
         stem = Path(original_name).stem[:100] or "converted"
@@ -142,7 +154,7 @@ class JobManager:
             "profile_id": profile.profile_id,
             "job_type": job_type,
             "provider": provider,
-            "job_metadata": dict(job_metadata or {}),
+            "job_metadata": {**(job_metadata or {}), "module_id": module_id},
             "result_metadata": {},
             "status": "queued",
             "progress": 0.0,
@@ -633,8 +645,7 @@ class JobManager:
                 current["error_code"],
                 job["updated_at"],
                 current["job_type"],
-                job.get("module_id")
-                or ("encoder" if current["job_type"].startswith("encoder_") else "converter"),
+                job["module_id"],
                 current["elapsed_seconds"],
                 current["eta_seconds"],
             )

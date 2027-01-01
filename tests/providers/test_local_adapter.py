@@ -185,6 +185,18 @@ def test_unregistered_tool_real_queue_and_monotonic_state(service):
     assert "revision" not in service.status(ref.job_id)
     assert local.artifact(ref)[0].stat().st_size == done.output_bytes
 
+    # Reopen the same SQLite history without installing the test-only tool.
+    from batchconv.jobs import JobManager
+
+    service.manager.close()
+    restored = JobManager(service.settings, service.manager.registry, service.manager.database)
+    try:
+        assert restored.snapshot(ref).module_id == "test_png"
+        assert restored.get_output(ref.job_id)
+        assert restored.database.get_job(ref.job_id)["job_metadata"]["module_id"] == "test_png"
+    finally:
+        restored.close()
+
 
 def test_manual_contract_accepts_portable_video_without_local_engine(service):
     source = dict(name="видео.mp4", size_bytes=1000, sha256="f" * 64)
@@ -271,3 +283,29 @@ def test_substitution_during_processing_cannot_publish(service, monkeypatch):
     assert finished(local, ref).error_code == "source_unavailable"
     assert local.artifact(ref) is None
     assert not list(service.settings.result_dir.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("operation", "stored", "expected"),
+    [
+        ("convert", None, "converter"),
+        ("encoder_compress_target", None, "encoder"),
+        ("encoder_remux", "../bad", "encoder"),
+        ("encoder_not_installed", None, "unknown"),
+        ("encoder_not_installed", "custom", "custom"),
+    ],
+)
+def test_legacy_module_lookup_uses_the_registry_not_prefixes(service, operation, stored, expected):
+    row = {"job_type": operation, "job_metadata": {"module_id": stored} if stored else {}}
+    assert service.manager._restored_module(row) == expected
+
+
+def test_ambiguous_operation_needs_explicit_module():
+    first = SimpleNamespace(descriptor=ToolDescriptor("first", ("render",), ("image",), "test"))
+    second = SimpleNamespace(descriptor=ToolDescriptor("second", ("render",), ("image",), "test"))
+    registry = ToolRegistry([first, second])
+    assert registry.resolve("second", "render") is second
+    with pytest.raises(ContractError, match="ambiguous_operation"):
+        registry.owner("render")
+    with pytest.raises(ContractError, match="unknown_operation"):
+        registry.owner("encoder_test")

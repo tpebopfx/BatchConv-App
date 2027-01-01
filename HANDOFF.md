@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.3 · восстановление владельца KI-32 · 01.01.2027
+
+После 268482b изменены batchconv/jobs.py, tools/registry.py и tests/providers/test_local_adapter.py. В SQLite v2 задействованы существующие закрытые метаданные, старые строки читаются по операциям из реестра. Решение и результат отражены в DECISIONS.md и KNOWN_ISSUES.md.
+
+При повторном открытии БД на 268482b тест для render получил converter вместо test_png. После исправления прошли 79 тестов командой python -m pytest -q tests/providers tests/contracts tests/test_database.py tests/test_jobs.py и ruff check . Проверены отключённый модуль, неизвестная операция, ошибочный ID и неоднозначность. Подробности в [протоколе](TEST_REPORT.md).
+
+Следом разделить менеджер, очередь, управление и исполнение. Сохранить блокировки и публичный импорт batchconv.jobs. Затем повторить регрессию из чистого ZIP. KI-01 остаётся открыт, Android и реальный Colab не проверялись. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.3 · файлы и архивы · 01.01.2027
 
 После исправлений 4726228 добавлены batchconv/storage/{files,errors,results,archives}.py, изменены jobs.py, compute/preparation.py, tests/contracts/test_storage.py и архитектурные документы. Операции с файлами вынесены из менеджера. Контракт вызовов JobManager и схема SQLite сохранены.
