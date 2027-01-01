@@ -157,6 +157,49 @@ def check_partial(page, root):
     )
 
 
+def check_removed_job(page, manager):
+    """History can be cleared between the worker's cancellation and the next UI poll."""
+    get = page.locator
+    get("#tab-encoder").click()
+    get("#encoder-start").click()
+    expect(get("#encoder-pause")).to_be_enabled()
+    get("#encoder-pause").click()
+    wait_for_state(page, "() => state.encoder.can_resume")
+    key = page.evaluate("state.encoder.jobId")
+    # Delay one read without replacing the API's response or blocking other requests.
+    page.evaluate("""() => {
+        const send = window.fetch;
+        window.fetch = async (url, options) => {
+            if (new URL(url, location.href).pathname === '/api/jobs/' + state.encoder.jobId) {
+                window.fetch = send;
+                await new Promise(resolve => window.resumePoll = resolve);
+            }
+            return send(url, options);
+        };
+    }""")
+    wait_for_state(page, "() => !!window.resumePoll")
+    get("#encoder-cancel").click()
+    deadline = time.monotonic() + 15
+    while manager.status(key)["status"] != "cancelled":
+        assert time.monotonic() < deadline
+        time.sleep(0.03)
+    get("#tab-history").click()
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_response("**/api/history/terminal") as response:
+        get("#clear-history").click()
+    assert response.value.status == 200 and not manager.has_job(key)
+    page.evaluate("window.resumePoll()")
+    wait_for_state(page, "() => !state.encoder.busy")
+    get("#tab-encoder").click()
+    expect(get("#encoder-pause")).to_be_disabled()
+    expect(get("#encoder-cancel")).to_be_disabled()
+    expect(get("#encoder-start")).to_be_enabled()
+    expect(get("#encoder-progress-stage")).to_have_text(page.evaluate("t('failed')"))
+    expect(get("#encoder-progress-value")).to_have_text("—")
+    assert page.evaluate("state.encoder.error === 'job_not_found' && !state.encoder.reconnecting")
+    print("PASS cleared job during status poll, no stale controls, retry available", flush=True)
+
+
 def check_access(page):
     # Test rendered controls with the queue and encoder populated, including off-screen controls.
     get = page.locator
@@ -247,6 +290,8 @@ def main():
                         with patch.object(subprocess, "Popen", pace_converter):
                             check_partial(page, root)
                         check_access(page)
+                        with patch.object(subprocess, "Popen", pace_converter):
+                            check_removed_job(page, manager)
                         assert not errors, errors
                     finally:
                         browser.close()

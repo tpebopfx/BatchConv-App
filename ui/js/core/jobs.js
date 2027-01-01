@@ -31,8 +31,18 @@ async function poll(item, render) {
       failures = 0;
     } catch (e) {
       if (e.status === 404) {
-        item.status = 'failed';
-        item.error = 'job_not_found';
+        Object.assign(item, {
+          status: 'failed',
+          stage: 'failed',
+          error: 'job_not_found',
+          progress: null,
+          eta_seconds: null,
+          can_pause: false,
+          can_resume: false,
+          can_cancel: false,
+          reconnecting: false,
+        });
+        render();
         break;
       }
       item.reconnecting = true;

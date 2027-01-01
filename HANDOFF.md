@@ -1,5 +1,13 @@
 # Передача работы
 
+## Повторная проверка · KI-37…41 · 01.01.2027
+
+Снимок feature/s2-1-structure до исправлений — 2f4c10e99f96ddb76a83d96b6d760322fdc0551c. ZIP сверен побайтно с Git, SHA-256 33cf2d1350e29a0abac06f90876d70b0ea327996ef7e36d8bc54b0dfa21ed647. Исправлены поиск FFprobe и обработка ошибок очереди в batchconv/jobs/manager.py, чтение SQLite и проверка результатов в batchconv/storage/database.py и results.py, сброс устаревших кнопок в ui/js/core/jobs.js. Добавлены проверки в tests/test_stabilization.py и scripts/ui_transitions.py.
+
+Все десять новых случаев pytest выявили дефекты до исправлений. В Chromium после удаления задания воспроизведены активные кнопки для записи, которой уже нет. После исправления прошли 56 связанных тестов и проверка переходов Chromium. Каталог Android имитировался на Linux с настоящим FFprobe. Физический телефон не использовался. Подробности в [протоколе](TEST_REPORT.md).
+
+Проверить полную регрессию из чистого снимка и результат Android CI для нового SHA, включая оба аудита. Ветки не объединять. После исправления Pillow приоритет сохраняется за 1.4.0 в feature/tz3. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.7 · итог проверки перед объединением · BLOCKED · 01.01.2027
 
 Последний проверенный в GitHub Actions коммит — 4636cc138d6d0e33315d3c71b1790cc6f8917981 в feature/s2-1-structure. [Запуск №23](https://github.com/tpebopfx/BatchConv-App/actions/runs/53174763944) завершён со статусом failure. Причина — KI-01. После проверенного SHA изменялись только журналы разработки, CHANGELOG.md, ROADMAP.md, KNOWN_ISSUES.md, REQUIREMENTS_TRACKER.md, docs/S2_1.md, docs/BUILD_WARNINGS.md и [материалы проверки](docs/evidence/s217/README.md). Слияний, публикации APK и тегов не было.

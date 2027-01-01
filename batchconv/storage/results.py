@@ -46,7 +46,8 @@ class ResultStore:
 
     def valid(self, job: dict[str, Any]) -> bool:
         path = self.path_for(job)
-        if path is None:
+        # A broken integrity record is not a pre-digest legacy entry.
+        if path is None or job.get("_invalid_job_metadata"):
             return False
         try:
             identity = file_identity(path)

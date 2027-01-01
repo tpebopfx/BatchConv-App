@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..core.models import JobSnapshot
-from ..formats import FormatProfile, FormatRegistry
+from ..formats import FormatProfile, FormatRegistry, engine_path
 from ..settings import Settings
 from ..storage.archives import create_archive
 from ..storage.database import HistoryDatabase
@@ -441,11 +441,14 @@ class JobManager:
                     shutil.rmtree(job_dir, ignore_errors=True)
                 except OSError:
                     pass
-            output_relpath = job.get("output_relpath")
-            if output_relpath:
-                output = self.settings.data_dir / output_relpath
-                if path_is_inside(self.settings.result_dir, output):
+            # A storage fault may also prevent cleanup. Never lose the sole worker
+            # or leave the job in "processing" because the same directory failed twice.
+            try:
+                output = self._results.path_for(job)
+                if output is not None:
                     output.unlink(missing_ok=True)
+            except OSError as cleanup_error:
+                self._logger.warning("Failed result cleanup (%s)", type(cleanup_error).__name__)
             code = resource_error(error) or "internal_error"
             job.update(
                 {
@@ -467,13 +470,15 @@ class JobManager:
             self._runtime_profiles.pop(job_id, None)
 
     def _optional_duration(self, source: Path) -> float | None:
-        ffprobe = shutil.which("ffprobe")
+        ffprobe = engine_path("ffprobe")
         if not ffprobe:
             return None
         try:
             result = subprocess.run(
                 [
                     ffprobe,
+                    "-protocol_whitelist",
+                    "file,pipe",
                     "-v",
                     "error",
                     "-show_entries",
