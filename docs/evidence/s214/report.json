@@ -1,0 +1,184 @@
+{
+  "date": "2027-01-01",
+  "platform": "Linux x86_64",
+  "python": "3.14.10",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "base": "1d510156d51b25a0ffcda8b02de8f8cd7a66f201",
+  "api_baseline": "67e96448879c49eb114ff26c7a83701fc213772d",
+  "server": "d437540a662790300e9d067877f7b54fce33ec64",
+  "S2_1_4": {
+    "commit": "efd0827e1009deb5d22f94d838fe723d7e1f6996",
+    "archive_sha256": "a7b6fd7d9e552fd0ee79141be64bd2369772541ba0424e21facaea5553ca7756",
+    "pytest_passed": 384,
+    "failures": 0,
+    "skipped": 0,
+    "unchanged_api_routes": 21,
+    "unchanged_response_cases": 26,
+    "image_sha256": "83a1bfda83112794f826893489a6a8d85e1e2b5d8e4a6b9548dd154180eb01ef",
+    "video_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a",
+    "api_sha256": "cc0f6312a117f0deeb9e51d644dad9a0f8347fce6d16b27a6e2e82619575ef19",
+    "responses_sha256": "f67d8e7c44d6bfeeae0fef249a4332c252aff4deeb4f5dfead084152655e9e66",
+    "socket_events": 0,
+    "plans": 22,
+    "plans_sha256": "5dc0192ebca520abb5959a74bc013cc81a48bbcda1f44cf251f5995ceabd6cea",
+    "comparison": {
+      "encoder": {
+        "cases": 768,
+        "counts": {
+          "accepted": 262,
+          "audio_encoder_unavailable": 84,
+          "duration_unknown_target_size_unavailable": 8,
+          "h264_encoder_unavailable": 84,
+          "hdr_requires_explicit_policy": 18,
+          "invalid_encoder_job_type": 128,
+          "lossless_profile_unavailable": 112,
+          "muxer_unavailable": 64,
+          "target_size_impossible_audio_budget": 8
+        },
+        "digest": "810a5b18a3907d7e52e27626d28bce091d67715b77607b33e2f2eda57b6b9d72"
+      },
+      "inventories": "69b2ba0c5502feeea6f6023ae09fc576c93920cb83fe6f11f23c92e290b37c2b"
+    },
+    "audit": {
+      "lock": "requirements.lock",
+      "pins": 8,
+      "status": "BLOCKED",
+      "findings": [
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "id": "CVE-2026-137940",
+          "fix_versions": []
+        }
+      ]
+    },
+    "bandit": {
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 25,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0
+    },
+    "offline": {
+      "case": "offline_notebook_v2",
+      "connections": 0,
+      "original": true,
+      "renamed": false
+    },
+    "synthetic_https_tests": 6,
+    "checks": [
+      "PASS 34 tasks, 112 QA cases, 81 verified, 6 P2 items, documents and evidence",
+      "PASS: 120 v4 IDs, priorities, stages, issue references and summary",
+      "PASS JVM: import bounds, EOF, byte integrity, queue, cancellation, failed close",
+      "PASS JVM: exact project links, explicit gestures, no redirects or direct Colab",
+      "PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable",
+      "PASS child address-space limit",
+      "PASS kernel ENOSPC, FFmpeg failed write and unchanged source",
+      "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract",
+      "PASS QA-101 language, analysis, mode, settings, navigation",
+      "PASS QA-051 one POST, one job and one working directory",
+      "PASS QA-057 pass 1, same PID, paused time excluded from ETA",
+      "PASS QA-102 EN to RU while paused and after completion, no restart",
+      "PASS QA-058 cancelled paused process, retry enabled",
+      "PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results",
+      "PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow",
+      "PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering",
+      "PASS welcome persistence, drawer, exact links, 46 license cards, RU/EN, both themes, 320/768, size selection",
+      "PASS preference restored via simulated Android bridge on a different loopback port",
+      "PASS FPS queue, encoder, history, exact fractions, RU/EN, themes, reset, stale and failed probes"
+    ],
+    "archive_files": 375,
+    "http_rules": 24,
+    "auth_before_body": 19,
+    "reference_sha256": "849c32b0d16a600a69dbf9fffc9ba9ec94bef43a883cd8bf545e3de00dde0202",
+    "python_bytecode_linux": {
+      "modules": 91,
+      "resources": 66,
+      "licenses": 57,
+      "notebook_routes": 2
+    },
+    "measure_repeats": 5,
+    "input": {
+      "fps": "2877/100",
+      "height": 734,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1306
+    },
+    "output": {
+      "fps": "2877/100",
+      "height": 720,
+      "packets": 58,
+      "streams": 2,
+      "timestamp_sha256": "1e3ffc077764b0945e1a68122decefee62d3250d5bcaa5298e3a9bc21444f70d",
+      "width": 1280
+    },
+    "history": {
+      "schema": 2,
+      "compatibility_directions": 2,
+      "isolated_starts": 6,
+      "threads": {
+        "attempts": 400,
+        "files": 100,
+        "errors": {}
+      },
+      "independent_processes": {
+        "processes": 4,
+        "per_version": 20,
+        "writes": 240,
+        "original_rows": 40,
+        "integrity_checks": 60
+      }
+    },
+    "fresh_runtime_venv": {
+      "lock": "requirements.lock",
+      "require_hashes": true,
+      "pip_cache": false,
+      "pip_check": "passed",
+      "bytecode": "passed",
+      "no_media": "passed",
+      "compatibility": "passed"
+    }
+  },
+  "prior_checks": {
+    "before_wal_retry": {
+      "attempts": 400,
+      "files": 100,
+      "errors": {
+        "database is locked": 19
+      }
+    },
+    "after_wal_retry": [
+      {
+        "attempts": 400,
+        "files": 100,
+        "errors": {}
+      },
+      {
+        "attempts": 400,
+        "files": 100,
+        "errors": {}
+      },
+      {
+        "attempts": 400,
+        "files": 100,
+        "errors": {}
+      }
+    ],
+    "deferred_cleanup_http_status_before": [
+      500,
+      400
+    ],
+    "deferred_cleanup_http_status_after": [
+      202,
+      202
+    ]
+  },
+  "not_run": [
+    "Android CI and APK inspection on this commit",
+    "Android dependency audit",
+    "device tests",
+    "Google-hosted Colab"
+  ]
+}

@@ -1,5 +1,31 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Протокол S2.1.4 · 01.01.2027
+
+[Отчёт](docs/evidence/s214/report.json) · [JUnit](docs/evidence/s214/tests.xml) · [Повторение проверок](docs/S2_1.md) · [Контракт API и БД](tests/contracts/api.json).
+
+Проверен коммит `efd0827e1009deb5d22f94d838fe723d7e1f6996` в feature/s2-1-structure. Команда `git archive --format=zip --prefix=BatchConv-App/ efd0827` дала SHA-256 `a7b6fd7d9e552fd0ee79141be64bd2369772541ba0424e21facaea5553ca7756`. Сверены все 375 файлов с Git, CRC и комментарий архива. Предыдущий снимок 67e9644 содержит 357 файлов, SHA-256 `98d74d0fa018276b338b712b4151f856b7c20cbf712d1736388fdbb4c29ceaf5`. Итоговый ZIP с отчётом получает собственную сумму. Код приложения при подготовке отчёта не менялся.
+
+| Проверка | Результат и границы |
+| --- | --- |
+| Подготовленная Linux-среда, Python 3.14.10. `python -m pip check`, compileall, `ruff check .`, `node --check ui/app.js`, `python scripts/generate.py` | Успешно. SHA-256 шести файлов UI и Colab совпали до и после повторной генерации. Проверки check_progress.py и check_matrix.py подтвердили согласованность матриц 112 и 120 |
+| `python -m pytest -q --junitxml=tests.xml --tb=short` | 384 прошли, 0 ошибок, 0 пропусков. В набор входят 84 теста tests/contracts, в том числе 31 тест API. Для 19 закрытых правил проверен отказ до чтения тела. Сбой удаления после принятия задания и два одновременных открытия истории воспроизводятся отдельными тестами |
+| `PYTHONPATH=. python docs/evidence/providers_s0/measure.py`, check_media_plans.py и compare_media.py | С базой 1d51015 совпали 21 маршрут API, 26 ответов, SHA-256 JPEG и видео, 22 плана, 512 конфигураций конвертера и 768 вариантов энкодера. Пять повторов видео 1306×734 → 1280×720 сохранили 2877/100 FPS и временные метки 58 пакетов |
+| `history_compat.py`, `open_histories.py`, `open_processes.py` в docs/evidence/s214 | За 6 запусков в обе стороны между 67e9644 и efd0827 проверены выдача и очистка, SHA-256, имена Unicode и пути. На чистом коде успешны 400 открытий 100 новых баз четырьмя потоками. Отдельно четыре процесса проверили 60 баз, по 20 пустых, v1 и v2. Все 240 новых и 40 исходных записей сохранены. Схема и индексы совпали с эталоном, integrity_check вернул ok во всех случаях. Параллельная работа с одной очередью заданий не проверялась |
+| `python -m venv`, `python -m pip install --no-cache-dir --require-hashes -r requirements.lock`, `python -m pip check`, `python -I docs/evidence/s214/bytecode.py` | В отдельной среде заново установлены 8 зависимостей. Успешны повтор истории, запуск без FFmpeg и проверка скомпилированных модулей. В каталоге 91 модуль BatchConv в .pyc без исходных .py. Получены и сверены 66 ресурсов, включая 57 текстов лицензий и оба адреса блокнота. Это проверка на ПК |
+| `bash scripts/test_transfers.sh`, `python -m scripts.no_media_check`, `python -m scripts.pressure_check` | Прошли проверки передачи и ссылок на JVM, PNG → JPEG без FFmpeg, нехватки памяти, ENOSPC и сохранности исходника |
+| `python -m scripts.ui_check`, ui_transitions, ui_addendum, ui_fps | Chromium на Linux. Проверены RU/EN, темы, ширина 320 px, навигация, пауза, отмена, ZIP, история, настройки и точные FPS. Мост Android имитируется |
+| Автономный блокнот и S3 | Три ячейки v2 выполнены локально в изоляции с имитацией выбора файлов. Оригинал принят, переименованная копия отклонена, соединений Python нет. В отдельном каталоге с batchconv_server из d437540 прошли `python -m batchconv_server` и 6 тестов `python -m unittest -v batchconv_server.checks`. Использовался локальный HTTPS, сервер остановлен |
+| `bandit -r batchconv main.py colab -ll` и `python -m scripts.check_audit --run` | У Bandit 0 высоких, 0 средних, 25 низких замечаний. Аудит завершился с кодом 1. Из 8 зависимостей одна уязвима, Pillow 13.0.0 CVE-2026-137940. В отчёте нет исправленной версии. Исключений не добавляли |
+
+Результаты проверки геометрии, длительного кодирования и сетки FPS на 392936e приведены ниже отдельно. Повтор этих расширенных прогонов на efd0827, GitHub Actions, сборка и аудит APK, физический Android и настоящий Google Colab в этот этап не входили. S2.1.4 подтверждён на Linux в границах [плана](docs/S2_1.md). Статус стабильного релиза не присвоен.
+
+## S2.1.4 · итог проверки на Linux · 01.01.2027
+
+Ветка feature/s2-1-structure. Проверен [код efd0827](https://github.com/tpebopfx/BatchConv-App/commit/efd0827e1009deb5d22f94d838fe723d7e1f6996). После 67e9644 разделены batchconv/api/, storage/{database,schema,imports}.py, обновлены jobs/manager.py, services/jobs.py, совместимые импорты, tests/contracts/, tests/test_database.py и tests/test_tz3.py. Устранены KI-33…35. Версия БД, пути, 24 правила Flask, интерфейс и заданные форматы сохранены. В итоговом коммите добавлены отчёт и сценарии проверки в docs/evidence/s214, обновлены план и заметки.
+
+Из чистого архива запущены 384 теста pytest. Все прошли без пропусков. Успешны также проверки в Chromium, на JVM, без FFmpeg и при нехватке ресурсов. Сравнение с базой S2, совместное чтение с 67e9644, нагрузка SQLite, автономные ячейки и отдельная проверка S3 с d437540 прошли. Аудит requirements.lock заблокирован KI-01. GitHub Actions и APK для этого кода, физический Android и Google Colab не проверены.
+
 ## S2.1.4 · приватные копии · 01.01.2027
 
 После 20daa5a реестр импортов и удержание на время запроса перенесены в storage/imports.py. Сохранены прежние имена в imports.py. Обновлены storage/__init__.py, jobs/manager.py, services/jobs.py, архитектурные заметки, план S2.1 и tests/contracts/{test_storage,test_packaging,test_api_contract}.py. Воспроизведён и исправлен KI-35.
