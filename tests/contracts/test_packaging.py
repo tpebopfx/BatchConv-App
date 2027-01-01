@@ -30,7 +30,19 @@ def test_standalone_media_sources_are_current():
         "batchconv/tools/converter/audio/formats.py",
         "batchconv/tools/converter/video/__init__.py",
         "batchconv/tools/converter/video/formats.py",
+        "batchconv/tools/encoder/analysis/__init__.py",
+        "batchconv/tools/encoder/analysis/comparison.py",
+        "batchconv/tools/encoder/analysis/geometry.py",
+        "batchconv/tools/encoder/analysis/source.py",
+        "batchconv/tools/encoder/execution/__init__.py",
+        "batchconv/tools/encoder/execution/two_pass.py",
         "batchconv/tools/encoder/plan.py",
+        "batchconv/tools/encoder/planning/__init__.py",
+        "batchconv/tools/encoder/planning/bitrate.py",
+        "batchconv/tools/encoder/planning/builder.py",
+        "batchconv/tools/encoder/planning/matroska.py",
+        "batchconv/tools/encoder/planning/quality.py",
+        "batchconv/tools/encoder/planning/target_size.py",
     } <= sources.keys()
     for name, source in sources.items():
         assert not name.startswith(

@@ -1,0 +1,18 @@
+{
+  "encoder": {
+    "cases": 768,
+    "counts": {
+      "accepted": 262,
+      "audio_encoder_unavailable": 84,
+      "duration_unknown_target_size_unavailable": 8,
+      "h264_encoder_unavailable": 84,
+      "hdr_requires_explicit_policy": 18,
+      "invalid_encoder_job_type": 128,
+      "lossless_profile_unavailable": 112,
+      "muxer_unavailable": 64,
+      "target_size_impossible_audio_budget": 8
+    },
+    "digest": "810a5b18a3907d7e52e27626d28bce091d67715b77607b33e2f2eda57b6b9d72"
+  },
+  "inventories": "69b2ba0c5502feeea6f6023ae09fc576c93920cb83fe6f11f23c92e290b37c2b"
+}

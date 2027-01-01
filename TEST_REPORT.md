@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.2 · структура энкодера · 01.01.2027
+
+Предыдущий коммит be123db. В batchconv/tools/encoder выделены analysis, planning и execution. Обновлены batchconv/encoder.py, scripts/generate.py, блокнот Colab, tests/contracts/test_{encoder_structure,packaging}.py, docs/evidence/s21 и архитектурные документы.
+
+Linux. Прошли ruff check ., python scripts/generate.py, python -m pytest -q tests/contracts tests/test_encoder.py tests/test_fps.py tests/test_unusual_dimensions.py tests/test_colab_worker.py tests/test_media_verification.py (138) и 6 новых проверок test_encoder_structure.py отдельно. Автономные ячейки без сети проверены повторно. Отпечатки 512 конфигураций, 768 сценариев энкодера и 22 контрольных планов совпали с 1d51015 по [инструкции](docs/S2_1.md).
+
 ## S2.1.2 · семейства конвертера · 01.01.2027
 
 Исходный коммит d194106. В tools/converter появились пакеты audio и video, правила выбора выходов ffmpeg_profiles.py и собственные входы image/formats.py. Общее описание вынесено в media/profile.py с прежними импортами через formats.py. Обновлены scripts/generate.py, блокнот, тесты упаковки и границ профилей.
