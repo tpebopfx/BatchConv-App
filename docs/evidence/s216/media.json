@@ -1,0 +1,1938 @@
+{
+  "load_commit": "e156e6a40bc0fdaf7a6601269d41e69e95ce3628",
+  "archive_sha256": "01275711604993699822a5fdb94eacced2196eb79294edd8820b959a54832d44",
+  "prior_records_commit": "5fd8796fe2dd95f1959e67c464fe43b9acc6a8f0",
+  "geometry_sweep": {
+    "sizes": 33825,
+    "combinations": 236775,
+    "infeasible": 334,
+    "max_dar_error_percent_over_201": 0.5
+  },
+  "outcomes": {
+    "encoded": 61,
+    "rejected_preset": 2,
+    "rejected_input": 2,
+    "preserved": 2
+  },
+  "geometry": [
+    {
+      "input": [
+        1306,
+        734
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1306,
+        734
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        1306,
+        734
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        720
+      ],
+      "dar_error_percent": 0.08508
+    },
+    {
+      "input": [
+        1280,
+        734
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1256,
+        720
+      ],
+      "dar_error_percent": 0.03299
+    },
+    {
+      "input": [
+        1366,
+        734
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        688
+      ],
+      "dar_error_percent": 0.03064
+    },
+    {
+      "input": [
+        1365,
+        734
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1364,
+        734
+      ],
+      "dar_error_percent": 0.07326
+    },
+    {
+      "input": [
+        734,
+        1306
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        720,
+        1280
+      ],
+      "dar_error_percent": 0.08515
+    },
+    {
+      "input": [
+        734,
+        734
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        720,
+        720
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        734,
+        413
+      ],
+      "preset": "360p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        640,
+        360
+      ],
+      "dar_error_percent": 0.03028
+    },
+    {
+      "input": [
+        1279,
+        719
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1278,
+        718
+      ],
+      "dar_error_percent": 0.06098
+    },
+    {
+      "input": [
+        1281,
+        721
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        720
+      ],
+      "dar_error_percent": 0.06072
+    },
+    {
+      "input": [
+        1280,
+        719
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1278,
+        718
+      ],
+      "dar_error_percent": 0.01719
+    },
+    {
+      "input": [
+        1279,
+        720
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1278,
+        720
+      ],
+      "dar_error_percent": 0.07819
+    },
+    {
+      "input": [
+        735,
+        1299
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        734,
+        1298
+      ],
+      "dar_error_percent": 0.05912
+    },
+    {
+      "input": [
+        1367,
+        767
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1366,
+        766
+      ],
+      "dar_error_percent": 0.0573
+    },
+    {
+      "input": [
+        1366,
+        768
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        720
+      ],
+      "dar_error_percent": 0.0488
+    },
+    {
+      "input": [
+        853,
+        479
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        852,
+        478
+      ],
+      "dar_error_percent": 0.09173
+    },
+    {
+      "input": [
+        855,
+        481
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        854,
+        480
+      ],
+      "dar_error_percent": 0.09113
+    },
+    {
+      "input": [
+        854,
+        482
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        850,
+        480
+      ],
+      "dar_error_percent": 0.05367
+    },
+    {
+      "input": [
+        641,
+        361
+      ],
+      "preset": "360p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        640,
+        360
+      ],
+      "dar_error_percent": 0.12134
+    },
+    {
+      "input": [
+        639,
+        359
+      ],
+      "preset": "360p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        638,
+        358
+      ],
+      "dar_error_percent": 0.1224
+    },
+    {
+      "input": [
+        1919,
+        1079
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1918,
+        1078
+      ],
+      "dar_error_percent": 0.04061
+    },
+    {
+      "input": [
+        1921,
+        1081
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1920,
+        1080
+      ],
+      "dar_error_percent": 0.04049
+    },
+    {
+      "input": [
+        1920,
+        1081
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1918,
+        1080
+      ],
+      "dar_error_percent": 0.01167
+    },
+    {
+      "input": [
+        1081,
+        1919
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        720,
+        1278
+      ],
+      "dar_error_percent": 0.01173
+    },
+    {
+      "input": [
+        1001,
+        1001
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1000,
+        1000
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        1081,
+        1081
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1080,
+        1080
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        1025,
+        1023
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        722,
+        720
+      ],
+      "dar_error_percent": 0.08211
+    },
+    {
+      "input": [
+        997,
+        613
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        780,
+        480
+      ],
+      "dar_error_percent": 0.08776
+    },
+    {
+      "input": [
+        1441,
+        1081
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1440,
+        1080
+      ],
+      "dar_error_percent": 0.02313
+    },
+    {
+      "input": [
+        1481,
+        319
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        276
+      ],
+      "dar_error_percent": 0.10667
+    },
+    {
+      "input": [
+        319,
+        1481
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        276,
+        1280
+      ],
+      "dar_error_percent": 0.10678
+    },
+    {
+      "input": [
+        710,
+        181
+      ],
+      "preset": "360p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        636,
+        162
+      ],
+      "dar_error_percent": 0.08346
+    },
+    {
+      "input": [
+        2561,
+        1439
+      ],
+      "preset": "1440p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        2560,
+        1438
+      ],
+      "dar_error_percent": 0.03047
+    },
+    {
+      "input": [
+        3841,
+        2161
+      ],
+      "preset": "2160p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        3840,
+        2160
+      ],
+      "dar_error_percent": 0.02025
+    },
+    {
+      "input": [
+        1919,
+        799
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        532
+      ],
+      "dar_error_percent": 0.17749
+    },
+    {
+      "input": [
+        3440,
+        1440
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1920,
+        804
+      ],
+      "dar_error_percent": 0.03471
+    },
+    {
+      "input": [
+        2560,
+        1080
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1920,
+        810
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        2400,
+        1080
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        576
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        1080,
+        2340
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        886,
+        1920
+      ],
+      "dar_error_percent": 0.01736
+    },
+    {
+      "input": [
+        1440,
+        3120
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        590,
+        1280
+      ],
+      "dar_error_percent": 0.13021
+    },
+    {
+      "input": [
+        4096,
+        256
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1920,
+        120
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        256,
+        4096
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        120,
+        1920
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        7680,
+        320
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1248,
+        52
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        128,
+        7680
+      ],
+      "preset": "360p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        10,
+        600
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        4096,
+        2
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        4096,
+        2
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        4096,
+        2
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "rejected_preset"
+    },
+    {
+      "input": [
+        2,
+        4096
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "rejected_preset"
+    },
+    {
+      "input": [
+        1920,
+        3
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        2
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        5,
+        3196
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        2,
+        1278
+      ],
+      "dar_error_percent": 0.0313
+    },
+    {
+      "input": [
+        3196,
+        5
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1278,
+        2
+      ],
+      "dar_error_percent": 0.03129
+    },
+    {
+      "input": [
+        2,
+        2
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        2,
+        2
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        3,
+        3
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        2,
+        2
+      ],
+      "dar_error_percent": 0.0
+    },
+    {
+      "input": [
+        17,
+        13
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        16,
+        12
+      ],
+      "dar_error_percent": 1.96078
+    },
+    {
+      "input": [
+        15,
+        16
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        14,
+        14
+      ],
+      "dar_error_percent": 6.66667
+    },
+    {
+      "input": [
+        16,
+        17
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        16,
+        16
+      ],
+      "dar_error_percent": 6.25
+    },
+    {
+      "input": [
+        1,
+        734
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "rejected_input"
+    },
+    {
+      "input": [
+        734,
+        1
+      ],
+      "preset": "1080p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "rejected_input"
+    },
+    {
+      "input": [
+        1367,
+        767
+      ],
+      "preset": "720p",
+      "mode": "encoder_compress_target",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        718
+      ],
+      "dar_error_percent": 0.02588
+    },
+    {
+      "input": [
+        1305,
+        735
+      ],
+      "preset": "source",
+      "mode": "encoder_compress_quality",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "encoded",
+      "output": [
+        1304,
+        734
+      ],
+      "dar_error_percent": 0.05951
+    },
+    {
+      "input": [
+        1305,
+        735
+      ],
+      "preset": "source",
+      "mode": "encoder_lossless",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "preserved",
+      "output": [
+        1305,
+        735
+      ]
+    },
+    {
+      "input": [
+        1305,
+        735
+      ],
+      "preset": "source",
+      "mode": "encoder_remux",
+      "sar": "1/1",
+      "rotation": 0,
+      "container": "mkv",
+      "outcome": "preserved",
+      "output": [
+        1305,
+        735
+      ]
+    },
+    {
+      "input": [
+        1307,
+        735
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": -90,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        720,
+        1280
+      ],
+      "dar_error_percent": 0.02551
+    },
+    {
+      "input": [
+        1307,
+        735
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 90,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        734,
+        1306
+      ],
+      "dar_error_percent": 0.05959
+    },
+    {
+      "input": [
+        1365,
+        733
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "1/1",
+      "rotation": 180,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        854,
+        458
+      ],
+      "dar_error_percent": 0.12988
+    },
+    {
+      "input": [
+        721,
+        577
+      ],
+      "preset": "source",
+      "mode": "encoder_compatibility",
+      "sar": "16/15",
+      "rotation": 0,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        720,
+        540
+      ],
+      "dar_error_percent": 0.03467
+    },
+    {
+      "input": [
+        1441,
+        1081
+      ],
+      "preset": "480p",
+      "mode": "encoder_compatibility",
+      "sar": "4/3",
+      "rotation": 90,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        480,
+        854
+      ],
+      "dar_error_percent": 0.10117
+    },
+    {
+      "input": [
+        1921,
+        809
+      ],
+      "preset": "720p",
+      "mode": "encoder_compatibility",
+      "sar": "8/9",
+      "rotation": 0,
+      "container": "mp4",
+      "outcome": "encoded",
+      "output": [
+        1280,
+        606
+      ],
+      "dar_error_percent": 0.07164
+    }
+  ],
+  "frame_rates": [
+    {
+      "source": "2877/100",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "video_mp4_mpeg4_aac",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "video_webm_vp9_opus",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 488.70351060132083
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_lossless",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 488.70351060132083
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_remux",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 488.70351060132083
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compress_quality",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compress_target",
+      "fps": "source",
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "2877/100",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": 24,
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "24/1",
+      "frames_in": 58,
+      "frames_out": 48
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": 25,
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "25/1",
+      "frames_in": 58,
+      "frames_out": 50
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": 30,
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "30/1",
+      "frames_in": 58,
+      "frames_out": 60
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": 50,
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "50/1",
+      "frames_in": 58,
+      "frames_out": 101
+    },
+    {
+      "source": "2877/100",
+      "profile": "encoder_compatibility",
+      "fps": 60,
+      "avg_in": "2877/100",
+      "nominal_in": "2877/100",
+      "avg_out": "60/1",
+      "frames_in": 58,
+      "frames_out": 121
+    },
+    {
+      "source": "125/8",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "125/8",
+      "nominal_in": "125/8",
+      "avg_out": "125/8",
+      "frames_in": 32,
+      "frames_out": 32,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "125/8",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "125/8",
+      "nominal_in": "125/8",
+      "avg_out": "125/8",
+      "frames_in": 32,
+      "frames_out": 32,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "1/2",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "1/2",
+      "nominal_in": "1/2",
+      "avg_out": "1/2",
+      "frames_in": 4,
+      "frames_out": 4,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "1/2",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "1/2",
+      "nominal_in": "1/2",
+      "avg_out": "1/2",
+      "frames_in": 4,
+      "frames_out": 4,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "1001/100",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "1001/100",
+      "nominal_in": "1001/100",
+      "avg_out": "1001/100",
+      "frames_in": 21,
+      "frames_out": 21,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "1001/100",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "1001/100",
+      "nominal_in": "1001/100",
+      "avg_out": "1001/100",
+      "frames_in": 21,
+      "frames_out": 21,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "23999/1000",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "23999/1000",
+      "nominal_in": "23999/1000",
+      "avg_out": "23999/1000",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "23999/1000",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "23999/1000",
+      "nominal_in": "23999/1000",
+      "avg_out": "23999/1000",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "24000/1001",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "24000/1001",
+      "nominal_in": "24000/1001",
+      "avg_out": "24000/1001",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "24000/1001",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "24000/1001",
+      "nominal_in": "24000/1001",
+      "avg_out": "24000/1001",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "25001/1000",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "25001/1000",
+      "nominal_in": "25001/1000",
+      "avg_out": "25001/1000",
+      "frames_in": 51,
+      "frames_out": 51,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "25001/1000",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "25001/1000",
+      "nominal_in": "25001/1000",
+      "avg_out": "25001/1000",
+      "frames_in": 51,
+      "frames_out": 51,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "277777/10000",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "277777/10000",
+      "nominal_in": "277777/10000",
+      "avg_out": "277777/10000",
+      "frames_in": 56,
+      "frames_out": 56,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "277777/10000",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "277777/10000",
+      "nominal_in": "277777/10000",
+      "avg_out": "277777/10000",
+      "frames_in": 56,
+      "frames_out": 56,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877123/100000",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "2877123/100000",
+      "nominal_in": "2877123/100000",
+      "avg_out": "2877123/100000",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877123/100000",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "2877123/100000",
+      "nominal_in": "2877123/100000",
+      "avg_out": "2877123/100000",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877123/100000",
+      "profile": "video_mp4_mpeg4_aac",
+      "fps": "source",
+      "avg_in": "2877123/100000",
+      "nominal_in": "2877123/100000",
+      "avg_out": "2877123/100000",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "2877123/100000",
+      "profile": "video_webm_vp9_opus",
+      "fps": "source",
+      "avg_in": "2877123/100000",
+      "nominal_in": "2877123/100000",
+      "avg_out": "16601/577",
+      "frames_in": 58,
+      "frames_out": 58,
+      "max_pts_error_us": 493.0036011668601
+    },
+    {
+      "source": "30000/1001",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "30000/1001",
+      "nominal_in": "30000/1001",
+      "avg_out": "30000/1001",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "30000/1001",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "30000/1001",
+      "nominal_in": "30000/1001",
+      "avg_out": "30000/1001",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "30000/1001",
+      "profile": "video_mp4_mpeg4_aac",
+      "fps": "source",
+      "avg_in": "30000/1001",
+      "nominal_in": "30000/1001",
+      "avg_out": "30000/1001",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "30000/1001",
+      "profile": "video_webm_vp9_opus",
+      "fps": "source",
+      "avg_in": "30000/1001",
+      "nominal_in": "30000/1001",
+      "avg_out": "30000/1001",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 500.0
+    },
+    {
+      "source": "30/1",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "30/1",
+      "nominal_in": "30/1",
+      "avg_out": "30/1",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "30/1",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "30/1",
+      "nominal_in": "30/1",
+      "avg_out": "30/1",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "314159/10000",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "314159/10000",
+      "nominal_in": "314159/10000",
+      "avg_out": "314159/10000",
+      "frames_in": 63,
+      "frames_out": 63,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "314159/10000",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "314159/10000",
+      "nominal_in": "314159/10000",
+      "avg_out": "314159/10000",
+      "frames_in": 63,
+      "frames_out": 63,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "48000/1001",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "48000/1001",
+      "nominal_in": "48000/1001",
+      "avg_out": "48000/1001",
+      "frames_in": 96,
+      "frames_out": 96,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "48000/1001",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "48000/1001",
+      "nominal_in": "48000/1001",
+      "avg_out": "48000/1001",
+      "frames_in": 96,
+      "frames_out": 96,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "60000/1001",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "60000/1001",
+      "nominal_in": "60000/1001",
+      "avg_out": "60000/1001",
+      "frames_in": 120,
+      "frames_out": 120,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "60000/1001",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "60000/1001",
+      "nominal_in": "60000/1001",
+      "avg_out": "60000/1001",
+      "frames_in": 120,
+      "frames_out": 120,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "120000/1001",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "120000/1001",
+      "nominal_in": "120000/1001",
+      "avg_out": "120000/1001",
+      "frames_in": 240,
+      "frames_out": 240,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "120000/1001",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "120000/1001",
+      "nominal_in": "120000/1001",
+      "avg_out": "120000/1001",
+      "frames_in": 240,
+      "frames_out": 240,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "120000/1001",
+      "profile": "video_mp4_mpeg4_aac",
+      "fps": "source",
+      "avg_in": "120000/1001",
+      "nominal_in": "120000/1001",
+      "avg_out": "120000/1001",
+      "frames_in": 240,
+      "frames_out": 240,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "120000/1001",
+      "profile": "video_webm_vp9_opus",
+      "fps": "source",
+      "avg_in": "120000/1001",
+      "nominal_in": "120000/1001",
+      "avg_out": "29011/242",
+      "frames_in": 240,
+      "frames_out": 240,
+      "max_pts_error_us": 500.0
+    },
+    {
+      "source": "144/1",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "144/1",
+      "nominal_in": "144/1",
+      "avg_out": "144/1",
+      "frames_in": 288,
+      "frames_out": 288,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "144/1",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "144/1",
+      "nominal_in": "144/1",
+      "avg_out": "144/1",
+      "frames_in": 288,
+      "frames_out": 288,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "vfr",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "1440000/59059",
+      "nominal_in": "30000/1001",
+      "avg_out": "1440000/59059",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "vfr",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "1440000/59059",
+      "nominal_in": "30000/1001",
+      "avg_out": "1440000/59059",
+      "frames_in": 48,
+      "frames_out": 48,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "jitter",
+      "profile": "video_mp4_h264_aac",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "2700000/94501",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "jitter",
+      "profile": "encoder_compatibility",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "2700000/94501",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "jitter",
+      "profile": "video_mp4_mpeg4_aac",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "3600000/126001",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "jitter",
+      "profile": "video_webm_vp9_opus",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "343/12",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 500.0
+    },
+    {
+      "source": "jitter",
+      "profile": "encoder_lossless",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "343/12",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 500.0
+    },
+    {
+      "source": "jitter",
+      "profile": "encoder_remux",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "28939/996",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 500.0
+    },
+    {
+      "source": "jitter",
+      "profile": "encoder_compress_quality",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "2700000/94501",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    },
+    {
+      "source": "jitter",
+      "profile": "encoder_compress_target",
+      "fps": "source",
+      "avg_in": "1800000/61951",
+      "nominal_in": "343/12",
+      "avg_out": "2700000/94501",
+      "frames_in": 60,
+      "frames_out": 60,
+      "max_pts_error_us": 0.0
+    }
+  ],
+  "max_source_pts_drift_us": 500.0,
+  "stress": [
+    {
+      "case": "long",
+      "dimensions": [
+        320,
+        180
+      ],
+      "elapsed_seconds": 85.11,
+      "frames": 17280,
+      "input_bytes": 26286002,
+      "max_pts_difference_us": 0,
+      "media_seconds": 1800,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 38726620,
+      "sampled_child_peak_kib": 79632,
+      "stream_duration_difference_s": 0.083333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "fullhd",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "elapsed_seconds": 65.05,
+      "frames": 1350,
+      "input_bytes": 14414446,
+      "max_pts_difference_us": 0,
+      "media_seconds": 45,
+      "observed_phases": [
+        "completed",
+        "encoding_pass1",
+        "encoding_pass2",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 11014741,
+      "sampled_child_peak_kib": 291492,
+      "stream_duration_difference_s": 0.013,
+      "target_bytes": 12000000,
+      "target_deviation_percent": -8.21
+    },
+    {
+      "case": "uhd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "elapsed_seconds": 10.95,
+      "frames": 144,
+      "input_bytes": 6539796,
+      "max_pts_difference_us": 0,
+      "media_seconds": 6,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 2360218,
+      "sampled_child_peak_kib": 666536,
+      "stream_duration_difference_s": 0.016,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    },
+    {
+      "case": "portrait",
+      "dimensions": [
+        480,
+        854
+      ],
+      "elapsed_seconds": 6.43,
+      "frames": 288,
+      "input_bytes": 4128328,
+      "max_pts_difference_us": 0,
+      "media_seconds": 12,
+      "observed_phases": [
+        "completed",
+        "encoding",
+        "queued",
+        "verifying"
+      ],
+      "output_bytes": 1241368,
+      "sampled_child_peak_kib": 205536,
+      "stream_duration_difference_s": 0.043333,
+      "target_bytes": null,
+      "target_deviation_percent": null
+    }
+  ],
+  "target_noise": [
+    {
+      "actual_bytes": 20731563,
+      "audio": false,
+      "duration_s": 8,
+      "fps": 25,
+      "input_bytes": 120015270,
+      "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+      "outside_tolerance": true,
+      "preset": "fastest",
+      "resolution": "800x500",
+      "scenario": "QA-085",
+      "target_bytes": 25000000,
+      "target_deviation_percent": -17.07
+    },
+    {
+      "actual_bytes": 21494725,
+      "audio": false,
+      "duration_s": 8,
+      "fps": 25,
+      "input_bytes": 120015270,
+      "input_sha256": "afbb9bda87b002d655a4fdebc9b43c58a3e0e27ce5b449747dbb816c305cede6",
+      "outside_tolerance": true,
+      "preset": "balanced",
+      "resolution": "800x500",
+      "scenario": "QA-085",
+      "target_bytes": 25000000,
+      "target_deviation_percent": -14.02
+    }
+  ],
+  "target_motion": [
+    {
+      "scenario": "QA-085",
+      "preset": "fastest",
+      "input_bytes": 119760199,
+      "input_sha256": "4bb06da80428a84f03f3bba479580dba2cff0f6db99791655ac99d1103466a70",
+      "resolution": "1280x720",
+      "fps": 25,
+      "duration_s": 120,
+      "audio": true,
+      "target_bytes": 25000000,
+      "actual_bytes": 24347939,
+      "target_deviation_percent": -2.61,
+      "outside_tolerance": false
+    },
+    {
+      "scenario": "QA-085",
+      "preset": "balanced",
+      "input_bytes": 119760199,
+      "input_sha256": "4bb06da80428a84f03f3bba479580dba2cff0f6db99791655ac99d1103466a70",
+      "resolution": "1280x720",
+      "fps": 25,
+      "duration_s": 120,
+      "audio": true,
+      "target_bytes": 25000000,
+      "actual_bytes": 24341577,
+      "target_deviation_percent": -2.63,
+      "outside_tolerance": false
+    }
+  ]
+}
