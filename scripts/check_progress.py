@@ -78,9 +78,10 @@ def validate(root=ROOT, apk=None):
     tasks = {f"{name}-{i:02}" for name, n in GROUPS.items() for i in range(1, n + 1)}
     require(set(cases) == expected, "Missing acceptance scenario")
     plans = {f"PLAN-{i:02}" for i in range(1, 7)}
-    require(set(tracker) == expected | tasks | plans, "Unexpected tracker identifiers")
+    notification = {f"NTF-{i:02}" for i in range(1, 5)}
+    require(set(tracker) == expected | tasks | plans | notification, "Unexpected tracker identifiers")
     count = 0
-    for k in tasks | plans:
+    for k in tasks | plans | notification:
         row = tracker[k]
         require(
             len(row) == (5 if k in tasks else 3) and row[0] in {"P0", "P1", "P2"} and row[1] in ALLOWED, k

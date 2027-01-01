@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## NTF · границы дополнения №5 · 01.01.2027
+
+Для отдельной функции создана feature/android-job-notification от 34be19c. Обновлены docs/TECHNICAL_SPEC.md и REQUIREMENTS_TRACKER.md. Структурирование S2.1.5 остаётся в родительской ветке.
+
+Первый запуск check_progress.py остановился на новых идентификаторах. В проверку добавлены ровно четыре NTF с прежними правилами статусов, приоритетов и блокировок. Исходные проверки Linux. Прошли 41 тест API и ресурсов, ruff, 40 сравнений снимков и четыре сценария Chromium. Идёт полная регрессия 34be19c и проверка сборки из локальной среды.
+
 ## S2.1.5 · модули интерфейса · 01.01.2027
 
 Проверенная база 5e3c92d, 379 файлов, SHA-256 ZIP 8e59ecd7d8b8247b496ebd055eaad808635658817bd8c845eddfce0257fd86b5. Разделены ui/app.js и style.css, добавлены ui/js и ui/styles. Обновлены index.html, messages.json, scripts/ui_*, quality.sh, проверка состава APK, tests/test_frontend_security.py и tests/contracts/test_ui_assets.py.
