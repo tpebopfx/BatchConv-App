@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## Итог NTF-01 · KI-36 исправлена, выпуск заблокирован KI-01 · 01.01.2027
+
+Проверенный SHA ветки feature/android-job-notification — ebe4b85d51f22761978276f2ab886c89e01bb2ae. [GitHub Actions №24](https://github.com/tpebopfx/BatchConv-App/actions/runs/53207293592) завершён с результатом failure. Сверены ветка, head_sha и контрольные суммы отчётов. После этого SHA изменялись только документы, проверки Gradle на стенде Robolectric и отчёты в docs/evidence/ntf. Приложение, сборка APK и workflow остались прежними.
+
+Все 417 тестов прошли как локально, так и в GitHub. GitHub собрал и проверил ARM64 debug APK. Оба аудита заблокированы единственной находкой — CVE-2026-137940 в Pillow 13.0.0. Шаг загрузки APK пропущен. [Сводка и методика](docs/evidence/ntf/ki36/README.md). NTF-01…03 сохраняют статус IMPLEMENTED. Физический Android и Google Colab не проверены. Подробности в [протоколе](TEST_REPORT.md).
+
+Не повторять сборку №24 без изменений. После выхода совместимой исправленной Pillow приоритет у 1.4.0 в feature/tz3. Для веток структуры и уведомлений повторить оба аудита и всю регрессию после обновления. Перед интеграцией заново сверить документы, см. ниже. Для NTF-04 нужен [сценарий на устройстве](docs/NOTIFICATION_QA.md), в том числе NTF-02e. Ветки не объединялись, релиза нет. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## KI-36 · проверка на Linux и стенде Android · 01.01.2027
 
 Проверен коммит ebe4b85d51f22761978276f2ab886c89e01bb2ae в feature/android-job-notification. Изменены материалы в [docs/evidence/ntf/ki36](docs/evidence/ntf/ki36/README.md), тестовый проект docs/evidence/ntf/robo и журналы. После исправления изменялся только стенд Robolectric и отчёты. ZIP проверяемого кода содержит 424 файла, SHA-256 71c2306c5b5912c82ae9f4292eb69c5c517240598f1de5dcfc8c5e4d95f980eb.

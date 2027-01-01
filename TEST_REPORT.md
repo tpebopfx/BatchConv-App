@@ -1,5 +1,26 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## GitHub Actions №24 · 01.01.2027
+
+[Запуск №24](https://github.com/tpebopfx/BatchConv-App/actions/runs/53207293592) с 22:10:30 до 22:32:14 UTC. Проверен `head_sha` ebe4b85d51f22761978276f2ab886c89e01bb2ae. Запуск через `gh workflow run build-android.yml -R tpebopfx/BatchConv-App --ref feature/android-job-notification`, получение результатов через `gh run view 53207293592 -R tpebopfx/BatchConv-App` и GitHub API.
+
+| Этап | Результат |
+| --- | --- |
+| minimal и `bash scripts/quality.sh` | [417 тестов](docs/evidence/ntf/ki36/actions-24.xml) прошли за 115,13 с. Имена совпали с локальным JUnit. Пропущенных нет. Успешны три группы JVM, четыре сценария Chromium и проверки нехватки памяти и места |
+| `bash scripts/prepare_android.sh`, `buildozer -v android debug` | На чистом runner собран диагностический arm64-v8a APK, versionCode 102410400, minSdk 24, targetSdk 36 |
+| `bash scripts/verify_android.sh debug` | Пройдены все пять этапов. Проверены подпись, выравнивание, манифест службы и шесть ожидаемых разрешений. [Инспекция](docs/evidence/ntf/ki36/inspection.json) подтвердила 92 модуля, 57 файлов лицензий и минимальное выравнивание PT_LOAD 16 КиБ у 135 ELF |
+| `python -m scripts.check_audit --run` и `bash scripts/audit_android.sh` | Оба завершились ошибкой по KI-01. Для 8 и 17 пакетов соответственно выявлена только CVE-2026-137940. Исправленная версия в отчётах отсутствует |
+| [Три архива отчётов](docs/evidence/ntf/ki36/actions-24.json) | Размеры, SHA-256 и CRC совпали. В [CycloneDX](docs/evidence/ntf/ki36/components-24.cdx.json) 153 компонента. Относительно №23 изменились SHA-256 libcrypto.so и libpython3.14.so. Между локальной упаковкой с готовыми библиотеками и №24 различаются 80 файлов ELF. KI-14 остаётся открытой |
+| Предупреждения | По сравнению с №23 те же группы и количества. 16 предупреждений Clang в LAME, 74 сообщения Kivy, одно упоминание устаревшего Java API. Сообщений об отрицательном сдвиге или устаревших возможностях Gradle в сборке APK нет |
+
+Загрузка APK пропущена. Локальная диагностическая сборка в архив исходников не включена. Данные для устройства остаются открытыми.
+
+## Итог NTF-01 · KI-36 исправлена, выпуск заблокирован KI-01 · 01.01.2027
+
+Проверенный SHA ветки feature/android-job-notification — ebe4b85d51f22761978276f2ab886c89e01bb2ae. [GitHub Actions №24](https://github.com/tpebopfx/BatchConv-App/actions/runs/53207293592) завершён с результатом failure. Сверены ветка, head_sha и контрольные суммы отчётов. После этого SHA изменялись только документы, проверки Gradle на стенде Robolectric и отчёты в docs/evidence/ntf. Приложение, сборка APK и workflow остались прежними.
+
+Все 417 тестов прошли как локально, так и в GitHub. GitHub собрал и проверил ARM64 debug APK. Оба аудита заблокированы единственной находкой — CVE-2026-137940 в Pillow 13.0.0. Шаг загрузки APK пропущен. [Сводка и методика](docs/evidence/ntf/ki36/README.md). NTF-01…03 сохраняют статус IMPLEMENTED. Физический Android и Google Colab не проверены.
+
 ## NTF-01 · локальный протокол KI-36 · 01.01.2027
 
 [Методика](docs/evidence/ntf/ki36/README.md) · [Результаты](docs/evidence/ntf/ki36/local.json) · [Проверка службы](docs/evidence/ntf/robo/README.md)
