@@ -1764,3 +1764,65 @@ def test_notification_controls_real_first_pass(action, client, video, monkeypatc
     assert not monitor.refresh()
     sink.hide.assert_called()
     sink.cancelSeries.assert_not_called()
+
+
+@pytest.fixture(scope="module")
+def progress_clip(tmp_path_factory):
+    # Allow FFmpeg to reach its 99.5% cap despite the final frame timestamp lag.
+    return ff(
+        tmp_path_factory.mktemp("progress") / "clip.mp4",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=size=128x72:r=60:d=16",
+        "-c:v",
+        "libx264",
+    )
+
+
+@pytest.mark.parametrize("module", ["converter", "encoder"])
+@pytest.mark.parametrize("outcome", ["completed", "cancelled", "failed"])
+def test_notification_during_verification(client, progress_clip, monkeypatch, module, outcome):
+    from unittest.mock import Mock
+
+    from batchconv.jobs import runner
+    from batchconv.services.notifications import NotificationMonitor
+
+    service = client.application.extensions["batchconv_service"]
+    sink = Mock()
+    sink.takeAction.return_value = None
+    monitor = NotificationMonitor(service, sink)
+    verify = runner.verify_media_output
+    notices = []
+
+    def observe(*args, **kwargs):
+        # Sample at the verification boundary, independent of the monitor's polling interval.
+        monitor.refresh()
+        notices.append(sink.present.call_args.args)
+        if outcome == "cancelled":
+            sink.takeAction.return_value = "cancel"
+            monitor.refresh()
+        elif outcome == "failed":
+            raise ValueError("output_verification_failed")
+        return verify(*args, **kwargs)
+
+    monkeypatch.setattr(runner, "verify_media_output", observe)
+    if module == "encoder":
+        reply = client.post("/api/encoder/jobs", json=select(client, progress_clip))
+    else:
+        with progress_clip.open("rb") as source:
+            reply = client.post(
+                "/api/jobs",
+                data={"file": (source, progress_clip.name), "profile_id": "video_mp4_h264_aac"},
+            )
+    jid = reply.json["job_id"]
+    result = finish(client, jid)
+    assert result["status"] == outcome
+    assert result["progress"] == (100 if outcome == "completed" else None)
+    assert len(notices) == 1
+    job, tool, status, percent, pause, resume, cancel = notices[0]
+    assert (job, tool, status) == (jid, module, "processing")
+    assert (pause, resume, cancel) == (False, False, True)
+    assert 0 <= percent < 100
+    assert not monitor.refresh()
+    sink.hide.assert_called()

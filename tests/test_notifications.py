@@ -22,7 +22,9 @@ def row(key, module="converter", **changes):
     return SimpleNamespace(**{**fields, **changes})
 
 
-@pytest.mark.parametrize("value, expected", [(None, -1), (0, 0), (0.378, 38), (1.0, 100)])
+@pytest.mark.parametrize(
+    "value, expected", [(None, -1), (0, 0), (0.378, 38), (0.995, 99), (0.99999, 99), (1.0, 100)]
+)
 def test_notification_only_contains_public_state(value, expected):
     assert presentation(row("a", progress=value)) == (
         "a",

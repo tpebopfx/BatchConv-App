@@ -12,7 +12,13 @@ logger = logging.getLogger(__name__)
 
 def presentation(job: JobSnapshot) -> tuple:
     """No file names, paths, credentials or error details cross the native boundary."""
-    percent = -1 if job.progress is None else round(job.progress * 100)
+    # FFmpeg can reach 99.5% before verification and publication of the result.
+    if job.progress is None:
+        percent = -1
+    elif job.progress == 1:
+        percent = 100
+    else:
+        percent = min(99, round(job.progress * 100))
     return (
         job.ref.job_id,
         job.module_id,
