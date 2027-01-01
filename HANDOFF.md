@@ -1,5 +1,13 @@
 # Передача работы
 
+## NTF-01…02 · источник состояния · 01.01.2027
+
+После 7ae3040 добавлен наблюдатель services/notifications.py, снимки текущей работы в jobs/manager.py и тесты в tests/test_notifications.py, tests/test_tz3.py. Событие после принятия будит наблюдатель без опроса пустой очереди. Способ управления тот же JobService.control, что и в HTTP API. Передаются только ID, модуль, статус, прогресс и допустимые команды.
+
+ruff check . и 14 проверок python -m pytest -q tests/test_notifications.py tests/test_tz3.py -k 'notification or batch_cancel or disabled_controls or monitor_idle or control_first_pass' прошли. В двух сценариях использован реальный процесс FFmpeg при подмене приёмника уведомлений. Из 34be19c собран локальный диагностический APK с готовыми нативными зависимостями, scripts/verify_android.sh debug прошёл для 91 модуля и 57 лицензий. Сборка пока без уведомления. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее подключить приёмник Android и разделить команды по заданию и текущему состоянию. Проверить разрешения, сценарии JVM и конвертер с частично отправленной серией. Сборку с уведомлениями и устройство ещё не проверяли. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## NTF · границы дополнения №5 · 01.01.2027
 
 Для отдельной функции создана feature/android-job-notification от 34be19c. Обновлены docs/TECHNICAL_SPEC.md и REQUIREMENTS_TRACKER.md. Структурирование S2.1.5 остаётся в родительской ветке.

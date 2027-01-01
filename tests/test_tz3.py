@@ -1704,3 +1704,54 @@ def test_native_analysis_holds_input_until_success_or_error(client, video, tmp_p
     assert seen == [video.name] and not source.parent.exists()
     assert key not in service.manager.imports.entries
     assert client.post("/api/encoder/analyze/import", json=payload).status_code == 404
+
+
+@pytest.mark.parametrize("action", ["resume", "cancel"])
+def test_notification_controls_real_first_pass(action, client, video, monkeypatch):
+    import os
+    import signal
+    from unittest.mock import Mock
+
+    from batchconv.jobs import runner
+    from batchconv.services.notifications import NotificationMonitor
+
+    service = client.application.extensions["batchconv_service"]
+    sink = Mock()
+    sink.takeAction.return_value = None
+    monitor = NotificationMonitor(service, sink)
+    real = runner.run_ffmpeg
+
+    def start(*args, **kwargs):
+        args = list(args)
+        if kwargs.get("progress_offset") == 0:
+            register = args[8]
+
+            def stopped(process):
+                os.kill(process.pid, signal.SIGSTOP)
+                register(process)
+
+            args[8] = stopped
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(runner, "run_ffmpeg", start)
+    payload = select(client, video)
+    payload.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
+    jid = client.post("/api/encoder/jobs", json=payload).json["job_id"]
+    assert service.manager.work_available.wait(2)
+    limit = time.monotonic() + 20
+    while not service.status(jid)["can_pause"] and time.monotonic() < limit:
+        time.sleep(0.03)
+    assert monitor.refresh()
+    args = sink.present.call_args.args
+    assert args[:3] == (jid, "encoder", "processing") and args[-3:] == (True, False, True)
+    sink.takeAction.return_value = "pause"
+    assert monitor.refresh()
+    assert sink.present.call_args.args[-3:] == (False, True, True)
+    assert client.get(f"/api/jobs/{jid}").json["status"] == "paused"
+    sink.takeAction.return_value = action
+    monitor.refresh()
+    sink.takeAction.assert_called_with(jid)
+    assert finish(client, jid)["status"] == ("completed" if action == "resume" else "cancelled")
+    assert not monitor.refresh()
+    sink.hide.assert_called()
+    sink.cancelSeries.assert_not_called()

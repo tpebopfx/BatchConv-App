@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from ..core.models import JobSnapshot
+from ..core.models import JobRef, JobSnapshot
 from ..formats import FormatProfile, FormatRegistry
 from ..settings import Settings
 from ..storage.archives import create_archive
@@ -48,6 +48,7 @@ class JobManager:
         self._runtime_profiles: dict[str, FormatProfile] = {}
         self._lock = threading.RLock()
         self._queue = PendingQueue(maxsize=settings.max_queue_size)
+        self.work_available = threading.Event()
         self._stop_event = threading.Event()
         self._logger = logging.getLogger("batchconv.jobs")
         self._worker = threading.Thread(target=self._worker_loop, name="batchconv-worker", daemon=True)
@@ -151,6 +152,7 @@ class JobManager:
             try:
                 self.database.upsert_job(job)
                 self._queue.put_nowait(job_id)
+                self.work_available.set()
             except queue.Full:
                 # Keep SAF imports intact so the UI can retry after the queue drains.
                 if shared:
@@ -592,6 +594,19 @@ class JobManager:
             if state and state["status"] == "completed":
                 return self._results.path_for(self._jobs[job_id]), state
             return None
+
+    def active_snapshots(self) -> list[JobSnapshot]:
+        """Current local worker first, then pending jobs. Never scan completed result files."""
+        with self._lock:
+            self.work_available.clear()
+            rows = []
+            for job in self._jobs.values():
+                if job["status"] in self.TERMINAL or job.get("provider", "local") != "local":
+                    continue
+                snapshot = self.snapshot(JobRef("local", job["job_id"]))
+                if snapshot is not None:
+                    rows.append(snapshot)
+            return sorted(rows, key=lambda row: row.status == "queued")
 
     def all_statuses(self) -> list[dict[str, Any]]:
         with self._lock:
