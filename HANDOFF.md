@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.5 · проверка интерфейса · 01.01.2027
+
+Полностью проверенный на Linux [код 34be19c](https://github.com/tpebopfx/BatchConv-App/commit/34be19ce77a3868754beed53c3647445346a8824) в feature/s2-1-structure. Модули ui/js, ui/styles, интеграция WebView, проверки сборки и Playwright описаны ниже. В этом шаге обновлены план, CHANGELOG, ROADMAP и docs/evidence/s215. Ветка уведомлений feature/android-job-notification создана отдельно от 34be19c.
+
+Пройдены 385 тестов pytest без пропусков, 4 сценария Chromium, JVM, низкие ресурсы и сборка локального отладочного APK с готовыми нативными библиотеками. Повторно проверены 40 видов интерфейса из извлечённых файлов. В обоих аудитах замечание KI-01. Телефон, Google Colab и Actions для этого SHA не проверялись. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее S2.1.6 в feature/s2-1-structure. Проверить границы модулей, нагрузку, блокнот, сравнение чистого ZIP с S2. Для уведомлений читать HANDOFF.md отдельной ветки. Проверить наличие исправленной Pillow до продолжения и при необходимости отдать приоритет релизной подготовке. Слияний нет. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.5 · модули интерфейса · 01.01.2027
 
 Проверенная база 5e3c92d, 379 файлов, SHA-256 ZIP 8e59ecd7d8b8247b496ebd055eaad808635658817bd8c845eddfce0257fd86b5. Разделены ui/app.js и style.css, добавлены ui/js и ui/styles. Обновлены index.html, messages.json, scripts/ui_*, quality.sh, проверка состава APK, tests/test_frontend_security.py и tests/contracts/test_ui_assets.py.

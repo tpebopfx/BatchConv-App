@@ -1,5 +1,28 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Проверка S2.1.5 · 01.01.2027
+
+[Сводка и результаты сравнения](docs/evidence/s215/report.json) · [JUnit](docs/evidence/s215/tests.xml) · [Сценарий снимков](docs/evidence/s215/compare_views.py)
+
+Из Git получен снимок `34be19ce77a3868754beed53c3647445346a8824`, SHA-256 ZIP `c945af9a8fd57c37c2a37500ad7e617da6b215944b8857d2bfce113b5f3b1e08`. Сверены все 409 файлов. В ZIP с протоколом добавлена документация, для него вычисляется своя сумма.
+
+| Проверка | Результат |
+| --- | --- |
+| `python -m pytest -q --junitxml=tests.xml --tb=short` | 385 прошли. Сбоев и пропусков нет. Проверены MIME, достижимость и отсутствие циклов в зависимостях 19 файлов JS и 11 CSS. Прошли ruff, pip check, compileall, Node, check_progress и check_matrix, повторная генерация и проверка хешей |
+| `python -m scripts.ui_check`, ui_transitions, ui_addendum, ui_fps | Chromium. Проверены очередь, пауза, смена языка, навигация, повтор запроса после потери ответа, настройки после смены порта, отказ записи, 46 разделов лицензий, дробные FPS, задержанные ответы и ограничение CSP. Мост имитировался |
+| `PYTHONPATH=. python docs/evidence/s215/compare_views.py` при CHROMIUM=/usr/bin/chromium | Общий сценарий запускался из корней распакованного 5e3c92d, текущего снимка и набора ресурсов и байткода из debug APK. Все 40 SHA-256 совпали. Пять экранов, RU/EN, обе темы, 320 и 768 px |
+| `PYTHONPATH=. python docs/evidence/providers_s0/measure.py`, check_media_plans.py | Совпали 21 маршрут, 26 ответов, 22 плана, SHA-256 JPEG и видео. Пройдены scripts/test_transfers.sh, scripts.no_media_check и scripts.pressure_check |
+| `buildozer -v android debug`, `bash scripts/verify_android.sh debug` | Успешно на Linux с копией готового нативного дистрибутива. ARM64, SDK 24…36, 91 модуль и 57 лицензий. SHA-256 APK `e2e49f64488d1dfd3aadf00393f87d09fbe115dea261682db9a1a2e59288bdef`. Из assets/private.tar извлечены известные файлы. Сверены 34 ресурса ui и запущен локальный сервер из .pyc в Chromium на Linux |
+| `bandit -r batchconv main.py colab -ll`, `python -m scripts.check_audit --run`, `python -m scripts.audit_android` | Средних и высоких замечаний Bandit нет. Проверены 8 зависимостей проекта и 17 поставляемых Python-дистрибутивов APK с тем же набором версий. Оба аудита блокирует CVE-2026-137940 в Pillow 13.0.0 |
+
+Это проверка кода приложения, локальной сборки и состава архива. На устройстве не проверялись WebView, SAF и разрешения. Сборка из чистой среды на GitHub и реальный Google Colab не запускались.
+
+## S2.1.5 · проверка интерфейса · 01.01.2027
+
+Полностью проверенный на Linux [код 34be19c](https://github.com/tpebopfx/BatchConv-App/commit/34be19ce77a3868754beed53c3647445346a8824) в feature/s2-1-structure. Модули ui/js, ui/styles, интеграция WebView, проверки сборки и Playwright описаны ниже. В этом шаге обновлены план, CHANGELOG, ROADMAP и docs/evidence/s215. Ветка уведомлений feature/android-job-notification создана отдельно от 34be19c.
+
+Пройдены 385 тестов pytest без пропусков, 4 сценария Chromium, JVM, низкие ресурсы и сборка локального отладочного APK с готовыми нативными библиотеками. Повторно проверены 40 видов интерфейса из извлечённых файлов. В обоих аудитах замечание KI-01. Телефон, Google Colab и Actions для этого SHA не проверялись.
+
 ## S2.1.5 · модули интерфейса · 01.01.2027
 
 Проверенная база 5e3c92d, 379 файлов, SHA-256 ZIP 8e59ecd7d8b8247b496ebd055eaad808635658817bd8c845eddfce0257fd86b5. Разделены ui/app.js и style.css, добавлены ui/js и ui/styles. Обновлены index.html, messages.json, scripts/ui_*, quality.sh, проверка состава APK, tests/test_frontend_security.py и tests/contracts/test_ui_assets.py.

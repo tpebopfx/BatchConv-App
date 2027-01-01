@@ -1,0 +1,132 @@
+{
+  "date": "2027-01-01",
+  "code": "34be19ce77a3868754beed53c3647445346a8824",
+  "base": "5e3c92d5cdbe8c955be6ecf36eac181cdcd617d5",
+  "archive_sha256": "c945af9a8fd57c37c2a37500ad7e617da6b215944b8857d2bfce113b5f3b1e08",
+  "files": 409,
+  "pytest": {
+    "passed": 385,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "js_files": 19,
+  "css_files": 11,
+  "media_plans": 22,
+  "responses": 26,
+  "routes": 21,
+  "image_sha256": "83a1bfda83112794f826893489a6a8d85e1e2b5d8e4a6b9548dd154180eb01ef",
+  "video_sha256": "6472a40b9cb04b9da6d4039ba431728f29b7b0c0c81985ba3a25263917f7c78a",
+  "desktop_checks": [
+    "PASS 34 tasks, 112 QA cases, 81 verified, 6 P2 items, documents and evidence",
+    "PASS: 120 v4 IDs, priorities, stages, issue references and summary",
+    "PASS JVM: import bounds, EOF, byte integrity, queue, cancellation, failed close",
+    "PASS JVM: exact project links, explicit gestures, no redirects or direct Colab",
+    "PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable",
+    "PASS child address-space limit",
+    "PASS kernel ENOSPC, FFmpeg failed write and unchanged source",
+    "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract",
+    "PASS QA-101 language, analysis, mode, settings, navigation",
+    "PASS QA-051 one POST, one job and one working directory",
+    "PASS QA-057 pass 1, same PID, paused time excluded from ETA",
+    "PASS QA-102 EN to RU while paused and after completion, no restart",
+    "PASS QA-058 cancelled paused process, retry enabled",
+    "PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results",
+    "PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow",
+    "PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering",
+    "PASS welcome persistence, drawer, exact links, 46 license cards, RU/EN, both themes, 320/768, size selection",
+    "PASS preference restored via simulated Android bridge on a different loopback port",
+    "PASS invalid saved settings and failed writes on desktop and simulated Android",
+    "PASS FPS queue, encoder, history, exact fractions, RU/EN, themes, reset, stale and failed probes"
+  ],
+  "chromium_screenshot_sha256": {
+    "320-en-dark-about": "c11c459f5d4ef1573c0ea6bb160cda8a15fa7981a8ca24009095eab37ec0a720",
+    "320-en-dark-converter": "227eb0073df32ec74be79f083519a99b7a1cc04f589b073a07a42e9fc60870c7",
+    "320-en-dark-encoder": "083647f993cd49a82cbb707a7cbdd8e313a70db369df8a8e5eada5aa8905b397",
+    "320-en-dark-history": "29cd6271b28fee5d287d89d07a753a6ee0faa7987babb4de308020341af9f5eb",
+    "320-en-dark-licenses": "4d2a3e9ad6e78ae80c1e71869064eb2cd31e48e4edb55dba2646feff42d0407d",
+    "320-en-light-about": "8bbbced3ec16ffc54ece08d4af721140233f3e4474cbf6dc5da8fa449c4ed10a",
+    "320-en-light-converter": "47d48ab816187be24d492ebc947759952daf0ccf251fafe4083b6107b0ad5909",
+    "320-en-light-encoder": "561702b5e13c729948f52b21652f355d737951eca5d24a010f2328ab0979b339",
+    "320-en-light-history": "c90773c4201b97b89e3783d3b5c3df9b7a85c05844fff4e835106aeaf0372020",
+    "320-en-light-licenses": "083e8cb65fe1c25dab0115564091b09392c1b79ca889a4e4184c523e9f5e1c02",
+    "320-ru-dark-about": "2982ece066ed58606ba329dfe7a175399cc1d45e485799465ba288c93f8716b7",
+    "320-ru-dark-converter": "bc59367b9e08d4b8555ea6c63cc5397087558df9f36503644446dda1d4db3a64",
+    "320-ru-dark-encoder": "7829832844f0f1280ecc06df915961cf0c6dde3e90e73a838be7a6baf3d2e37c",
+    "320-ru-dark-history": "509f950570d88df5f96ca3315f9ec77f043dadc0358f2c62239f2b1008c1c1be",
+    "320-ru-dark-licenses": "893a392ad3a24fd7b6d73ebdd2e6136e6ad53feecf8f5e8a4b2e17702278e47b",
+    "320-ru-light-about": "abb1330642ea694af56b68462e332372b490670d26ac42347ce605a34d3ec1e5",
+    "320-ru-light-converter": "ecf77ffdea08d549d18d01ec81a37e621ac873a4e7d033d5b840aaa44813d125",
+    "320-ru-light-encoder": "ed1fae9f26d0536249cf7eb910aa9f0c333ca55f47b1456c48887b78a6cc8380",
+    "320-ru-light-history": "3eda2f434feec748a616b25c1814a26b50a250702af814a7f47a7cd03641b567",
+    "320-ru-light-licenses": "c81e7f83c00d1e47da605b44fca4f364abeb4e712654d8abd949a02f02708df7",
+    "768-en-dark-about": "c00ca15e7119fdcc8dfea2442ff6ca0154e18848dcd65b6aa98cb3d4aac6816a",
+    "768-en-dark-converter": "4bc6b1bf8565269ea28f97f8f6c5114499654aa72237cbfefe87bfc2e35fb045",
+    "768-en-dark-encoder": "d67da0c5d569a4aa42413afbbf05ff613b2931bc6af798beafddf2d3f448ec1a",
+    "768-en-dark-history": "19a97300b3c27b4d773b944e45151372c95ff1e5d4c86568f2be42aebd7705a0",
+    "768-en-dark-licenses": "1d937351c7eb7fe9813d33d615758bdfb70647737b0528d5b2a68bb1325f8147",
+    "768-en-light-about": "45247b3d5f2c47abef4386cb9997296ff7b8ece875cb0c6cc9dbb7a86f86d638",
+    "768-en-light-converter": "97f95f5721bd0576ebe29c1a47d2d81cd5364b151501abe3005aa7165a5e2e40",
+    "768-en-light-encoder": "eca604c084f9fc9f73a3072be6d202ff3c7eebf13784e074e6d2d9a45a7fb8c1",
+    "768-en-light-history": "cfcdc3eacf9b0d5f224696b5e612593b5a83f1a24654e0cb66616e468f7a5564",
+    "768-en-light-licenses": "c734b627c4b9d3caee88c3ceaf79b6e204c9fe7f70db06ec4928eceb591f3f4a",
+    "768-ru-dark-about": "ad2288848f6ad0c79aec46866cf42b035ebb21074d863c9c401c929f82b2b6f9",
+    "768-ru-dark-converter": "789e5939fd6896af30579195b519aa07c617426c705532d68feddae52b92a9c8",
+    "768-ru-dark-encoder": "0b443a01641860bb923cbb09bd0ab95aac5f6ce35836f7d4e9c702433474fade",
+    "768-ru-dark-history": "438a9d673871896c4590e4fa6e987417ef90dc4f13e1452f61883bd12ac5090c",
+    "768-ru-dark-licenses": "7ef71dd3669616683d97afdae641a651bb403f9950e4c00c6dcdb5665585ff47",
+    "768-ru-light-about": "a7281ded06cabeacee29c8a8d8b537fc7096370a17793fc782ba2297aae592e2",
+    "768-ru-light-converter": "13d1b7e67d3a6f343916c6ef0edfcc9e9d7039a61a56dc0dc7aeea4f282388fb",
+    "768-ru-light-encoder": "42093d2665a06dc83c1424ee324a5ffab0d4e5592d652dd5c943b9a7a78fd157",
+    "768-ru-light-history": "6b0470ff0038b5da90f8565a4e56c0a9229871f10e20abd613e78915f8cfd061",
+    "768-ru-light-licenses": "1867f3fb852dd111cdb7bacdca7503499437f84ebff746fd7b5e1940ca829088"
+  },
+  "apk": {
+    "type": "local ARM64 debug, reused native distribution",
+    "sha256": "e2e49f64488d1dfd3aadf00393f87d09fbe115dea261682db9a1a2e59288bdef",
+    "checks": [
+      "targetSdkVersion=36",
+      "versionCode=102410400 minSdk=24 allowBackup=false extractNativeLibs=true",
+      "Permissions: android.permission.INTERNET",
+      "Verified 91 BatchConv modules",
+      "Verified 57 license files and the offline index",
+      "APK verification passed."
+    ],
+    "extracted_resources": "Extracted UI and compiled Python modules served on Linux, 40/40 viewport hashes match 5e3c92d"
+  },
+  "bandit": {
+    "SEVERITY.HIGH": 0,
+    "SEVERITY.LOW": 25,
+    "SEVERITY.MEDIUM": 0,
+    "SEVERITY.UNDEFINED": 0
+  },
+  "audit_android": {
+    "packages": 17,
+    "status": "BLOCKED",
+    "findings": [
+      {
+        "package": "pillow",
+        "version": "13.0.0",
+        "id": "CVE-2026-137940",
+        "fix_versions": []
+      }
+    ]
+  },
+  "audit_requirements": {
+    "packages": 8,
+    "status": "BLOCKED",
+    "findings": [
+      {
+        "package": "pillow",
+        "version": "13.0.0",
+        "id": "CVE-2026-137940",
+        "fix_versions": []
+      }
+    ]
+  },
+  "not_tested": [
+    "GitHub Actions for this SHA",
+    "physical Android / WebView",
+    "Google-hosted Colab"
+  ]
+}
