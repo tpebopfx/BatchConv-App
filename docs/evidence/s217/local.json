@@ -1,0 +1,75 @@
+{
+  "snapshot": "4636cc138d6d0e33315d3c71b1790cc6f8917981",
+  "method": "local debug repack with existing p4a native distribution",
+  "application": {
+    "type": "application",
+    "name": "org.batchconv.batchconv",
+    "version": "1.4.0",
+    "hashes": [
+      {
+        "alg": "SHA-256",
+        "content": "d1674894dcfea8aeca371d9ae6fcf2bb485e2ceeb9f8fffc022ca02f67cfeef6"
+      }
+    ]
+  },
+  "signatures": [
+    "Verifies",
+    "Verified using v1 scheme (JAR signing): false",
+    "Verified using v2 scheme (APK Signature Scheme v2): true",
+    "Verified using v3 scheme (APK Signature Scheme v3): false",
+    "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+    "Verified using v4 scheme (APK Signature Scheme v4): false",
+    "Verified for SourceStamp: false",
+    "Number of signers: 1"
+  ],
+  "checks": [
+    "Verification successful",
+    "targetSdkVersion=36",
+    "versionCode=102410400 minSdk=24 allowBackup=false extractNativeLibs=true",
+    "Permissions: android.permission.INTERNET",
+    "Verified 91 BatchConv modules",
+    "Verified 57 license files and the offline index",
+    "APK verification passed."
+  ],
+  "native_count": 135,
+  "python_libraries": [
+    "android",
+    "blinker",
+    "certifi",
+    "chardet",
+    "charset-normalizer",
+    "click",
+    "filetype",
+    "flask",
+    "idna",
+    "itsdangerous",
+    "jinja2",
+    "kivy",
+    "markupsafe",
+    "pillow",
+    "pyjnius",
+    "requests",
+    "urllib3",
+    "werkzeug"
+  ],
+  "server_code_present": false,
+  "module_count": 91,
+  "ui_files_byte_equal": 34,
+  "notebook_byte_equal": true,
+  "chromium_views_matched": 40,
+  "android_audit": {
+    "packages": 17,
+    "findings": [
+      "pillow==13.0.0 CVE-2026-137940"
+    ],
+    "exit_code": 1
+  },
+  "app_audit": {
+    "packages": 8,
+    "findings": [
+      "pillow==13.0.0 CVE-2026-137940"
+    ],
+    "exit_code": 1
+  },
+  "local_tests_passed": 128
+}

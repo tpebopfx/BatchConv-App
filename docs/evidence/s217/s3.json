@@ -1,0 +1,74 @@
+{
+  "date": "2027-01-01",
+  "application": "4636cc138d6d0e33315d3c71b1790cc6f8917981",
+  "server_snapshot": "d437540a662790300e9d067877f7b54fce33ec64",
+  "server_code": "25cf267c1028d4e7023f3ed3cfc253c460fafc58",
+  "app_zip_sha256": "d61b250ccec544bb2e388a89dd8b9b81c582d554d1439f68a5404a75d0fb08ba",
+  "server_zip_sha256": "b4cb1108f03e14702ac1197164477f563d39f1c2d2d455b2aad6b33c41e96e18",
+  "python": "3.14.10",
+  "platform": "Linux, loopback HTTPS only",
+  "input": "synthetic BMP 12x8",
+  "output": "verified PNG",
+  "shared_lock_sha256": "c4769f087a89966ae6fe9f2407b70e0936412286a54b71065c763df0531c0397",
+  "standalone_lock_sha256": "621c805735c886afef3c8d363a3a459c559f402fad95d5f583d3f9187d35c849",
+  "application_files": 91,
+  "server_files": 10,
+  "checks": [
+    "test_bad_inputs_and_checked_transfer",
+    "test_concurrent_receipt_foreign_objects_and_output_integrity",
+    "test_missing_response_after_acceptance",
+    "test_private_config",
+    "test_restart_after_claim_and_lost_acceptance",
+    "test_verified_tls_and_scopes"
+  ],
+  "runs": [
+    {
+      "pass_number": 1,
+      "verified_png": true,
+      "lost_response_one_receipt": true,
+      "passed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 8.263
+    },
+    {
+      "pass_number": 2,
+      "verified_png": true,
+      "lost_response_one_receipt": true,
+      "passed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.544
+    },
+    {
+      "pass_number": 3,
+      "verified_png": true,
+      "lost_response_one_receipt": true,
+      "passed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.048
+    }
+  ],
+  "pip_check": "passed",
+  "ruff": "passed with project pyproject.toml",
+  "bandit": {
+    "SEVERITY.HIGH": 0,
+    "SEVERITY.LOW": 18,
+    "SEVERITY.MEDIUM": 0,
+    "SEVERITY.UNDEFINED": 0
+  },
+  "audit": {
+    "status": "BLOCKED",
+    "packages": 11,
+    "findings": [
+      "pillow==13.0.0 CVE-2026-137940"
+    ]
+  },
+  "excluded": [
+    "LAN",
+    "external deployment",
+    "mobile API client",
+    "non-synthetic media"
+  ]
+}
