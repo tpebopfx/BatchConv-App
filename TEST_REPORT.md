@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.4 · исходный контракт · 01.01.2027
+
+На базе 67e9644 добавлены tests/contracts/api.json и test_api_contract.py. До исправлений сохранён снимок с SHA-256 98d74d0fa018276b338b712b4151f856b7c20cbf712d1736388fdbb4c29ceaf5, все 357 файлов совпадают с Git. Изменён только статус S2.1.4 и добавлены проверки.
+
+На Linux команда python -m pytest -q tests/contracts/test_api_contract.py прошла 29/29. При первом запуске тестов EnvironBuilder не поддерживал with, переключено на contextlib.closing. Проверены 24 адреса, их имена и методы, оба адреса блокнота, ресурсы, CSP, отказ до чтения тела для 19 закрытых маршрутов, лимиты, параметры и схема SQLite v2. Через docs/evidence/providers_s0/measure.py со стандартным роликом совпали 21 маршрут API, 26 ответов и суммы результатов с 392936e.
+
 ## Подробный протокол S2.1.2 и S2.1.3 · 01.01.2027
 
 [Сводка двух снимков](docs/evidence/s21/report.json) · [344 теста JUnit](docs/evidence/s21/tests.xml) · [Входы, размеры, FPS и нагрузка](docs/evidence/s21/media.json) · [Метод сравнения](docs/S2_1.md).
