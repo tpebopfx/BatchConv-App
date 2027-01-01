@@ -1,7 +1,8 @@
+"""Local Flask application factory and compatible public API."""
+
 from __future__ import annotations
 
 import hashlib
-import hmac
 import logging
 import mimetypes
 import queue
@@ -13,59 +14,26 @@ from functools import wraps
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from flask import Flask, g, jsonify, make_response, request, send_file, send_from_directory
-from werkzeug.exceptions import RequestEntityTooLarge
+from flask import Flask, g, jsonify, request, send_file
 
-from . import __version__
-from .core.errors import ContractError
-from .database import HistoryDatabase
-from .encoder import (
+from ..core.errors import ContractError
+from ..database import HistoryDatabase
+from ..encoder import (
     EncoderError,
     analyze_video,
-    encoder_capabilities,
     resolution_choices,
 )
-from .formats import FormatRegistry
-from .handoff import PROFILES, HandoffNameError, portable_name
-from .jobs import JobManager, ManagerClosed, path_is_inside, resource_error, safe_display_name
-from .json_input import MANIFEST_BYTES, read_object
-from .requests import Attempts, control_payload
-from .services.jobs import JobService
-from .settings import Settings
-from .tools.converter.validation import valid_media_signature
-
-
-def runtime_report(registry):
-    """Return only non-sensitive build information to the authenticated UI."""
-    import platform
-    from importlib.metadata import PackageNotFoundError, version
-
-    import PIL
-    from PIL import features
-
-    from .formats import engine_path
-
-    try:
-        flask_version = version("flask")
-    except PackageNotFoundError:
-        flask_version = "unknown"
-    return {
-        "BatchConv": __version__,
-        "Python": platform.python_version(),
-        "ABI": platform.machine(),
-        "SQLite": sqlite3.sqlite_version,
-        "Flask": flask_version,
-        "Pillow": PIL.__version__,
-        "Pillow modules": {fmt: features.check(fmt) for fmt in ("jpg", "zlib", "webp")},
-        "FFmpeg": bool(registry.ffmpeg_path),
-        "FFprobe": bool(engine_path("ffprobe")),
-        "encoders": sorted(
-            registry.encoders.intersection(
-                {"libx264", "aac", "flac", "ffv1", "libmp3lame", "libopus", "libvpx-vp9", "mpeg4"}
-            )
-        ),
-        "profiles": [p.profile_id for p in registry.all()],
-    }
+from ..formats import FormatRegistry
+from ..handoff import HandoffNameError, portable_name
+from ..jobs import JobManager, ManagerClosed, path_is_inside, resource_error, safe_display_name
+from ..json_input import MANIFEST_BYTES, read_object
+from ..services.jobs import JobService
+from ..settings import Settings
+from ..tools.converter.validation import valid_media_signature
+from . import catalog, resources, security
+from .catalog import runtime_report as runtime_report
+from .requests import Attempts
+from .resources import NOTEBOOK
 
 
 def create_app(
@@ -103,49 +71,10 @@ def create_app(
         app.logger.addHandler(log_handler)
     app.logger.setLevel(logging.INFO)
 
-    def boundary_error() -> tuple[bool, str | None]:
-        host = (request.host or "").lower()
-        host_name = host.rsplit(":", 1)[0] if host.count(":") == 1 else host
-        if host_name not in {"127.0.0.1", "localhost", "[::1]", "::1"}:
-            return False, "invalid_host"
-        origin = request.headers.get("Origin")
-        expected_origin = app.config.get("LOCAL_ORIGIN")
-        if origin and origin != (expected_origin or request.host_url.rstrip("/")):
-            return False, "invalid_origin"
-        expected_host = app.config.get("LOCAL_HOST")
-        if expected_host and not hmac.compare_digest(host, expected_host):
-            return False, "invalid_host"
-        return True, None
-
-    def require_token() -> tuple[bool, str | None]:
-        ok, error = boundary_error()
-        if not ok:
-            return False, error
-        supplied = request.headers.get("X-App-Token", "")
-        if not supplied or not hmac.compare_digest(supplied.encode(), app.config["APP_TOKEN"].encode()):
-            return False, "unauthorized"
-        return True, None
-
-    @app.errorhandler(ManagerClosed)
-    def admission_closed(exc):
-        return jsonify(error="app_closed"), 503
-
     attempts = Attempts(manager.has_job)
-
-    @app.before_request
-    def authorize_private_requests():
-        if request.path == "/api/handoffs/colab":
-            request.max_content_length = settings.max_pending_bytes + 2 * 1024 * 1024
-        if request.path.startswith("/api/") and request.path not in {"/api/health", "/api/dev-config"}:
-            ok, error = require_token()
-            if not ok:
-                return jsonify(error=error), 401 if error == "unauthorized" else 403
-        if request.method == "POST":
-            try:
-                g.control_payload = control_payload()
-            except ValueError:
-                return jsonify(error="invalid_request"), 400
-        return None
+    security.register(app, settings)
+    resources.register(app, settings)
+    catalog.register(app, settings, registry)
 
     def with_import(fn):
         @wraps(fn)
@@ -163,95 +92,6 @@ def create_app(
 
         return leased
 
-    @app.after_request
-    def add_security_headers(response):
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
-            "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
-            "frame-src 'none'; frame-ancestors 'none'"
-        )
-        if request.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
-        return response
-
-    @app.errorhandler(MemoryError)
-    def out_of_memory(_error):
-        return jsonify(error="insufficient_memory"), 503
-
-    @app.errorhandler(RequestEntityTooLarge)
-    def too_large(_error):
-        return jsonify(error="file_too_large", message="The selected file exceeds the configured limit."), 413
-
-    @app.get("/")
-    def index():
-        response = make_response(
-            send_from_directory(Path(__file__).resolve().parent.parent / "ui", "index.html")
-        )
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
-    @app.get("/assets/<path:filename>")
-    def assets(filename: str):
-        return send_from_directory(Path(__file__).resolve().parent.parent / "ui", filename)
-
-    @app.get("/license-text/<filename>")
-    def license_text(filename: str):
-        if not filename.lower().endswith(".txt") or "\\" in filename:
-            return "", 404
-        return send_from_directory(
-            Path(__file__).resolve().parent.parent / "LICENSES" / "upstream", filename, mimetype="text/plain"
-        )
-
-    @app.get("/api/dev-config")
-    def dev_config():
-        if not settings.allow_dev_token_endpoint:
-            return jsonify(error="not_available"), 404
-        ok, error = boundary_error()
-        if not ok:
-            return jsonify(error=error), 403
-        return jsonify(token=app.config["APP_TOKEN"])
-
-    @app.get("/api/health")
-    def health():
-        return jsonify(status="ok", app_version=__version__, instance=app.config["INSTANCE_ID"])
-
-    @app.get("/api/formats")
-    def formats():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
-        return jsonify(
-            **registry.public_payload(max_input_bytes=settings.max_file_bytes),
-            max_batch_files=settings.max_batch_files,
-            max_file_bytes=settings.max_file_bytes,
-            portable=PROFILES,
-            app_version=__version__,
-            runtime=runtime_report(registry),
-        )
-
-    @app.get("/api/encoder/capabilities")
-    def get_encoder_capabilities():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
-        payload = encoder_capabilities(registry)
-        providers = app.extensions["batchconv_providers"]
-        payload["compute_providers"] = {}
-        for key, provider in providers.items():
-            caps = provider.capabilities()
-            payload["compute_providers"][key] = {
-                "available": caps.available,
-                "mode": caps.mode,
-                "reason": caps.reason,
-            }
-        payload["max_input_bytes"] = settings.max_file_bytes
-        payload["target_size_max_bytes"] = min(settings.max_output_bytes, 1024 * 1024 * 1024)
-        return jsonify(payload)
-
     def _encoder_input(import_id: str, display_name: str, *, analyze: bool = True):
         if (
             not isinstance(import_id, str)
@@ -261,7 +101,7 @@ def create_app(
             raise EncoderError("invalid_import_id")
         original_name = safe_display_name(display_name)
         extension = Path(original_name).suffix.lower()
-        from .encoder import VIDEO_EXTENSIONS
+        from ..encoder import VIDEO_EXTENSIONS
 
         if extension not in VIDEO_EXTENSIONS:
             raise EncoderError("unsupported_video_format")
@@ -281,9 +121,6 @@ def create_app(
 
     @app.post("/api/encoder/analyze")
     def analyze_encoder_upload():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         upload = request.files.get("file")
         if upload is None or not upload.filename:
             return jsonify(error="invalid_media_file"), 400
@@ -291,7 +128,7 @@ def create_app(
         upload_id = uuid.uuid4().hex
         folder = settings.import_dir / upload_id
         try:
-            from .encoder import VIDEO_EXTENSIONS
+            from ..encoder import VIDEO_EXTENSIONS
 
             if Path(original_name).suffix.lower() not in VIDEO_EXTENSIONS:
                 raise EncoderError("unsupported_video_format")
@@ -347,9 +184,6 @@ def create_app(
     @app.post("/api/encoder/analyze/import")
     @with_import
     def analyze_native_encoder_import():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict) or not isinstance(payload.get("original_name"), str):
             return jsonify(error="invalid_request"), 400
@@ -376,9 +210,6 @@ def create_app(
     @attempts.once
     @with_import
     def create_encoder_job():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
@@ -452,7 +283,7 @@ def create_app(
                     spec = service.handoff_item(source, item)
                 items.append(spec)
             manifest = service.bundle(items, data["locale"])
-            notebook = Path(__file__).resolve().parent.parent / "colab" / "BatchConv_Encoder.ipynb"
+            notebook = NOTEBOOK
             return jsonify(
                 manifest=manifest,
                 schema_version=2,
@@ -470,10 +301,7 @@ def create_app(
     @app.get("/api/handoffs/colab/notebook")
     @app.get("/api/encoder/notebook")
     def download_encoder_notebook():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
-        notebook_path = Path(__file__).resolve().parent.parent / "colab" / "BatchConv_Encoder.ipynb"
+        notebook_path = NOTEBOOK
         if not notebook_path.is_file():
             return jsonify(error="encoder_notebook_unavailable"), 404
         return send_file(
@@ -487,9 +315,6 @@ def create_app(
     @app.post("/api/encoder/colab-manifest")
     @with_import
     def create_colab_manifest():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict) or not isinstance(payload.get("options", {}), dict):
             return jsonify(error="invalid_request"), 400
@@ -508,11 +333,7 @@ def create_app(
                 {
                     "manifest": safe_manifest,
                     "notebook_url": safe_manifest["notebook_url"],
-                    "notebook_sha256": hashlib.sha256(
-                        (
-                            Path(__file__).resolve().parent.parent / "colab" / "BatchConv_Encoder.ipynb"
-                        ).read_bytes()
-                    ).hexdigest(),
+                    "notebook_sha256": hashlib.sha256((NOTEBOOK).read_bytes()).hexdigest(),
                     "handoff_mode": "manual_notebook_upload",
                     "notice": "The source file is not uploaded automatically. Open Colab, upload the source and this manifest in the notebook UI, then start the job.",
                 }
@@ -527,9 +348,6 @@ def create_app(
     @app.post("/api/jobs")
     @attempts.once
     def create_job():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         upload = request.files.get("file")
         profile_id = (request.form.get("profile_id") or "").strip()
         profile = registry.get(profile_id)
@@ -585,9 +403,6 @@ def create_app(
     @attempts.once
     @with_import
     def create_job_from_native_import():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
@@ -645,9 +460,6 @@ def create_app(
 
     @app.delete("/api/imports/<import_id>")
     def delete_native_import(import_id: str):
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         if len(import_id) != 32 or any(char not in "0123456789abcdef" for char in import_id.lower()):
             return jsonify(error="invalid_import_id"), 400
         folder = settings.import_dir / import_id
@@ -660,9 +472,6 @@ def create_app(
 
     @app.get("/api/jobs/<job_id>")
     def get_job(job_id: str):
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         status = service.status(job_id)
         if not status:
             return jsonify(error="job_not_found"), 404
@@ -670,9 +479,6 @@ def create_app(
 
     @app.post("/api/jobs/<job_id>/control")
     def control_job(job_id: str):
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
@@ -687,9 +493,6 @@ def create_app(
 
     @app.get("/api/jobs/<job_id>/result")
     def job_result(job_id: str):
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         with manager.results_lock:
             return stream_result(job_id)
 
@@ -717,9 +520,6 @@ def create_app(
 
     @app.post("/api/archives")
     def create_archive():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         payload = g.control_payload
         if not isinstance(payload, dict):
             return jsonify(error="invalid_request"), 400
@@ -746,9 +546,6 @@ def create_app(
 
     @app.get("/api/archives/<archive_id>/result")
     def archive_result(archive_id: str):
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         path = app.extensions["batchconv_archives"].get(archive_id)
         if not path or not path_is_inside(settings.archive_dir, Path(path)) or not Path(path).is_file():
             return jsonify(error="archive_not_found"), 404
@@ -764,9 +561,6 @@ def create_app(
 
     @app.delete("/api/history/terminal")
     def clear_terminal_history():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         try:
             deleted = manager.clear_terminal_history()
         except (sqlite3.Error, OSError, MemoryError) as exc:
@@ -778,9 +572,6 @@ def create_app(
 
     @app.get("/api/history")
     def history():
-        ok, error = require_token()
-        if not ok:
-            return jsonify(error=error), 401 if error == "unauthorized" else 403
         try:
             limit = min(100, max(1, int(request.args.get("limit", "50"))))
         except ValueError:

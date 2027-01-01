@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.4 · общие проверки и ресурсы · 01.01.2027
+
+После 3a38e6f файл batchconv/api.py преобразован в пакет. Вынесены security.py, requests.py, resources.py и catalog.py. Сохранены импорты create_app и runtime_report, а также прежний модуль batchconv.requests. Обновлены ARCHITECTURE.md, DECISIONS.md и ссылка в FUTURE_FEATURES.md.
+
+Linux. Сверены 21 маршрут, 26 ответов и суммы выходов с помощью measure.py. Прошли 29 тестов test_api_contract.py, ruff check . и ещё 17 проверок python -m pytest -q tests/test_api.py tests/test_frontend_security.py tests/test_license_catalog.py tests/test_tz3.py -k 'test_api or frontend_security or license_catalog or json_request_limits or ambiguous_or_excessive'. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее выделить импорт, анализ, создание и управление заданиями, Colab, выдачу и историю из api/__init__.py. После каждой группы сравнивать контракт. Остаются отдельная проверка хранилища, полная регрессия, KI-01 и Android. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.4 · исходный контракт · 01.01.2027
 
 На базе 67e9644 добавлены tests/contracts/api.json и test_api_contract.py. До исправлений сохранён снимок с SHA-256 98d74d0fa018276b338b712b4151f856b7c20cbf712d1736388fdbb4c29ceaf5, все 357 файлов совпадают с Git. Изменён только статус S2.1.4 и добавлены проверки.
