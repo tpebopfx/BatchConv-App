@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.4 · хранение истории · 01.01.2027
+
+После 7399e63 перенесены storage/database.py и storage/schema.py, сохранён импорт через database.py, обновлены api/__init__.py, api/history.py и jobs/manager.py. В tests/test_database.py и docs/evidence/s214 добавлены проверки совместимости и конкуренции KI-33, KI-34. Перед переносом сверены 370 файлов архива 7399e63 с Git, SHA-256 архива 7f3a721a749b81ff1cf7c58638a499b4eb4367a1e47dead8b187c5de5e1113a2.
+
+Linux. До исправления получены duplicate column name job_type и 19 ошибок блокировки из 400 открытий. Повтор с трассировкой показал 15 отказов при включении WAL. После исправлений прошли три запуска PYTHONPATH=. python docs/evidence/s214/open_histories.py, в сумме 1200 открытий и 300 проверок целостности. python docs/evidence/s214/history_compat.py BASE_DIR прошёл до и после переноса на базе 67e9644, по 6 отдельных запусков. В каждом направлении проверены выдача результатов по SHA-256, имена Unicode, пути, история, версия и очистка. Прошли 26 тестов python -m pytest -q tests/test_database.py tests/test_tz3.py tests/test_stabilization.py -k 'migration or sql or database or history or rollback or clear or recover or restart or late or legacy_result', 30 тестов tests/contracts/test_api_contract.py, ruff check . и сравнение measure.py с 392936e по 21 маршруту, 26 ответам и суммам JPEG и видео.
+
 ## S2.1.4 · передача, результаты и история · 01.01.2027
 
 После 17cec9f созданы api/{handoff,history,results}.py, обновлена карта ARCHITECTURE.md. Фабрика регистрирует группы явно. Сохраняются порядок декораторов, оба адреса одного блокнота, имена endpoint, блокировка выдачи результата и прежний набор полей истории.

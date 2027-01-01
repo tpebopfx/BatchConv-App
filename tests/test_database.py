@@ -1,4 +1,10 @@
+import sqlite3
+from unittest.mock import Mock
+
+import pytest
+
 from batchconv.database import HistoryDatabase
+from batchconv.storage import schema
 
 
 def test_database_upsert_and_history_are_persistent(tmp_path):
@@ -56,3 +62,72 @@ def test_history_cursor_is_stable_when_timestamps_are_equal(tmp_path):
     assert [item["job_id"][0] for item in first_page] == ["c", "b"]
     next_page = db.list_jobs(limit=2, before=(first_page[-1]["created_at"], first_page[-1]["job_id"]))
     assert [item["job_id"][0] for item in next_page] == ["a"]
+
+
+def test_two_openers_do_not_apply_the_same_migration_twice(tmp_path):
+    """The first process may finish a migration while another is waiting to write."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    waiting, resume = Event(), Event()
+
+    class DelayedOpen(HistoryDatabase):
+        def connect(self):
+            conn = super().connect()
+
+            def before_statement(sql):
+                if sql == "BEGIN IMMEDIATE":
+                    waiting.set()
+                    resume.wait(10)
+
+            conn.set_trace_callback(before_statement)
+            return conn
+
+    path = tmp_path / "history.sqlite3"
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        opened = pool.submit(DelayedOpen, path)
+        try:
+            assert waiting.wait(5)
+            other = HistoryDatabase(path)
+            with other.connection() as conn:
+                conn.execute(
+                    """INSERT INTO jobs (job_id, original_name, profile_id, status, created_at, updated_at)
+                       VALUES ('new', 'Файл.png', 'image_to_png', 'completed', 'start', 'end')"""
+                )
+        finally:
+            resume.set()
+        database = opened.result(timeout=10)
+    assert database.get_job("new")["original_name"] == "Файл.png"
+    with database.connection() as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+
+def test_first_open_retries_only_the_busy_journal_switch(monkeypatch):
+    busy = sqlite3.OperationalError("busy")
+    busy.sqlite_errorcode = sqlite3.SQLITE_BUSY
+    conn = Mock()
+    conn.execute.side_effect = [busy, busy, None]
+    clock = Mock()
+    clock.monotonic.return_value = 0
+    monkeypatch.setattr(schema, "time", clock)
+    schema._enable_wal(conn)
+    assert clock.sleep.call_count == 2
+    assert [c.args for c in conn.execute.call_args_list] == [("PRAGMA journal_mode = WAL",)] * 3
+
+
+@pytest.mark.parametrize("code", [sqlite3.SQLITE_BUSY, sqlite3.SQLITE_IOERR, None])
+def test_first_open_propagates_expired_busy_and_other_failures(monkeypatch, code):
+    problem = sqlite3.OperationalError("journal unavailable")
+    if code is not None:
+        problem.sqlite_errorcode = code
+    conn = Mock()
+    conn.execute.side_effect = problem
+    clock = Mock()
+    clock.monotonic.side_effect = [0, schema.BUSY_TIMEOUT_SECONDS] if code == sqlite3.SQLITE_BUSY else [0]
+    monkeypatch.setattr(schema, "time", clock)
+    with pytest.raises(sqlite3.OperationalError) as error:
+        schema._enable_wal(conn)
+    assert error.value is problem
+    conn.execute.assert_called_once_with("PRAGMA journal_mode = WAL")
+    clock.sleep.assert_not_called()

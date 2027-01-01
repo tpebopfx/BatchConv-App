@@ -8,12 +8,12 @@ from logging.handlers import RotatingFileHandler
 
 from flask import Flask
 
-from ..database import HistoryDatabase
 from ..encoder import analyze_video
 from ..formats import FormatRegistry
 from ..jobs import JobManager
 from ..services.jobs import JobService
 from ..settings import Settings
+from ..storage.database import HistoryDatabase
 from . import catalog, converter, encoder, handoff, history, inputs, jobs, resources, results, security
 from .catalog import runtime_report as runtime_report
 from .requests import Attempts

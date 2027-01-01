@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from ..core.models import JobSnapshot
-from ..database import HistoryDatabase
 from ..formats import FormatProfile, FormatRegistry
 from ..imports import Imports
 from ..settings import Settings
 from ..storage.archives import create_archive
+from ..storage.database import HistoryDatabase
 from ..storage.errors import resource_error
 from ..storage.files import file_identity, path_is_inside
 from ..storage.results import ResultStore, result_digest

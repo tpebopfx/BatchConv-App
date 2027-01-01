@@ -6,9 +6,9 @@ import sqlite3
 
 from flask import Flask, jsonify, request
 
-from ..database import HistoryDatabase
 from ..jobs import JobManager
 from ..services.jobs import JobService
+from ..storage.database import HistoryDatabase
 from ..storage.errors import resource_error
 
 
