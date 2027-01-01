@@ -4,52 +4,31 @@ import logging
 import os
 import queue
 import shutil
-import signal
 import subprocess
 import threading
 import time
 import uuid
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .converters import convert_image, run_ffmpeg, verify_image_output, verify_media_output
-from .core.errors import ContractError
-from .core.models import JobSnapshot, identifier
-from .database import HistoryDatabase
-from .encoder import build_target_size_commands, check_pass_stats
-from .formats import FormatProfile, FormatRegistry
-from .imports import Imports
-from .settings import Settings
-from .storage.archives import create_archive
-from .storage.errors import resource_error
-from .storage.files import file_identity, path_is_inside
-from .storage.files import safe_display_name as safe_display_name
-from .storage.results import ResultStore, result_digest
-from .tools.registry import builtins
-from .verification import verify_profile
-
-
-def utc_now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+from ..core.models import JobSnapshot
+from ..database import HistoryDatabase
+from ..formats import FormatProfile, FormatRegistry
+from ..imports import Imports
+from ..settings import Settings
+from ..storage.archives import create_archive
+from ..storage.errors import resource_error
+from ..storage.files import file_identity, path_is_inside
+from ..storage.results import ResultStore, result_digest
+from ..tools.registry import builtins
+from . import control
+from .pending import PendingQueue
+from .recovery import restore_jobs, utc_now
+from .runner import MediaRun
 
 
 class ManagerClosed(RuntimeError):
     """An in-flight upload reached admission after shutdown started."""
-
-
-class _PendingQueue(queue.Queue):
-    def discard(self, key):
-        # Synchronize with Queue.get. A dequeued item is still owned by the worker.
-        with self.mutex:
-            try:
-                self.queue.remove(key)
-            except ValueError:
-                return
-            self.unfinished_tasks -= 1
-            if not self.unfinished_tasks:
-                self.all_tasks_done.notify_all()
-            self.not_full.notify()
 
 
 class JobManager:
@@ -66,48 +45,15 @@ class JobManager:
         self._results = ResultStore(settings)
         self.results_lock = threading.RLock()
         self._leases = {}
-        self._jobs: dict[str, dict[str, Any]] = {}
         self._runtime_profiles: dict[str, FormatProfile] = {}
         self._lock = threading.RLock()
-        self._queue = _PendingQueue(maxsize=settings.max_queue_size)
+        self._queue = PendingQueue(maxsize=settings.max_queue_size)
         self._stop_event = threading.Event()
         self._logger = logging.getLogger("batchconv.jobs")
         self._worker = threading.Thread(target=self._worker_loop, name="batchconv-worker", daemon=True)
-        self._restore_jobs()
+        self._jobs = restore_jobs(database, self.tools)
         self._results.recover(self._jobs)
         self._worker.start()
-
-    def _restored_module(self, job: dict[str, Any]) -> str:
-        # Historical ownership is descriptive. Never load or run a tool from SQLite.
-        try:
-            return identifier(job.get("job_metadata", {}).get("module_id"))
-        except ContractError:
-            try:
-                return self.tools.owner(job.get("job_type", "convert"))
-            except ContractError:
-                return "unknown"
-
-    def _restore_jobs(self) -> None:
-        for row in self.database.restore_jobs():
-            job = dict(row)
-            job["module_id"] = self._restored_module(job)
-            job.update(
-                {
-                    "process": None,
-                    "cancel_event": threading.Event(),
-                    "pause_event": threading.Event(),
-                    "source_path": None,
-                }
-            )
-            if job["status"] in {"queued", "processing", "paused", "cancelling"}:
-                job["status"] = "failed"
-                job["stage"] = "interrupted"
-                job["error_code"] = "app_restarted"
-                job["error_message"] = "The app was closed before this conversion finished."
-                job["updated_at"] = utc_now()
-                job["progress"] = None
-                self.database.upsert_job(job)
-            self._jobs[job["job_id"]] = job
 
     def has_job(self, job_id):
         with self._lock:
@@ -321,7 +267,7 @@ class JobManager:
                 raise RuntimeError("insufficient_storage")
             if job.get("source_identity") is not None and file_identity(source) != job["source_identity"]:
                 raise ValueError("source_unavailable")
-            context = _MediaRun(self, job, source, partial_path, profile)
+            context = MediaRun(self, job, source, partial_path, profile)
             self.tools.process(job["module_id"], job["job_type"], profile, context)
             if job.get("source_identity") is not None and file_identity(source) != job["source_identity"]:
                 raise ValueError("source_unavailable")
@@ -599,19 +545,8 @@ class JobManager:
                 "job_type": job.get("job_type", "convert"),
                 "provider": job.get("provider", "local"),
                 "result_metadata": job.get("result_metadata") or {},
-                "can_pause": bool(
-                    job["status"] == "processing"
-                    and job["stage"] != "verifying"
-                    and job.get("process") is not None
-                    and job["process"].poll() is None
-                    and os.name == "posix"
-                ),
-                "can_resume": bool(
-                    job["status"] == "paused"
-                    and job.get("process") is not None
-                    and job["process"].poll() is None
-                    and os.name == "posix"
-                ),
+                "can_pause": control.can_pause(job),
+                "can_resume": control.can_resume(job),
                 "can_cancel": bool(job["status"] not in self.TERMINAL and job["status"] != "cancelling"),
             }
 
@@ -691,44 +626,11 @@ class JobManager:
                 return False, "job_not_found"
             status = job["status"]
             process = job.get("process")
-            if action == "pause":
-                if (
-                    status != "processing"
-                    or job["stage"] == "verifying"
-                    or process is None
-                    or process.poll() is not None
-                    or os.name != "posix"
-                ):
-                    return False, "invalid_transition"
-                try:
-                    process.send_signal(signal.SIGSTOP)
-                except (OSError, ProcessLookupError):
-                    return False, "process_not_running"
-                job["pause_event"].set()
-                job["pause_started_monotonic"] = time.monotonic()
-                job["status"] = "paused"
-                job["paused_stage"] = job["stage"]
-                job["stage"] = "paused"
-                self._persist(job)
-                return True, "ok"
-            if action == "resume":
-                if status != "paused" or process is None or process.poll() is not None or os.name != "posix":
-                    return False, "invalid_transition"
-                try:
-                    process.send_signal(signal.SIGCONT)
-                except (OSError, ProcessLookupError):
-                    return False, "process_not_running"
-                job["pause_event"].clear()
-                pause_started = job.get("pause_started_monotonic")
-                if pause_started is not None:
-                    job["total_paused_seconds"] = float(job.get("total_paused_seconds") or 0.0) + max(
-                        0.0, time.monotonic() - float(pause_started)
-                    )
-                job["pause_started_monotonic"] = None
-                job["status"] = "processing"
-                job["stage"] = job.pop("paused_stage", "encoding")
-                self._persist(job)
-                return True, "ok"
+            if action in ("pause", "resume"):
+                result = control.pause(job) if action == "pause" else control.resume(job)
+                if result[0]:
+                    self._persist(job)
+                return result
             if action == "cancel":
                 if status in self.TERMINAL or status == "cancelling":
                     return False, "invalid_transition"
@@ -750,16 +652,8 @@ class JobManager:
                     job["status"] = "cancelling"
                     job["stage"] = "cancelling"
                 else:
-                    if status == "paused" and os.name == "posix":
-                        try:
-                            process.send_signal(signal.SIGCONT)
-                        except (OSError, ProcessLookupError):
-                            pass
                     job["status"] = "cancelling"
-                    try:
-                        process.terminate()
-                    except (OSError, ProcessLookupError):
-                        pass
+                    control.terminate(process, paused=status == "paused")
                 self._persist(job)
                 return True, "ok"
             return False, "invalid_action"
@@ -796,15 +690,7 @@ class JobManager:
                     continue
                 process = job.get("process")
                 if process is not None and process.poll() is None:
-                    if job.get("status") == "paused" and os.name == "posix":
-                        try:
-                            process.send_signal(signal.SIGCONT)
-                        except (OSError, ProcessLookupError):
-                            pass
-                    try:
-                        process.terminate()
-                    except (OSError, ProcessLookupError):
-                        pass
+                    control.terminate(process, paused=job.get("status") == "paused")
                     processes.append(process)
 
         for process in processes:
@@ -827,183 +713,3 @@ class JobManager:
                 self._release(job["job_id"])
                 if job["status"] not in self.TERMINAL:
                     self._close_job(job)
-
-
-class _MediaRun:
-    """One worker attempt. Tools select operations, the worker controls private I/O."""
-
-    def __init__(self, manager, job, source, partial_path, profile):
-        self.manager = manager
-        self.job = job
-        self.source = source
-        self.partial_path = partial_path
-        self.profile = profile
-
-    def image(self):
-        manager, job = self.manager, self.job
-        source, partial_path, profile = self.source, self.partial_path, self.profile
-        with manager._lock:
-            job["stage"] = "converting_image"
-            manager._persist(job)
-        return convert_image(
-            source,
-            partial_path,
-            profile,
-            manager.settings.max_image_pixels,
-            job["cancel_event"],
-            job["original_name"],
-        )
-
-    def verify_image(self, size):
-        manager, partial_path, profile = self.manager, self.partial_path, self.profile
-        if partial_path.is_symlink() or not path_is_inside(self.job["job_dir"], partial_path):
-            raise RuntimeError("output_verification_failed")
-        if partial_path.is_file() and partial_path.stat().st_size > manager.settings.max_output_bytes:
-            raise ValueError("output_too_large")
-        verify_image_output(partial_path, profile.pillow_format or "", size)
-
-    def media(self, *, two_pass):
-        manager, job = self.manager, self.job
-        source, partial_path, profile = self.source, self.partial_path, self.profile
-        job_id = job["job_id"]
-        if not manager.registry.ffmpeg_path:
-            raise RuntimeError("ffmpeg_unavailable")
-        if job["cancel_event"].is_set():
-            raise InterruptedError("cancelled")
-        encoder_analysis = (job.get("job_metadata") or {}).get("source_analysis") or {}
-        duration = encoder_analysis.get("duration_seconds") or manager._optional_duration(source)
-        stage_marker = {"value": "encoding"}
-        with manager._lock:
-            job["stage"] = stage_marker["value"]
-            manager._persist(job)
-
-        def update_progress(progress: float | None, elapsed_s: float, eta: float | None) -> None:
-            with manager._lock:
-                current = manager._jobs.get(job_id)
-                if not current or current["status"] != "processing":
-                    return
-                now = time.monotonic()
-                paused_total = float(current.get("total_paused_seconds") or 0.0)
-                pause_started = current.get("pause_started_monotonic")
-                if pause_started is not None:
-                    paused_total += max(0.0, now - float(pause_started))
-                active_elapsed = max(0.0, now - float(current.get("started_monotonic", now)) - paused_total)
-                current["progress"] = progress
-                current["elapsed_seconds"] = active_elapsed
-                current["eta_seconds"] = (
-                    (active_elapsed * (100.0 / progress - 1.0)) if progress and progress > 0 else None
-                )
-                current["stage"] = stage_marker["value"]
-                manager._persist(current)
-
-        def set_process(process: subprocess.Popen) -> None:
-            with manager._lock:
-                current = manager._jobs.get(job_id)
-                if current:
-                    current["process"] = process
-                    try:
-                        if current["cancel_event"].is_set() and process.poll() is None:
-                            process.terminate()
-                        elif (
-                            current["pause_event"].is_set() and os.name == "posix" and process.poll() is None
-                        ):
-                            process.send_signal(signal.SIGSTOP)
-                    except (OSError, ProcessLookupError):
-                        pass
-
-        if two_pass:
-            stage_marker["value"] = "encoding_pass1"
-            passlog = job["job_dir"] / "ffmpeg-pass"
-            pass1, pass2 = build_target_size_commands(
-                manager.registry.ffmpeg_path, source, partial_path, passlog, profile
-            )
-            with manager._lock:
-                job["stage"] = stage_marker["value"]
-                manager._persist(job)
-            run_ffmpeg(
-                manager.registry.ffmpeg_path,
-                source,
-                partial_path,
-                profile,
-                manager.settings.process_timeout_seconds,
-                job["cancel_event"],
-                update_progress,
-                job["pause_event"],
-                set_process,
-                duration,
-                None,
-                command_override=pass1,
-                progress_scale=0.5,
-                progress_offset=0.0,
-            )
-            if job["cancel_event"].is_set():
-                raise InterruptedError("cancelled")
-            check_pass_stats(passlog, job["job_metadata"]["options"]["pass_encoder"], job["cancel_event"])
-            target_bytes = int(job["job_metadata"].get("target_size_bytes") or 0)
-            if shutil.disk_usage(job["job_dir"]).free < target_bytes + manager.settings.min_free_bytes:
-                raise RuntimeError("insufficient_storage")
-            stage_marker["value"] = "encoding_pass2"
-            with manager._lock:
-                current = manager._jobs.get(job_id)
-                if current:
-                    current["progress"] = 50.0
-                    current["stage"] = stage_marker["value"]
-                    manager._persist(current)
-            run_ffmpeg(
-                manager.registry.ffmpeg_path,
-                source,
-                partial_path,
-                profile,
-                manager.settings.process_timeout_seconds,
-                job["cancel_event"],
-                update_progress,
-                job["pause_event"],
-                set_process,
-                duration,
-                manager.settings.max_output_bytes,
-                command_override=pass2,
-                progress_scale=0.5,
-                progress_offset=50.0,
-            )
-        else:
-            run_ffmpeg(
-                manager.registry.ffmpeg_path,
-                source,
-                partial_path,
-                profile,
-                manager.settings.process_timeout_seconds,
-                job["cancel_event"],
-                update_progress,
-                job["pause_event"],
-                set_process,
-                duration,
-                manager.settings.max_output_bytes,
-            )
-        self._set_process = set_process
-
-    def verify_media(self):
-        manager, job = self.manager, self.job
-        source, partial_path, profile = self.source, self.partial_path, self.profile
-        set_process = self._set_process
-        with manager._lock:
-            job.update(stage="verifying", process=None, eta_seconds=None)
-            manager._persist(job)
-        if job["cancel_event"].is_set():
-            raise InterruptedError("cancelled")
-        if partial_path.is_symlink() or not path_is_inside(job["job_dir"], partial_path):
-            raise RuntimeError("output_verification_failed")
-        if partial_path.stat().st_size > manager.settings.max_output_bytes:
-            raise ValueError("output_too_large")
-        timeout = manager.settings.process_timeout_seconds
-        verify_media_output(
-            manager.registry.ffmpeg_path, partial_path, timeout, set_process, job["cancel_event"]
-        )
-        job["result_metadata"] = verify_profile(
-            manager.registry.ffmpeg_path,
-            source,
-            partial_path,
-            profile,
-            job["job_metadata"],
-            set_process,
-            timeout,
-        )

@@ -476,10 +476,10 @@ def test_control_first_pass(action, client, video, monkeypatch):
     import os
     import signal
 
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     # Stop the real process before exposing it to guarantee a deterministic test window.
-    real = jobs.run_ffmpeg
+    real = runner.run_ffmpeg
 
     def start(*args, **kwargs):
         args = list(args)
@@ -493,7 +493,7 @@ def test_control_first_pass(action, client, video, monkeypatch):
             args[8] = stopped
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(jobs, "run_ffmpeg", start)
+    monkeypatch.setattr(runner, "run_ffmpeg", start)
     request = select(client, video)
     request.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
     jid = client.post("/api/encoder/jobs", json=request).json["job_id"]
@@ -516,10 +516,10 @@ def test_control_first_pass(action, client, video, monkeypatch):
 def test_cancel_boundary(when, client, video, monkeypatch, tmp_path):
     import threading
 
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     name = "run_ffmpeg" if when == "between_passes" else "verify_media_output"
-    actual = getattr(jobs, name)
+    actual = getattr(runner, name)
     started = threading.Event()
     release = threading.Event()
 
@@ -529,7 +529,7 @@ def test_cancel_boundary(when, client, video, monkeypatch, tmp_path):
         assert release.wait(20)
         return result
 
-    monkeypatch.setattr(jobs, name, end_of_stage)
+    monkeypatch.setattr(runner, name, end_of_stage)
     request = select(client, video)
     request.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
     jid = client.post("/api/encoder/jobs", json=request).json["job_id"]
@@ -676,26 +676,26 @@ def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause, expected):
 
 
 def test_low_space_after_first_pass(client, video, monkeypatch, tmp_path):
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     request = select(client, video)
     request.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
-    actual = jobs.run_ffmpeg
-    disk = jobs.shutil.disk_usage
+    actual = runner.run_ffmpeg
+    disk = runner.shutil.disk_usage
 
     def lose_space(*args, **kwargs):
         result = actual(*args, **kwargs)
-        monkeypatch.setattr(jobs.shutil, "disk_usage", lambda path: disk(path)._replace(free=1000))
+        monkeypatch.setattr(runner.shutil, "disk_usage", lambda path: disk(path)._replace(free=1000))
         return result
 
     with monkeypatch.context() as patch:
-        patch.setattr(jobs, "run_ffmpeg", lose_space)
+        patch.setattr(runner, "run_ffmpeg", lose_space)
         jid = client.post("/api/encoder/jobs", json=request).json["job_id"]
         status = finish(client, jid)
         assert status["status"] == "failed" and status["error_code"] == "insufficient_storage"
         assert not list((tmp_path / "work").iterdir())
         assert not list((tmp_path / "results").iterdir())
-    monkeypatch.setattr(jobs.shutil, "disk_usage", disk)
+    monkeypatch.setattr(runner.shutil, "disk_usage", disk)
     again = client.post("/api/encoder/jobs", json=request)
     assert finish(client, again.json["job_id"])["status"] == "completed"
 
@@ -813,12 +813,12 @@ def test_migration_preserves_v1_and_rolls_back(tmp_path):
 def test_two_pass_attempts_and_cancel_before_read(client, video, monkeypatch, tmp_path):
     import threading
 
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     paths = []
     started = threading.Event()
     resume = threading.Event()
-    original = jobs.build_target_size_commands
+    original = runner.build_target_size_commands
 
     def watch(*args):
         paths.append(args[3])
@@ -827,7 +827,7 @@ def test_two_pass_attempts_and_cancel_before_read(client, video, monkeypatch, tm
             assert resume.wait(30)
         return original(*args)
 
-    monkeypatch.setattr(jobs, "build_target_size_commands", watch)
+    monkeypatch.setattr(runner, "build_target_size_commands", watch)
     params = select(client, video)
     params.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
 
@@ -859,13 +859,13 @@ def test_concurrent_publish_cancel_and_zip_clear(client, video, monkeypatch, tmp
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
-    import batchconv.jobs as jobs
+    from batchconv.jobs import manager as job_manager
 
     manager = client.application.extensions["batchconv_manager"]
     entered = threading.Event()
     release = threading.Event()
     trying = threading.Event()
-    replace = jobs.os.replace
+    replace = job_manager.os.replace
 
     def publish(src, dst):
         if Path(dst).parent == tmp_path / "results":
@@ -873,7 +873,7 @@ def test_concurrent_publish_cancel_and_zip_clear(client, video, monkeypatch, tmp
             assert release.wait(20)
         return replace(src, dst)
 
-    monkeypatch.setattr(jobs.os, "replace", publish)
+    monkeypatch.setattr(job_manager.os, "replace", publish)
     job = client.post("/api/encoder/jobs", json=select(client, video)).json["job_id"]
 
     def cancel():
@@ -986,7 +986,7 @@ def test_schema_and_worker_reject_malformed_v1(video, key):
 def test_refuse_substituted_valid_video(client, video, monkeypatch, tmp_path):
     import shutil
 
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     params = select(client, video)
     params["options"] = {"resolution": "source"}
@@ -997,7 +997,7 @@ def test_refuse_substituted_valid_video(client, video, monkeypatch, tmp_path):
     def substitute(*args, **kwargs):
         shutil.copyfile(wrong, args[2])
 
-    monkeypatch.setattr(jobs, "run_ffmpeg", substitute)
+    monkeypatch.setattr(runner, "run_ffmpeg", substitute)
     key = client.post("/api/encoder/jobs", json=params).json["job_id"]
     status = finish(client, key)
     assert status["status"] == "failed" and status["error_code"] == "output_verification_failed"
@@ -1119,9 +1119,9 @@ def test_sar_round_reference(tmp_path):
 
 
 def test_broken_pass_stats_never_start_second_pass(monkeypatch, client, video, tmp_path):
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
-    actual = jobs.run_ffmpeg
+    actual = runner.run_ffmpeg
     calls = []
 
     def truncate(*args, **kwargs):
@@ -1135,7 +1135,7 @@ def test_broken_pass_stats_never_start_second_pass(monkeypatch, client, video, t
     params = select(client, video)
     params.update(job_type="encoder_compress_target", options={"target_size_bytes": 1000000})
     with monkeypatch.context() as patch:
-        patch.setattr(jobs, "run_ffmpeg", truncate)
+        patch.setattr(runner, "run_ffmpeg", truncate)
         jid = client.post("/api/encoder/jobs", json=params).json["job_id"]
         status = finish(client, jid)
         assert status["status"] == "failed" and status["error_code"] == "pass_stats_invalid"
@@ -1411,7 +1411,7 @@ def test_new_resolution_real_output_and_colab(client, tmp_path, preset):
     ],
 )
 def test_resource_failure_recovery(fault, code, http, client, video, monkeypatch, tmp_path):
-    import batchconv.jobs as jobs
+    from batchconv.jobs import runner
 
     def fail(*args, **kwargs):
         raise fault()
@@ -1424,7 +1424,7 @@ def test_resource_failure_recovery(fault, code, http, client, video, monkeypatch
         assert not list((tmp_path / "imports").iterdir())
     req = select(client, video)
     with monkeypatch.context() as patch:
-        patch.setattr(jobs, "run_ffmpeg", fail)
+        patch.setattr(runner, "run_ffmpeg", fail)
         job = client.post("/api/encoder/jobs", json=req).json["job_id"]
         record = finish(client, job)
         assert record["status"] == "failed" and record["error_code"] == code

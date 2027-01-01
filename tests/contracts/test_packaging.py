@@ -46,7 +46,16 @@ def test_standalone_media_sources_are_current():
     } <= sources.keys()
     for name, source in sources.items():
         assert not name.startswith(
-            ("batchconv_server/", "batchconv/compute/", "batchconv/services/", "batchconv/api.")
+            (
+                "batchconv_server/",
+                "batchconv/compute/",
+                "batchconv/services/",
+                "batchconv/api.",
+                "batchconv/api/",
+                "batchconv/storage/",
+                "batchconv/jobs/",
+                "batchconv/jobs.",
+            )
         )
         origin = Path("colab/encoder_worker.py") if name == "batchconv_encoder_worker.py" else Path(name)
         if name.endswith(".schema.json"):

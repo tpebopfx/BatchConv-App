@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.3 · очередь, управление и выполнение · 01.01.2027
+
+На основе 488e25f файл jobs.py преобразован в пакет jobs с manager, control, runner, pending и recovery. Обновлены scripts/ui_transitions.py, tests/{test_stabilization,test_tz3}.py, tests/providers/test_local_adapter.py и tests/contracts/test_{job_control,packaging}.py. Изменённые места подстановки соответствуют фактическим вызовам, проверки сохранены.
+
+На Linux прошёл ruff check . и python -m pytest -q tests/providers/test_local_adapter.py tests/test_stabilization.py tests/test_tz3.py -k 'unregistered or legacy_module or operation_needs or posix or concurrent or control or cancel or pause or discard or corrupt or archive or recovery or restart or stop_timeout or shutdown or pass_attempts' (33). После уточнения имён импортов прошли 10 тестов управления, совместимости и упаковки. На более раннем чистом ZIP cc24412 прошли 325 тестов, все 4 прогона Chromium, 67 сценариев размеров, 59 сценариев FPS и 6 проверок S3, независимо от KI-01.
+
 ## S2.1.3 · восстановление владельца KI-32 · 01.01.2027
 
 После 268482b изменены batchconv/jobs.py, tools/registry.py и tests/providers/test_local_adapter.py. В SQLite v2 задействованы существующие закрытые метаданные, старые строки читаются по операциям из реестра. Решение и результат отражены в DECISIONS.md и KNOWN_ISSUES.md.

@@ -11,10 +11,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from batchconv import jobs
 from batchconv.api import create_app
 from batchconv.database import HistoryDatabase
 from batchconv.formats import FormatRegistry
+from batchconv.jobs import runner
 from batchconv.settings import Settings
 
 buf = io.BytesIO()
@@ -223,14 +223,14 @@ def test_shutdown_during_request(tmp_path):
 def test_cancelled_waiting(tmp_path):
     with session(tmp_path) as (c, m, s):
         gate, proceed = Event(), Event()
-        convert = jobs.convert_image
+        convert = runner.convert_image
 
         def defer(*a, **k):
             gate.set()
             assert proceed.wait(25)
             return convert(*a, **k)
 
-        with patch.object(jobs, "convert_image", side_effect=defer):
+        with patch.object(runner, "convert_image", side_effect=defer):
             first = send(c, "first").json["job_id"]
             try:
                 assert gate.wait(8)
@@ -291,7 +291,7 @@ def test_provider_preserves_shared_import(tmp_path, outcome, monkeypatch):
                 local.submit(token)
         else:
             gate, proceed = Event(), Event()
-            convert = jobs.convert_image
+            convert = runner.convert_image
 
             def delay(*args, **kwargs):
                 gate.set()
@@ -300,7 +300,7 @@ def test_provider_preserves_shared_import(tmp_path, outcome, monkeypatch):
                     raise ValueError("invalid_file")
                 return convert(*args, **kwargs)
 
-            monkeypatch.setattr(jobs, "convert_image", delay)
+            monkeypatch.setattr(runner, "convert_image", delay)
             j = local.submit(token).ref.job_id
             try:
                 assert gate.wait(7)
@@ -324,14 +324,14 @@ def test_provider_preserves_shared_import(tmp_path, outcome, monkeypatch):
 def test_stop_timeout_releases_waiting_import(tmp_path, monkeypatch):
     with session(tmp_path) as (c, m, _):
         started, resume = Event(), Event()
-        convert = jobs.convert_image
+        convert = runner.convert_image
 
         def delay(*args, **kwargs):
             started.set()
             assert resume.wait(10)
             return convert(*args, **kwargs)
 
-        monkeypatch.setattr(jobs, "convert_image", delay)
+        monkeypatch.setattr(runner, "convert_image", delay)
         active = send(c, "active").json["job_id"]
         try:
             assert started.wait(5)

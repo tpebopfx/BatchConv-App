@@ -243,7 +243,7 @@ def test_windows_control_projection(service, monkeypatch):
         with monkeypatch.context() as patch:
             job = service.manager._jobs[ref.job_id]
             patch.setitem(job, "process", SimpleNamespace(poll=lambda: None))
-            patch.setattr("batchconv.jobs.os", SimpleNamespace(name="nt"))
+            patch.setattr("batchconv.jobs.control.os", SimpleNamespace(name="nt"))
             for state, action in (("processing", "pause"), ("paused", "resume")):
                 patch.setitem(job, "status", state)
                 snapshot = local.status(ref)
@@ -269,16 +269,16 @@ def test_substitution_during_processing_cannot_publish(service, monkeypatch):
     token = local.prepare(
         JobSpec("converter", "convert", src.asset, "image_to_jpeg"), src, retain_import=True
     )
-    from batchconv import jobs
+    from batchconv.jobs import runner
 
-    original = jobs.convert_image
+    original = runner.convert_image
 
     def swap(*args):
         size = original(*args)
         src.path.write_bytes(b"x" * src.asset.size_bytes)
         return size
 
-    monkeypatch.setattr(jobs, "convert_image", swap)
+    monkeypatch.setattr(runner, "convert_image", swap)
     ref = local.submit(token).ref
     assert finished(local, ref).error_code == "source_unavailable"
     assert local.artifact(ref) is None
@@ -297,7 +297,9 @@ def test_substitution_during_processing_cannot_publish(service, monkeypatch):
 )
 def test_legacy_module_lookup_uses_the_registry_not_prefixes(service, operation, stored, expected):
     row = {"job_type": operation, "job_metadata": {"module_id": stored} if stored else {}}
-    assert service.manager._restored_module(row) == expected
+    from batchconv.jobs.recovery import restored_module
+
+    assert restored_module(service.manager.tools, row) == expected
 
 
 def test_ambiguous_operation_needs_explicit_module():

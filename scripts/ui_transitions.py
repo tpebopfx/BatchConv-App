@@ -14,8 +14,8 @@ from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
-import batchconv.jobs as jobs
 from batchconv.api import create_app
+from batchconv.jobs import runner
 from batchconv.settings import Settings
 from scripts.ui_check import media, wait_for_state
 
@@ -59,7 +59,7 @@ def check_encoder(page, root, manager):
     print("PASS QA-101 language, analysis, mode, settings, navigation", flush=True)
 
     # Throttle reads for the test fixture to keep a real FFmpeg process open during browser events.
-    run = jobs.run_ffmpeg
+    run = runner.run_ffmpeg
 
     def paced(*args, **kwargs):
         if kwargs.get("progress_offset") == 0:
@@ -70,7 +70,7 @@ def check_encoder(page, root, manager):
 
     attempts = []
     page.on("request", lambda r: attempts.append(r.method) if r.url.endswith("/api/encoder/jobs") else None)
-    with patch.object(jobs, "run_ffmpeg", paced):
+    with patch.object(runner, "run_ffmpeg", paced):
         get("#encoder-start").evaluate("b=>{b.click();b.click()}")
         wait_for_state(page, "() => state.encoder.progress>0 && state.encoder.can_pause")
         jid = page.evaluate("state.encoder.jobId")
