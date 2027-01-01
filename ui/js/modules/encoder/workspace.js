@@ -1,7 +1,7 @@
 import { $, action, el } from '../../components/dom.js';
 import { api, discardNativeImport, probeVideo } from '../../core/api.js';
 import { comparison, formatSize, formatTime, frameRate, number } from '../../core/format.js';
-import { poll, postJob } from '../../core/jobs.js';
+import { poll, postJob, requestNotifications } from '../../core/jobs.js';
 import { errorText, state, t } from '../../core/state.js';
 import { saveResult } from '../../integrations/exports.js';
 import { refreshHandoffs } from '../../integrations/selection.js';
@@ -234,6 +234,7 @@ function renderEncoder() {
 async function startEncoderJob() {
   const e = state.encoder;
   if (e.busy || $('encoder-start').disabled) return;
+  requestNotifications();
   const payload = {
     input_id: e.inputId,
     original_name: e.originalName,

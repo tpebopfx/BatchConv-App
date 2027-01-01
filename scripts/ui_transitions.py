@@ -8,7 +8,7 @@ import threading
 import time
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
@@ -16,6 +16,7 @@ from werkzeug.serving import make_server
 
 from batchconv.api import create_app
 from batchconv.jobs import runner
+from batchconv.services.notifications import NotificationMonitor
 from batchconv.settings import Settings
 from scripts.ui_check import import_test_bindings, media, wait_for_state
 
@@ -214,6 +215,61 @@ def check_access(page):
     print("PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow", flush=True)
 
 
+def check_background_controls(page, root, app):
+    """A simulated native sink controls the real worker while submission two is in flight."""
+    page.add_init_script("""
+        window.prompts = 0;
+        window.cancelled = "";
+        window.AndroidBridge = {
+            getPreference: () => "", uiReady: () => {},
+            getApiToken: () => """ + json.dumps(app.config["APP_TOKEN"]) + """,
+            requestJobNotifications: () => { window.prompts++; },
+            cancelledBatchJob: () => window.cancelled,
+        };
+        const send = window.fetch;
+        window.sent = 0;
+        window.fetch = async (path, options) => {
+            if (options?.method === "POST" && ["/api/jobs","/api/jobs/import"].includes(new URL(path).pathname)) {
+                if (++window.sent === 2) await new Promise(resolve => window.releaseUpload = resolve);
+            }
+            return send(path, options);
+        };
+    """)
+    page.reload()
+    import_test_bindings(page)
+    get = page.locator
+    get("#welcome-continue").click()
+    get("#file-input").set_input_files([root / "motion.mp4", root / "motion.mp4", root / "color0.png"])
+    get("#start-button").click()
+    wait_for_state(page, "() => window.releaseUpload && state.items[0].can_pause")
+    assert page.evaluate("window.prompts") == 1
+    service = app.extensions["batchconv_service"]
+    sink = Mock()
+    monitor = NotificationMonitor(service, sink)
+    jid = page.evaluate("state.items[0].jobId")
+    sink.takeAction.return_value = "pause"
+    assert monitor.refresh()
+    sink.takeAction.assert_called_once_with(jid)
+    wait_for_state(page, "() => state.items[0].can_resume")
+    assert sink.present.call_args.args[:3] == (jid, "converter", "paused")
+    sink.takeAction.return_value = "resume"
+    monitor.refresh()
+    wait_for_state(page, "() => state.items[0].can_pause")
+    sink.takeAction.return_value = "cancel"
+    monitor.refresh()
+    sink.cancelSeries.assert_called_once_with(jid)
+    page.evaluate("id => {window.cancelled = id; window.releaseUpload(); window.batchConvResume()}", jid)
+    wait_for_state(page, "() => !state.running && state.items.every(i => i.status === 'cancelled')")
+    assert page.evaluate("window.sent") == 2
+    assert not monitor.refresh()
+    get("#clear-button").click()
+    get("#file-input").set_input_files(root / "color0.png")
+    get("#start-button").click()
+    wait_for_state(page, "() => !state.running && state.items[0].status === 'completed'")
+    assert page.evaluate("window.sent") == 3
+    print("PASS native pause/resume, cancel during submission, skipped tail and isolated next batch")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -247,6 +303,8 @@ def main():
                         with patch.object(subprocess, "Popen", pace_converter):
                             check_partial(page, root)
                         check_access(page)
+                        with patch.object(subprocess, "Popen", pace_converter):
+                            check_background_controls(page, root, app)
                         assert not errors, errors
                     finally:
                         browser.close()

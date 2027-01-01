@@ -650,8 +650,17 @@ def test_reject_invalid_apk_report(tmp_path, monkeypatch, cause, expected):
             debug = "\napplication-debuggable" if cause == "debuggable" else ""
             return f"package: name='{package}' versionCode='100' versionName='1.4.0'\nsdkVersion:'24'\ntargetSdkVersion:'36'{debug}"
         if "permissions" in command:
-            return "uses-permission: name='android.permission.INTERNET'"
-        return "android:networkSecurityConfig\nandroid:allowBackup=false\nandroid:extractNativeLibs=true"
+            allowed = verifier.NOTIFICATION_PERMISSIONS | {"android.permission.INTERNET"}
+            return "\n".join(f"uses-permission: name='{p}'" for p in allowed)
+        return """android:networkSecurityConfig
+android:allowBackup=false
+android:extractNativeLibs=true
+      E: service (line=72)
+        A: android:name(0x01010003)="org.batchconv.bridge.ProcessingService"
+        A: android:exported(0x01010010)=(type 0x12)0x0
+        A: android:stopWithTask(0x0101036a)=(type 0x12)0xffffffff
+        A: android:foregroundServiceType(0x01010599)=(type 0x11)0x2001
+"""
 
     monkeypatch.setattr(verifier, "run", report)
     monkeypatch.setattr(verifier, "find_tool", lambda name, _: Path(name))

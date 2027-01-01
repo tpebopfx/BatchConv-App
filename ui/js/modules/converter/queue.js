@@ -1,7 +1,7 @@
 import { $, action, el, showToast } from '../../components/dom.js';
 import { api, discardNativeImport, probeVideo } from '../../core/api.js';
 import { formatSize, formatTime, frameRate, number } from '../../core/format.js';
-import { control, poll, postJob } from '../../core/jobs.js';
+import { control, poll, postJob, requestNotifications, seriesCancelled } from '../../core/jobs.js';
 import { errorText, state, t, terminal, uid } from '../../core/state.js';
 import { downloadItem } from '../../integrations/exports.js';
 import { refreshHandoffs } from '../../integrations/selection.js';
@@ -195,13 +195,17 @@ function renderQueue() {
 
 async function startBatch() {
   if (state.running) return;
+  requestNotifications();
+  // Only IDs accepted during this run can cancel its unsubmitted tail.
+  const submitted = new Set();
+  const cancelled = () => state.cancel || seriesCancelled(submitted);
   state.running = true;
   state.cancel = false;
   renderQueue();
   const polls = [];
   try {
     for (const i of state.items.filter((i) => !i.jobId && i.profileId && !i.error)) {
-      if (state.cancel) {
+      if (cancelled()) {
         i.status = 'cancelled';
         continue;
       }
@@ -209,7 +213,7 @@ async function startBatch() {
       renderQueue();
       try {
         if (i.probe) await i.probe;
-        if (state.cancel) {
+        if (cancelled()) {
           i.status = 'cancelled';
           continue;
         }
@@ -232,9 +236,10 @@ async function startBatch() {
           i,
         );
         i.jobId = job.job_id;
+        submitted.add(i.jobId);
         i.mime = state.profiles.find((p) => p.id === i.profileId).mime;
         i.status = 'queued';
-        if (state.cancel) await control(i, 'cancel');
+        if (cancelled()) await control(i, 'cancel');
         polls.push(poll(i, renderQueue));
       } catch (e) {
         i.status = 'failed';

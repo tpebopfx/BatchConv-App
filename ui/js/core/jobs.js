@@ -1,6 +1,23 @@
 import { showToast } from '../components/dom.js';
 import { api } from './api.js';
-import { errorText, terminal, uid } from './state.js';
+import { bridge, errorText, terminal, uid } from './state.js';
+
+function requestNotifications() {
+  // Optional on desktop, older WebViews and devices without notification access.
+  try {
+    bridge?.requestJobNotifications?.();
+  } catch {
+    // The foreground UI and local worker remain available.
+  }
+}
+
+function seriesCancelled(submitted) {
+  try {
+    return submitted.has(bridge?.cancelledBatchJob?.());
+  } catch {
+    return false;
+  }
+}
 
 async function control(item, action) {
   if (!item.jobId || terminal(item.status)) return;
@@ -52,4 +69,4 @@ async function poll(item, render) {
   item.requestId = null;
 }
 
-export { control, poll, postJob };
+export { control, poll, postJob, requestNotifications, seriesCancelled };

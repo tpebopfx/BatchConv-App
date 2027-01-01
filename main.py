@@ -78,6 +78,7 @@ def run_android() -> None:
             self.server_thread = None
             self.webview = None
             self.native_bridge = None
+            self.notifications = None
             return self.root_box
 
         def on_start(self):
@@ -190,6 +191,15 @@ def run_android() -> None:
                 activity = PythonActivity.mActivity
                 if activity.isFinishing() or activity.isDestroyed():
                     raise RuntimeError("activity_gone")
+                if self.notifications is None:
+                    from batchconv.services.notifications import NotificationMonitor
+
+                    notifier = autoclass("org.batchconv.bridge.JobNotifier")
+                    self.notifications = NotificationMonitor(
+                        self._flask_app.extensions["batchconv_service"],
+                        notifier(activity.getApplicationContext()),
+                    )
+                    self.notifications.start()
                 self.webview = WebView(activity)
                 settings = self.webview.getSettings()
                 settings.setJavaScriptEnabled(True)
@@ -237,6 +247,8 @@ def run_android() -> None:
                 if self.paused:
                     self.webview.onPause()
                 else:
+                    if self.notifications:
+                        self.notifications.sink.resumed()
                     self.webview.onResume()
                     self.webview.evaluateJavascript("window.batchConvResume?.()", None)
 
@@ -246,6 +258,9 @@ def run_android() -> None:
 
         def on_stop(self):
             self.stopped = True
+            if self.notifications:
+                self.notifications.close()
+                self.notifications = None
             self.generation += 1
             Runnable(self._dispose)(self.generation)
             try:

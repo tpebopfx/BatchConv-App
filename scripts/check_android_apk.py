@@ -110,6 +110,10 @@ def inspect_bundle(archive, components):
     for path, data in tar_entries(archive, "assets/private.tar"):
         name = path.removeprefix("./")
         assets.add(name)
+        if name.startswith("ui/") and name.endswith((".js", ".css", ".html", ".json")):
+            path = (root / name).resolve()
+            if not path.is_relative_to(root / "ui") or not path.is_file() or path.read_bytes() != data:
+                raise ValueError("Unexpected or outdated UI resource in APK")
         if name in notices and (root / name).read_bytes() != data:
             raise ValueError("Outdated license text in APK")
     check_modules(assets)
@@ -150,6 +154,35 @@ def all_libraries(archive, libraries, components):
         if not name.endswith("/libpybundle.so"):
             yield name, archive.read(name)
     yield from inspect_bundle(archive, components)
+
+
+NOTIFICATION_PERMISSIONS = {
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.WAKE_LOCK",
+}
+
+
+def check_processing_service(manifest, permissions):
+    missing = NOTIFICATION_PERMISSIONS - permissions
+    if missing:
+        raise ValueError("Missing processing permissions: " + ", ".join(sorted(missing)))
+    services = re.findall(r"E: service\b[^\n]*\n((?: +A: [^\n]*\n?)+)", manifest)
+    found = [s for s in services if '"org.batchconv.bridge.ProcessingService"' in s]
+    if len(found) != 1:
+        raise ValueError("Missing or duplicated ProcessingService")
+    attributes = dict(
+        re.findall(r"android:(\w+)\([^)]*\)=\(type 0x\w+\)(0x\w+)", found[0])
+    )
+    if (
+        "android:process(" in found[0]
+        or int(attributes.get("exported", "-1"), 0) != 0
+        or int(attributes.get("stopWithTask", "0"), 0) != 0xFFFFFFFF
+        or int(attributes.get("foregroundServiceType", "0"), 0) != 0x2001
+    ):
+        raise ValueError("ProcessingService must be private, in-process and limited to dataSync/mediaProcessing")
 
 
 def main() -> int:
@@ -258,11 +291,13 @@ def main() -> int:
         (permissions & forbidden_permissions)
         | (
             permissions
+            - NOTIFICATION_PERMISSIONS
             - {"android.permission.INTERNET", args.package_id + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
         )
     )
     if unexpected:
         raise SystemExit("Unexpected broad storage/media permissions: " + ", ".join(unexpected))
+    check_processing_service(manifest, permissions)
     print("Permissions: " + ", ".join(sorted(permissions)))
 
     print("[5/5] ELF PT_LOAD 16-KB alignment")

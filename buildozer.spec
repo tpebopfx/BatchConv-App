@@ -24,7 +24,8 @@ android.release_artifact = apk
 android.minapi = 24
 android.ndk = 28c
 android.archs = arm64-v8a
-android.permissions = INTERNET
+android.permissions = INTERNET,POST_NOTIFICATIONS,FOREGROUND_SERVICE,FOREGROUND_SERVICE_DATA_SYNC,FOREGROUND_SERVICE_MEDIA_PROCESSING,WAKE_LOCK
+p4a.extra_args = --extra-manifest-application-xml='<service android:name="org.batchconv.bridge.ProcessingService" android:exported="false" android:stopWithTask="true" android:foregroundServiceType="dataSync|mediaProcessing" />'
 android.allow_backup = False
 android.accept_sdk_license = True
 android.add_src = android_src

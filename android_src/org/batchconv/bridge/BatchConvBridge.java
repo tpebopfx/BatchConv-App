@@ -74,6 +74,16 @@ public final class BatchConvBridge extends WebChromeClient implements PythonActi
         }
     }
 
+    @JavascriptInterface public void requestJobNotifications() {
+        if (!closed) activity.runOnUiThread(() -> {
+            if (!closed) JobNotifier.requestPermission(activity);
+        });
+    }
+
+    @JavascriptInterface public String cancelledBatchJob() {
+        return closed ? "" : JobNotifier.cancelledJob();
+    }
+
     @JavascriptInterface public void uiReady() { if (!closed) ready=true; }
     public boolean isReady() { return ready && !closed; }
 
