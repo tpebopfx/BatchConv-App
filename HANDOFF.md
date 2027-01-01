@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.3 · итог проверки и продолжение · 01.01.2027
+
+Ветка feature/s2-1-structure. Проверен [код 392936e](https://github.com/tpebopfx/BatchConv-App/commit/392936e3a7316260653be4fca4ef984a353e50a8). S2.1.0…S2.1.3 завершены на Linux. Изменены batchconv/tools/{converter,encoder}, media/profile.py, formats.py, handoff.py, jobs/, storage/, compute/preparation.py, реестр инструментов, генератор и автономный блокнот, проверки в tests/ и scripts/ui_transitions.py. Исправлены KI-29…32. После коммита кода обновлены только документы, план и доказательства в docs/evidence/s21.
+
+В чистой распаковке сверены 354 файла, 344 теста без ошибок и пропусков, 4 сценария Chromium, проверки JVM, работы без FFmpeg и нехватки ресурсов. Совпали 22 плана, 21 маршрут, 26 ответов, 512 конфигураций и 768 сценариев планирования. Проверены 67 сценариев размеров, 59 FPS, 4 нагрузочных видео, дополнительная калибровка размера, автономный блокнот и 6 тестов совместимости с S3. Аудит requirements.lock заблокирован KI-01. [Сводка](docs/evidence/s21/report.json). Подробности в [протоколе](TEST_REPORT.md).
+
+Далее [S2.1.4](docs/S2_1.md). Сверить SHA и дерево, начать с фиксации имён всех endpoint и проверок авторизации до чтения тела. API пока в batchconv/api.py. Если доступна исправленная совместимая Pillow, вернуть приоритет 1.4.0 в feature/tz3. Для этого снимка нет CI, APK, физического Android и реальной сессии Colab. Не переносить сервер и не объединять ветки. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.3 · очередь, управление и выполнение · 01.01.2027
 
 На основе 488e25f файл jobs.py преобразован в пакет jobs с manager, control, runner, pending и recovery. Обновлены scripts/ui_transitions.py, tests/{test_stabilization,test_tz3}.py, tests/providers/test_local_adapter.py и tests/contracts/test_{job_control,packaging}.py. Изменённые места подстановки соответствуют фактическим вызовам, проверки сохранены.
