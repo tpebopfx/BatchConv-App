@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## S2.1.5 · модули интерфейса · 01.01.2027
+
+Проверенная база 5e3c92d, 379 файлов, SHA-256 ZIP 8e59ecd7d8b8247b496ebd055eaad808635658817bd8c845eddfce0257fd86b5. Разделены ui/app.js и style.css, добавлены ui/js и ui/styles. Обновлены index.html, messages.json, scripts/ui_*, quality.sh, проверка состава APK, tests/test_frontend_security.py и tests/contracts/test_ui_assets.py.
+
+Из 40 снимков Chromium до и после переноса совпали 40. Команда PYTHONPATH=. python docs/evidence/s215/compare_views.py выполняется из двух распаковок одним и тем же скриптом. Прошли ruff check ., проверка синтаксиса Node, 41 проверка pytest API, ресурсов и упаковки, scripts.ui_addendum с отказом записи на ПК и имитацией моста. Упаковку и WebView нужно проверить отдельно. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее полная проверка ZIP и Android. По поручению владельца от этого шага выделить feature/android-job-notification для уведомления активной задачи. Зафиксировать проверенный SHA обеих веток. Не сливать ветки. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.4 · итог проверки на Linux · 01.01.2027
 
 Ветка feature/s2-1-structure. Проверен [код efd0827](https://github.com/tpebopfx/BatchConv-App/commit/efd0827e1009deb5d22f94d838fe723d7e1f6996). После 67e9644 разделены batchconv/api/, storage/{database,schema,imports}.py, обновлены jobs/manager.py, services/jobs.py, совместимые импорты, tests/contracts/, tests/test_database.py и tests/test_tz3.py. Устранены KI-33…35. Версия БД, пути, 24 правила Flask, интерфейс и заданные форматы сохранены. В итоговом коммите добавлены отчёт и сценарии проверки в docs/evidence/s214, обновлены план и заметки.

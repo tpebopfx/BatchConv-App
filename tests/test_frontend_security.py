@@ -3,8 +3,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def all_scripts():
+    return "\n".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "ui").rglob("*.js")))
+
+
 def test_frontend_uses_real_api_and_has_no_fake_conversion_path():
-    js = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    js = all_scripts()
     assert "fetch(`${apiBase}${path}`" in js
     assert "'/api/jobs'" in js
     assert "'/api/archives'" in js
@@ -52,7 +56,7 @@ def test_android_picker_and_scoped_storage_bridge_are_present():
 
 def test_progress_uses_semantic_element_compatible_with_strict_csp():
     html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
-    js = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    js = all_scripts()
     assert '<progress class="progress-fill" id="overall-progress"' in html
     assert "overall-progress" in js
     assert ".style.width" not in js
@@ -60,7 +64,7 @@ def test_progress_uses_semantic_element_compatible_with_strict_csp():
 
 def test_history_cleanup_is_an_explicit_user_action():
     html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
-    js = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    js = all_scripts()
     assert 'id="clear-history"' in html
     assert "DELETE" in js and "/api/history/terminal" in js
     assert "window.confirm" in js

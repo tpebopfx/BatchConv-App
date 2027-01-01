@@ -17,7 +17,7 @@ from werkzeug.serving import make_server
 from batchconv.api import create_app
 from batchconv.jobs import runner
 from batchconv.settings import Settings
-from scripts.ui_check import media, wait_for_state
+from scripts.ui_check import import_test_bindings, media, wait_for_state
 
 
 def check_language(page, messages):
@@ -231,6 +231,7 @@ def main():
                         page.on("pageerror", lambda err: errors.append(str(err)))
                         expect.set_options(timeout=20000)
                         page.goto(f"http://127.0.0.1:{server.server_port}")
+                        import_test_bindings(page)
                         page.locator("#welcome-continue").click()
                         expect(page.locator("#supported-inputs")).to_contain_text(".wav")
                         check_encoder(page, root, manager)

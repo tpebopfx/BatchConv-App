@@ -123,6 +123,11 @@ def inspect_bundle(archive, components):
         "ui/index.html",
         "colab/BatchConv_Encoder.ipynb",
     }
+    required.update(
+        path.relative_to(root).as_posix()
+        for path in (root / "ui").rglob("*")
+        if path.is_file() and path.suffix in {".css", ".js"}
+    )
     if required - assets or not {"main.py", "main.pyc"}.intersection(assets):
         raise ValueError("Missing application resources")
     if any(name.endswith((".sqlite3", ".keystore", ".jks", ".env")) for name in assets):

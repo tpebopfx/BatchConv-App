@@ -13,7 +13,9 @@ PY
 python -m compileall -q batchconv main.py colab scripts recipes
 ruff check .
 python scripts/check_progress.py
-node --check ui/app.js
+while IFS= read -r -d '' script; do
+    node --input-type=module --check < "$script"
+done < <(find ui -type f -name '*.js' -print0)
 bash scripts/test_transfers.sh
 python -m scripts.pressure_check
 python scripts/generate.py

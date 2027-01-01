@@ -1,5 +1,6 @@
 {
   "en": {
+    "settings.failed": "Could not save the setting. Please try again.",
     "a11y.changeLanguage": "Change language",
     "a11y.changeTheme": "Change theme",
     "a11y.mainNav": "Main navigation",
@@ -392,6 +393,7 @@
     "zipReady": "ZIP archive is ready."
   },
   "ru": {
+    "settings.failed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
     "a11y.changeLanguage": "Сменить язык",
     "a11y.changeTheme": "Сменить тему",
     "a11y.mainNav": "Основная навигация",

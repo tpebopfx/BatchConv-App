@@ -1,0 +1,22 @@
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(9px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menu-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes shade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome[open] { animation: panel-in .24s ease-out; }
+  .side-menu[open] { animation: menu-in .24s cubic-bezier(.15,.8,.35,1); }
+  dialog[open]::backdrop { animation: shade-in .18s ease-out; }
+  .license-card[open] .license-text { animation: panel-in .18s ease-out; }
+  .license-card summary::after, .social, .side-nav button, .menu-trigger {
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+  }
+  .social:active, .side-nav button:active, .menu-trigger:active { transform: scale(.97); }
+}

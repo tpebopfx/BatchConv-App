@@ -12,7 +12,7 @@ from batchconv.api import create_app
 from batchconv.settings import Settings
 from scripts.check_fps import make_source
 from scripts.ui_addendum import fits
-from scripts.ui_check import wait_for_state
+from scripts.ui_check import import_test_bindings, wait_for_state
 
 
 def exercise(page, url, folder):
@@ -22,6 +22,7 @@ def exercise(page, url, folder):
     page.on("request", lambda r: requests.append(r.url) if r.method == "POST" else None)
     page.add_init_script("localStorage.setItem('batchconv.hideWelcome','1')")
     page.goto(url)
+    import_test_bindings(page)
     get = page.locator
     expect(get("#supported-inputs")).to_contain_text(".mp4")
     rates = ["2877/100", "2877123/100000", "30000/1001", "jitter"]

@@ -17,6 +17,17 @@ from batchconv.api import create_app
 from batchconv.settings import Settings
 
 
+def import_test_bindings(page):
+    """Expose only on the Playwright page, never on the production window."""
+    page.evaluate("""async () => {
+        const {state, t} = await import('/assets/js/core/state.js');
+        const {comparison} = await import('/assets/js/core/format.js');
+        const {saveResult} = await import('/assets/js/integrations/exports.js');
+        const {loadHistory} = await import('/assets/js/pages/history.js');
+        Object.assign(window, {state, t, comparison, saveResult, loadHistory});
+    }""")
+
+
 def wait_for_state(page, predicate, *, arg=None, timeout=30):
     """Poll via the automation protocol. In-page eval is prohibited by the application CSP."""
     deadline = time.monotonic() + timeout
@@ -58,6 +69,7 @@ def exercise(page, base, directory):
     page.set_default_timeout(45000)
     expect.set_options(timeout=45000)
     page.goto(base)
+    import_test_bindings(page)
     page.locator("#welcome-continue").click()
     get = page.locator
     expect(get("#supported-inputs")).to_contain_text(".wav")
@@ -277,6 +289,7 @@ def exercise(page, base, directory):
     get("#tab-history").click()
     expect(get(".history-card")).to_have_count(5)
     page.reload()
+    import_test_bindings(page)
     expect(get("#welcome")).to_be_visible()
     expect(get("#welcome-language")).to_have_text("EN")
     get("#welcome-continue").click()
@@ -360,8 +373,8 @@ def exercise_bridge_contract(browser, base, app, directory):
             """
             window.events=[];
             window.AndroidBridge={
-                getPreference:()=>"",
-                setPreference:()=>{},
+                getPreference:key=>localStorage.getItem("test."+key)||"",
+                setPreference:(key,value)=>localStorage.setItem("test."+key,value),
                 getApiToken:()=>"""
             + json.dumps(app.config["APP_TOKEN"])
             + """,
@@ -380,6 +393,7 @@ def exercise_bridge_contract(browser, base, app, directory):
             """
         )
         page.goto(base)
+        import_test_bindings(page)
         page.locator("#welcome-continue").click()
         expect(page.locator("html")).to_have_attribute("data-bridge-ready", "true")
         assert "ready" in page.evaluate("events")

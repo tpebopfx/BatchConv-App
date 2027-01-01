@@ -229,6 +229,34 @@ def native(browser, app, urls):
     print("PASS preference restored via simulated Android bridge on a different loopback port")
 
 
+def failed_preferences(browser, app, url):
+    for native in (False, True):
+        page = browser.new_page()
+        page.add_init_script("""
+            localStorage.setItem("batchconv.lang","unknown");
+            localStorage.setItem("batchconv.theme","unknown");
+            Storage.prototype.setItem=()=>{throw Error("write denied")};
+        """)
+        if native:
+            page.add_init_script("""window.AndroidBridge={
+                getPreference:()=>"",setPreference:()=>{},uiReady:()=>{},
+                getApiToken:()=>""" + json.dumps(app.config["APP_TOKEN"]) + "}")
+        page.goto(url)
+        expect(page.locator("#welcome")).to_be_visible()
+        page.locator("#welcome-language").click()
+        page.locator("#welcome-theme").click()
+        page.locator("#hide-welcome").click()
+        expect(page.locator("#hide-welcome")).not_to_be_checked()
+        expect(page.locator("#show-welcome")).to_be_checked()
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+        expect(page.locator("#toast")).to_contain_text("Не удалось сохранить")
+        page.reload()
+        expect(page.locator("#welcome")).to_be_visible()
+        page.close()
+    print("PASS invalid saved settings and failed writes on desktop and simulated Android")
+
+
 def main():
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
@@ -243,6 +271,7 @@ def main():
                 try:
                     exercise(browser, urls[0], tmp)
                     native(browser, app, urls)
+                    failed_preferences(browser, app, urls[0])
                 finally:
                     browser.close()
         finally:

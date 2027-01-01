@@ -1,0 +1,53 @@
+/* Display and encode use the same aspect-ratio calculation. */
+.size-pair {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 24px minmax(0,1.15fr);
+  align-items: center;
+  margin-top: 16px;
+}
+.size-source, .size-target {
+  position: relative;
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 86px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.size-pair strong {
+  color: var(--text);
+  font-size: clamp(12px, 3vw, 15px);
+  font-variant-numeric: tabular-nums;
+}
+.size-arrow { color: var(--muted); text-align: center; }
+.size-ready .size-target {
+  background: linear-gradient(120deg, rgba(240,77,89,.10), transparent),var(--surface-2);
+  border-color: rgba(240,77,89,.45);
+}
+.size-target select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  font-weight: 750;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.size-target select:disabled { cursor: default; }
+.size-target:has(select:not(:empty)) { gap: 28px; }
+.size-target option { color: var(--text); background: var(--surface); }
+.size-target select:empty { display:none; }
+.size-target:focus-within { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.size-target select:focus { outline: none; }

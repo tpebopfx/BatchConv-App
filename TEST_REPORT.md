@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.5 · модули интерфейса · 01.01.2027
+
+Проверенная база 5e3c92d, 379 файлов, SHA-256 ZIP 8e59ecd7d8b8247b496ebd055eaad808635658817bd8c845eddfce0257fd86b5. Разделены ui/app.js и style.css, добавлены ui/js и ui/styles. Обновлены index.html, messages.json, scripts/ui_*, quality.sh, проверка состава APK, tests/test_frontend_security.py и tests/contracts/test_ui_assets.py.
+
+Из 40 снимков Chromium до и после переноса совпали 40. Команда PYTHONPATH=. python docs/evidence/s215/compare_views.py выполняется из двух распаковок одним и тем же скриптом. Прошли ruff check ., проверка синтаксиса Node, 41 проверка pytest API, ресурсов и упаковки, scripts.ui_addendum с отказом записи на ПК и имитацией моста. Упаковку и WebView нужно проверить отдельно.
+
 ## Протокол S2.1.4 · 01.01.2027
 
 [Отчёт](docs/evidence/s214/report.json) · [JUnit](docs/evidence/s214/tests.xml) · [Повторение проверок](docs/S2_1.md) · [Контракт API и БД](tests/contracts/api.json).
