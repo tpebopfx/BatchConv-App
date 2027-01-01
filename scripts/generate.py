@@ -24,6 +24,7 @@ files = {
         "media/timing",
         "tools/__init__",
         "tools/converter/__init__",
+        "tools/converter/profiles",
         "tools/converter/audio",
         "tools/converter/image/__init__",
         "tools/converter/image/formats",

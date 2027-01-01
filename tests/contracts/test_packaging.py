@@ -23,6 +23,7 @@ def test_standalone_media_sources_are_current():
     sources = ast.literal_eval(assignment.value)
     assert {
         "batchconv/media/ffmpeg.py",
+        "batchconv/tools/converter/profiles.py",
         "batchconv/tools/converter/audio.py",
         "batchconv/tools/encoder/plan.py",
     } <= sources.keys()

@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## S2.1.1 · независимый каталог · 01.01.2027
+
+База 1190306 из feature/execution-foundation. Изменены batchconv/formats.py, handoff.py, tools/converter/{module,profiles,audio,video,image/formats}.py, tools/encoder/manifest.py, scripts/generate.py, блокнот, tests/contracts/test_{packaging,profile_boundaries}.py, архитектура и решения. План S2.1.1 подтверждён на Linux.
+
+На исходной версии 4 из 5 новых сценариев не прошли, в том числе два из-за отсутствия нового каталога. После python scripts/generate.py прошли 75 тестов командой python -m pytest -q tests/contracts tests/providers tests/test_formats.py tests/test_image_profile_matrix.py tests/test_colab_worker.py. Добавочный тест сначала ожидал только MP3. При наличии MOV и AAC база корректно поддерживает и M4A. После исправления ожидания файл test_profile_boundaries.py прошёл 6/6. Совпали все 22 плана и публичные данные 512 синтетических конфигураций кодеков на основе seed 20270101. Ruff, scripts.no_media_check и автономный запуск трёх ячеек без сети успешны, подмена имени отклонена. Подробности в [протоколе](TEST_REPORT.md).
+
+Следующий шаг S2.1.2 — разделить файлы семейств и планирование энкодера. Проверять прежние импорты, выходные данные и блокнот на каждом этапе. KI-01 остаётся открытой. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.0 · план и исходный снимок · 31.12.2026
 
 Снимок 1d51015 в feature/execution-foundation. Исполняемый код a72169e. В ROADMAP.md, docs/S2_1.md, docs/MIGRATION.md, REQUIREMENTS_TRACKER.md и AGENTS.md сохранён план S2.1 и порядок возврата. В этой точке код приложения не менялся.

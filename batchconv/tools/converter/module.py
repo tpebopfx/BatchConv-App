@@ -1,6 +1,6 @@
 from ...core.errors import ContractError
-from ...handoff import PROFILES
 from ..base import ExecutionPlan, ToolDescriptor
+from . import profiles
 
 
 class Converter:
@@ -8,14 +8,17 @@ class Converter:
     descriptor = ToolDescriptor("converter", ("convert",), ("image", "audio", "video"), "nav.converter")
 
     def validate(self, spec):
-        if spec.profile_id not in PROFILES:
+        if spec.profile_id not in profiles.CATALOG:
             raise ContractError("invalid_profile")
         if spec.options or spec.allow_mpeg4:
             raise ContractError("invalid_options")
         return spec
 
     def requirements(self, spec):
-        return "pillow" if spec.profile_id.startswith("image_to_") else "ffmpeg"
+        profile = profiles.CATALOG.get(spec.profile_id)
+        if profile is None:
+            raise ContractError("invalid_profile")
+        return profile.engine
 
     def plan(self, spec, formats, analysis=None):
         profile = formats.get(spec.profile_id)

@@ -4,12 +4,16 @@ import hashlib
 import uuid
 from pathlib import Path
 
-from .formats import AUDIO_DEMUXERS, IMAGE_INPUTS, VIDEO_DEMUXERS
+# Colab v2 is an explicit wire allowlist. Enabling a local format or decoder
+# must not silently extend the set of inputs that a notebook accepts.
+_IMAGE_INPUTS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
+_AUDIO_INPUTS = (".wav", ".mp3", ".flac", ".aac", ".m4a", ".ogg", ".opus")
+_VIDEO_INPUTS = (".mp4",)
 
 PROFILES = {
-    **{f"image_to_{key}": IMAGE_INPUTS for key in ["png", "jpeg", "bmp", "webp"]},
-    **{f"audio_to_{key}": tuple(AUDIO_DEMUXERS) for key in ["wav", "flac", "aac", "mp3", "ogg_opus"]},
-    **{f"video_{key}": tuple(VIDEO_DEMUXERS) for key in ["mp4_h264_aac", "mp4_mpeg4_aac", "webm_vp9_opus"]},
+    **{f"image_to_{key}": _IMAGE_INPUTS for key in ["png", "jpeg", "bmp", "webp"]},
+    **{f"audio_to_{key}": _AUDIO_INPUTS for key in ["wav", "flac", "aac", "mp3", "ogg_opus"]},
+    **{f"video_{key}": _VIDEO_INPUTS for key in ["mp4_h264_aac", "mp4_mpeg4_aac", "webm_vp9_opus"]},
 }
 
 

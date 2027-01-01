@@ -176,10 +176,9 @@ class FormatRegistry:
         self._profiles = self._build_profiles()
 
     def _build_profiles(self) -> dict[str, FormatProfile]:
-        from .tools.converter import audio, video
-        from .tools.converter.image import formats as image
+        from .tools.converter.profiles import available_profiles
 
-        return {**image.profiles(), **video.profiles(self), **audio.profiles(self)}
+        return available_profiles(self)
 
     def get(self, profile_id: str) -> FormatProfile | None:
         return self._profiles.get(profile_id)

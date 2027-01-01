@@ -4,7 +4,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from batchconv.handoff import HandoffNameError, portable_name
 from batchconv.media.errors import EncoderError
 from batchconv.tools.encoder.options import VIDEO_EXTENSIONS, validate_encoder_options
 
@@ -13,6 +12,8 @@ def build_colab_manifest(
     source_name: str, source_size: int, job_type: str, options: dict[str, Any], source_sha256: str
 ) -> dict[str, Any]:
     """Create a portable Colab handoff. It contains no local paths, tokens, or argv."""
+    from batchconv.handoff import HandoffNameError, portable_name
+
     normalized = validate_encoder_options(job_type, options)
     try:
         name = portable_name(source_name)
