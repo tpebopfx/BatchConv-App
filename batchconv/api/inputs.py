@@ -8,10 +8,7 @@ from pathlib import Path
 from flask import Flask, g, jsonify
 
 from ..core.errors import ContractError
-from ..encoder import (
-    VIDEO_EXTENSIONS,
-    EncoderError,
-)
+from ..encoder import VIDEO_EXTENSIONS, EncoderError
 from ..jobs import JobManager
 from ..services.jobs import JobService
 from ..settings import Settings

@@ -9,11 +9,7 @@ from pathlib import Path
 
 from flask import Flask, g, jsonify, request
 
-from ..encoder import (
-    VIDEO_EXTENSIONS,
-    EncoderError,
-    resolution_choices,
-)
+from ..encoder import VIDEO_EXTENSIONS, EncoderError, resolution_choices
 from ..jobs import JobManager, ManagerClosed
 from ..services.jobs import JobService
 from ..settings import Settings

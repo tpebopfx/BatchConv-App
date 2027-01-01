@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## S2.1.4 · передача, результаты и история · 01.01.2027
+
+После 17cec9f созданы api/{handoff,history,results}.py, обновлена карта ARCHITECTURE.md. Фабрика регистрирует группы явно. Сохраняются порядок декораторов, оба адреса одного блокнота, имена endpoint, блокировка выдачи результата и прежний набор полей истории.
+
+Linux. После каждой из двух групп прошли 30 тестов test_api_contract.py, ruff check . и сравнение 21 маршрута, 26 ответов и сумм результатов measure.py. Отдельно прошли 23 теста pytest -k 'colab or manifest or handoff or notebook or schema_v2' и 31 тест -k 'result or archive or recovery or clear or cleanup or sql or history or paging or retry_identity or shutdown or migration or restart'. Реальный Google Colab не использовался.
+
 ## S2.1.4 · импорт и локальные задания · 01.01.2027
 
 После 70834c1 вынесены api/{inputs,encoder,converter,jobs}.py. Обработчики используют путь, полученный при удержании импорта. Прежний порядок сохранён. Сначала авторизация и чтение управляющих полей, далее проверка повтора и только затем удержание файла. Кеш общий для обоих инструментов в рамках одного приложения. Изменены tests/test_tz3.py и tests/contracts/test_api_contract.py.
