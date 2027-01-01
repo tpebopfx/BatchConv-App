@@ -1,0 +1,175 @@
+{
+  "snapshot": "ebe4b85d51f22761978276f2ab886c89e01bb2ae",
+  "archive_sha256": "71c2306c5b5912c82ae9f4292eb69c5c517240598f1de5dcfc8c5e4d95f980eb",
+  "platform": "Linux, Python 3.14",
+  "pre_fix_8_regressions": true,
+  "verified_with_ffmpeg": [
+    {
+      "tool": "encoder",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "completed"
+    },
+    {
+      "tool": "encoder",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "cancelled"
+    },
+    {
+      "tool": "encoder",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "failed"
+    },
+    {
+      "tool": "converter",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "completed"
+    },
+    {
+      "tool": "converter",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "cancelled"
+    },
+    {
+      "tool": "converter",
+      "stage": "verifying",
+      "progress": 99.5,
+      "before": 100,
+      "after": 99,
+      "final_status": "failed"
+    }
+  ],
+  "pytest_passed": 417,
+  "pytest_skipped": 0,
+  "local_checks": [
+    "PASS 34 tasks, 112 QA cases, 81 verified, 6 P2 items, documents and evidence",
+    "PASS: 120 v4 IDs, priorities, stages, issue references and summary",
+    "PASS JVM: import bounds, EOF, byte integrity, queue, cancellation, failed close",
+    "PASS JVM: exact project links, explicit gestures, no redirects or direct Colab",
+    "PASS JVM: notification language, progress, allowed actions and stale commands",
+    "PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable",
+    "PASS child address-space limit",
+    "PASS kernel ENOSPC, FFmpeg failed write and unchanged source",
+    "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract",
+    "PASS QA-101 language, analysis, mode, settings, navigation",
+    "PASS QA-051 one POST, one job and one working directory",
+    "PASS QA-057 pass 1, same PID, paused time excluded from ETA",
+    "PASS QA-102 EN to RU while paused and after completion, no restart",
+    "PASS QA-058 cancelled paused process, retry enabled",
+    "PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results",
+    "PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow",
+    "PASS native pause/resume, cancel during submission, skipped tail and isolated next batch",
+    "PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering",
+    "PASS welcome persistence, drawer, exact links, 46 license cards, RU/EN, both themes, 320/768, size selection",
+    "PASS preference restored via simulated Android bridge on a different loopback port",
+    "PASS invalid saved settings and failed writes on desktop and simulated Android",
+    "PASS FPS queue, encoder, history, exact fractions, RU/EN, themes, reset, stale and failed probes"
+  ],
+  "targeted_passed": 32,
+  "dry_run": {
+    "structure": "2f4c10e99f96ddb76a83d96b6d760322fdc0551c",
+    "notifications": "ebe4b85d51f22761978276f2ab886c89e01bb2ae",
+    "base": "34be19ce77a3868754beed53c3647445346a8824",
+    "overlap": {
+      "ARCHITECTURE.md": 1,
+      "CHANGELOG.md": 1,
+      "DEVELOPMENT_STATUS.md": 1,
+      "HANDOFF.md": 1,
+      "KNOWN_ISSUES.md": 1,
+      "REQUIREMENTS_TRACKER.md": 0,
+      "ROADMAP.md": 1,
+      "TEST_REPORT.md": 1,
+      "docs/S2_1.md": 2
+    }
+  },
+  "supplementary_contracts": [
+    "tests/contracts/offline_cells.py",
+    "tests/contracts/test_dependencies.py",
+    "tests/contracts/test_notebook.py",
+    "tests/contracts/test_ui_assets.py"
+  ],
+  "combined_before_fix": 429,
+  "focused_after_fix": 129,
+  "additional_structure_cases": 20,
+  "local_debug": {
+    "reused_p4a_native_distribution": true,
+    "apk_sha256": "e1bbec6678de34c2b7a31ed3e4487eb78b64ddf95a494f20617de744e3f4b0db",
+    "signature": "debug v2",
+    "dex_classes": [
+      "BatchConvBridge",
+      "JobNotice",
+      "JobNotifier",
+      "ProcessingService"
+    ],
+    "drawable": "bc_status",
+    "python_modules": 92,
+    "license_files": 57,
+    "native_elf": 135,
+    "ui_files": 34,
+    "matching_chromium_views": 40,
+    "linux_loaded_modules_from_apk": 85,
+    "linux_bytecode_passed": 20,
+    "linux_bytecode_cases": [
+      "test_batch_cancel_excludes_other_tools_and_already_cancelling",
+      "test_disabled_controls_do_not_reach_the_queue[cancel]",
+      "test_disabled_controls_do_not_reach_the_queue[pause]",
+      "test_disabled_controls_do_not_reach_the_queue[resume]",
+      "test_disabled_controls_do_not_reach_the_queue[unknown]",
+      "test_monitor_idle_wake_failure_recovery_and_shutdown",
+      "test_notification_controls_real_first_pass[cancel]",
+      "test_notification_controls_real_first_pass[resume]",
+      "test_notification_during_verification[cancelled-converter]",
+      "test_notification_during_verification[cancelled-encoder]",
+      "test_notification_during_verification[completed-converter]",
+      "test_notification_during_verification[completed-encoder]",
+      "test_notification_during_verification[failed-converter]",
+      "test_notification_during_verification[failed-encoder]",
+      "test_notification_only_contains_public_state[0-0]",
+      "test_notification_only_contains_public_state[0.378-38]",
+      "test_notification_only_contains_public_state[0.995-99]",
+      "test_notification_only_contains_public_state[0.99999-99]",
+      "test_notification_only_contains_public_state[1.0-100]",
+      "test_notification_only_contains_public_state[None--1]"
+    ]
+  },
+  "robolectric": [
+    "PASS completedBeforeServiceStart",
+    "PASS completedBeforeServiceStart[24]",
+    "PASS completedBeforeServiceStart[28]",
+    "PASS completedBeforeServiceStart[33]",
+    "PASS foregroundAndCommands",
+    "PASS foregroundAndCommands[24]",
+    "PASS foregroundAndCommands[28]",
+    "PASS foregroundAndCommands[33]",
+    "PASS permissionIsRequestedOnlyOnceAfterDenial",
+    "PASS permissionIsRequestedOnlyOnceAfterDenial[24]",
+    "PASS permissionIsRequestedOnlyOnceAfterDenial[28]",
+    "PASS permissionIsRequestedOnlyOnceAfterDenial[33]",
+    "PASS systemTimeoutReleasesCpuAndStopsService"
+  ],
+  "gradle_syntax_warnings": {
+    "before": 4,
+    "after": 0
+  },
+  "app_dependencies": 8,
+  "android_dependencies": 17,
+  "findings": [
+    "pillow==13.0.0 CVE-2026-137940"
+  ],
+  "physical_android": false,
+  "colab_session": false
+}

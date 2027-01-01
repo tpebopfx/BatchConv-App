@@ -6,7 +6,7 @@
 
 | ID | Приоритет | Статус | Проверка и следующее действие |
 | --- | --- | --- | --- |
-| NTF-01 | P1 | IMPLEMENTED | [Robolectric и pytest](docs/evidence/ntf/report.json) проверили прогресс, смену задания, завершение и тайм-аут. На телефоне проверить фон и выключение экрана |
+| NTF-01 | P1 | IMPLEMENTED | [Robolectric и pytest](docs/evidence/ntf/report.json) проверили прогресс, смену задания, завершение и тайм-аут. [KI-36](docs/evidence/ntf/ki36/local.json) проверена на Linux с FFmpeg. На телефоне проверить фон, завершение и выключение экрана |
 | NTF-02 | P1 | IMPLEMENTED | [FFmpeg и очередь](docs/evidence/ntf/tests.xml), Chromium и [действия Android](docs/evidence/ntf/robo/README.md) проверены отдельно. Осталось управление из шторки на устройстве |
 | NTF-03 | P1 | IMPLEMENTED | [Robolectric и JVM](docs/evidence/ntf/report.json) проверили RU/EN, акцент, данные и запрос разрешения. Осталось проверить системное оформление и отказ на телефоне |
 | NTF-04 | P1 | BLOCKED | KI-02. Нужен физический Android для [сквозных испытаний](docs/NOTIFICATION_QA.md) |

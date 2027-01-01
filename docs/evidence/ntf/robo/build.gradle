@@ -8,9 +8,12 @@ repositories {
     google()
 }
 android {
-    namespace 'org.batchconv.batchconv'
-    compileSdk 36
-    defaultConfig { minSdk 24; targetSdk 36 }
+    namespace = 'org.batchconv.batchconv'
+    compileSdk = 36
+    defaultConfig {
+        minSdk = 24
+        targetSdk = 36
+    }
     testOptions {
         unitTests.includeAndroidResources = true
         unitTests.all {
@@ -20,6 +23,9 @@ android {
             maxHeapSize = "2000m"
         }
     }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:deprecation']
 }
 dependencies {
     testImplementation 'junit:junit:4.13.2'
