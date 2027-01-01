@@ -1,5 +1,13 @@
 # Состояние разработки
 
+## Повторная проверка · KI-37…41 · 01.01.2027
+
+Снимок feature/android-job-notification до исправлений — 94970a6dc6e72eb6e67b958369692304984aaaa0. ZIP сверен побайтно с Git, SHA-256 8f5b422ad1a2d44974d90e5eeedd41258ef58fa3310a79fa57dac6fc6f1f0702. Исправлены поиск FFprobe и обработка ошибок очереди в batchconv/jobs/manager.py, чтение SQLite и проверка результатов в batchconv/storage/database.py и results.py, сброс устаревших кнопок в ui/js/core/jobs.js. Добавлены проверки в tests/test_stabilization.py и scripts/ui_transitions.py.
+
+Все десять новых случаев pytest выявили дефекты до исправлений. В Chromium после удаления задания воспроизведены активные кнопки для записи, которой уже нет. После исправления прошли 56 связанных тестов и проверка переходов Chromium. Каталог Android имитировался на Linux с настоящим FFprobe. Физический телефон не использовался. Подробности в [протоколе](TEST_REPORT.md).
+
+Проверить полную регрессию из чистого снимка и результат Android CI для нового SHA, включая оба аудита. Ветки не объединять. После исправления Pillow приоритет сохраняется за 1.4.0 в feature/tz3. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Итог NTF-01 · KI-36 исправлена, выпуск заблокирован KI-01 · 01.01.2027
 
 Проверенный SHA ветки feature/android-job-notification — ebe4b85d51f22761978276f2ab886c89e01bb2ae. [GitHub Actions №24](https://github.com/tpebopfx/BatchConv-App/actions/runs/53207293592) завершён с результатом failure. Сверены ветка, head_sha и контрольные суммы отчётов. После этого SHA изменялись только документы, проверки Gradle на стенде Robolectric и отчёты в docs/evidence/ntf. Приложение, сборка APK и workflow остались прежними.

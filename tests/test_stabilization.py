@@ -1,4 +1,4 @@
-"""Regression coverage for findings KI-20 through KI-25, on private synthetic data."""
+"""Regression coverage for job, storage and recovery failures on private synthetic data."""
 
 import io
 import time
@@ -445,3 +445,98 @@ def test_malformed_result_path_in_history_is_not_a_file(tmp_path):
         assert manager.status(key)["error_code"] == "result_unavailable"
         assert client.delete("/api/history/terminal").json["deleted"] == 1
         assert result.read_bytes() == original
+
+
+def test_converter_duration_uses_packaged_android_probe(tmp_path, monkeypatch):
+    import shutil
+    import sys
+    import wave
+    from types import SimpleNamespace
+
+    probe = shutil.which("ffprobe")
+    if not probe:
+        pytest.skip("FFprobe is not installed")
+    native = tmp_path / "native"
+    native.mkdir()
+    shutil.copy2(probe, native / "libffprobebin.so")
+    source = tmp_path / "sample input.bin"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((1, 2, 8000, 0, "NONE", ""))
+        stream.writeframes(bytes(32000))
+
+    with session(tmp_path / "data") as (_, manager, _):
+        assert manager._optional_duration(source) == 2.0
+        activity = SimpleNamespace(getApplicationInfo=lambda: SimpleNamespace(nativeLibraryDir=str(native)))
+        bridge = SimpleNamespace(autoclass=lambda name: SimpleNamespace(mActivity=activity))
+        monkeypatch.setitem(sys.modules, "jnius", bridge)
+        monkeypatch.setenv("ANDROID_ARGUMENT", "test")
+        monkeypatch.setenv("PATH", "")
+        assert manager._optional_duration(source) == 2.0
+        assert manager._optional_duration(tmp_path / "missing") is None
+        (native / "libffprobebin.so").unlink()
+        assert manager._optional_duration(source) is None
+
+
+def test_inaccessible_result_directory_does_not_stop_worker(tmp_path):
+    with session(tmp_path) as (client, manager, _):
+        directory = manager.settings.result_dir
+        directory.rmdir()
+        directory.write_bytes(b"keep")
+        key = send(client, "before").json["job_id"]
+        manager._queue.join()
+        assert directory.read_bytes() == b"keep"
+        assert manager._worker.is_alive()
+        assert manager.status(key)["status"] == "failed"
+        assert manager.database.get_job(key)["status"] == "failed"
+        assert manager.get_output(key) is None
+        directory.unlink()
+        directory.mkdir()
+        job(client, manager, "after")
+
+
+@pytest.mark.parametrize("damage", ["blob", "text", "nonfinite", "deep", "oversize_integer"])
+def test_corrupt_result_report_is_isolated_on_restart(tmp_path, damage):
+    import json
+
+    values = {
+        "blob": b"\xff",
+        "text": b"\xff",
+        "nonfinite": '{"duration":NaN}',
+        "deep": '{"input":' + "[" * 1500 + "]" * 1500 + "}",
+        "oversize_integer": '{"size":' + "9" * 5000 + "}",
+    }
+    with session(tmp_path) as (client, manager, _):
+        good = job(client, manager, "good")
+        key = job(client, manager, "broken")
+        output = manager.get_output(key)[0].read_bytes()
+        with manager.database.connection() as conn:
+            query = "CAST(? AS TEXT)" if damage == "text" else "?"
+            conn.execute(
+                f"UPDATE jobs SET result_metadata_json={query} WHERE job_id=?",
+                (values[damage], key),
+            )
+    with session(tmp_path) as (client, manager, _):
+        assert manager.database.get_job(key)["result_metadata"] == {}
+        response = client.get("/api/history")
+        assert response.status_code == 200
+        items = json.loads(response.data)["items"]
+        assert {item["job_id"] for item in items if item["result_available"]} == {key, good}
+        assert client.get(f"/api/jobs/{key}/result").data == output
+        assert job(client, manager, "new")
+
+
+@pytest.mark.parametrize("broken", ["{", "[]", b"\xff"])
+def test_corrupt_job_metadata_cannot_bypass_result_integrity(tmp_path, broken):
+    with session(tmp_path) as (client, manager, _):
+        key = job(client, manager, "broken")
+        path = manager.get_output(key)[0]
+        with manager.database.connection() as conn:
+            conn.execute("UPDATE jobs SET job_metadata_json=? WHERE job_id=?", (broken, key))
+    replacement = b"x" * path.stat().st_size
+    path.write_bytes(replacement)
+    with session(tmp_path) as (client, manager, _):
+        assert manager.status(key)["error_code"] == "result_unavailable"
+        assert client.get(f"/api/jobs/{key}/result").status_code == 409
+        assert client.post("/api/archives", json={"job_ids": [key]}).status_code == 409
+        assert not client.get("/api/history").json["items"][0]["result_available"]
+        assert path.read_bytes() == replacement
