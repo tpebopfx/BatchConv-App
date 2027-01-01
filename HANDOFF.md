@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.3 · подготовка хранилища, KI-29…31 · 01.01.2027
+
+На cc24412 с новыми тестами выявлены две общие ошибки HTTP 500 и исключение TypeError. В batchconv/jobs.py проверка пути отклоняет нетекстовое значение, выбор файлов ZIP повторно проверяет обычный файл и возвращает прежние коды ошибок. Добавлены четыре случая в tests/test_stabilization.py, обновлены KNOWN_ISSUES.md и CHANGELOG.md.
+
+На Linux до правок pytest -k 'archive_selection or archive_preflight or malformed_result' дал 3 сбоя из 4. Сценарий нехватки памяти уже обслуживался обработчиком API. После исправлений ruff check . и python -m pytest -q tests/test_stabilization.py tests/test_jobs.py tests/test_database.py tests/test_tz3.py -k 'stabilization or jobs or database or archive or retention or clear or storage' прошли (38, остальные 86 вне выборки). Проверены повтор, очистка и сохранность файла с ошибочным путём. Аудит requirements.lock на cc24412 заблокирован только KI-01. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее выделить файловое хранилище и повторить те же сценарии и полную регрессию на чистом ZIP. Слияние и выпуск исключены до нужных проверок CI, Android и исправления KI-01. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.2 · структура энкодера · 01.01.2027
 
 Предыдущий коммит be123db. В batchconv/tools/encoder выделены analysis, planning и execution. Обновлены batchconv/encoder.py, scripts/generate.py, блокнот Colab, tests/contracts/test_{encoder_structure,packaging}.py, docs/evidence/s21 и архитектурные документы.

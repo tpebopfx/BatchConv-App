@@ -20,6 +20,7 @@ from typing import Any
 
 from .compute.preparation import file_identity
 from .converters import convert_image, run_ffmpeg, verify_image_output, verify_media_output
+from .core.errors import ContractError
 from .core.models import JobSnapshot
 from .database import HistoryDatabase
 from .encoder import build_target_size_commands, check_pass_stats
@@ -687,7 +688,7 @@ class JobManager:
     def _output_path(self, job):
         # Only manage our own flat result files, never arbitrary database paths.
         rel = job.get("output_relpath") or ""
-        if not re.fullmatch(r"results/[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}", rel):
+        if not isinstance(rel, str) or not re.fullmatch(r"results/[a-f0-9]{32}[.][a-zA-Z0-9]{1,16}", rel):
             return None
         path = self.settings.data_dir / rel
         if path.stem != job["job_id"] or path.parent.is_symlink():
@@ -867,20 +868,25 @@ class JobManager:
             for item in job_ids
         ):
             return None, "invalid_job_ids"
-        unique_ids = list(dict.fromkeys(job_ids))
-        outputs = []
-        total_bytes = 0
-        for job_id in unique_ids:
-            item = self.get_output(job_id)
-            if not item:
-                return None, "job_result_not_ready"
-            path, status = item
-            total_bytes += path.stat().st_size
-            if total_bytes > self.settings.max_archive_bytes:
-                return None, "archive_too_large"
-            outputs.append((path, status["output_name"]))
-        if shutil.disk_usage(self.settings.archive_dir).free < total_bytes + self.settings.min_free_bytes:
-            return None, "insufficient_storage"
+        try:
+            unique_ids = list(dict.fromkeys(job_ids))
+            outputs = []
+            total_bytes = 0
+            for job_id in unique_ids:
+                item = self.get_output(job_id)
+                if not item:
+                    return None, "job_result_not_ready"
+                path, status = item
+                total_bytes += file_identity(path)[2]
+                if total_bytes > self.settings.max_archive_bytes:
+                    return None, "archive_too_large"
+                outputs.append((path, status["output_name"]))
+            if shutil.disk_usage(self.settings.archive_dir).free < total_bytes + self.settings.min_free_bytes:
+                return None, "insufficient_storage"
+        except ContractError:
+            return None, "job_result_not_ready"
+        except (MemoryError, OSError) as exc:
+            return None, resource_error(exc) or "archive_creation_failed"
         archive_id = uuid.uuid4().hex
         archive_path = self.settings.archive_dir / f"{archive_id}.zip"
         try:

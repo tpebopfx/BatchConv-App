@@ -387,3 +387,61 @@ def test_discard_preserves_fifo_and_inflight_count(tmp_path, monkeypatch):
         assert finish(m, ids[-1])["status"] == "completed"
         assert order == [first, *ids[::2]]
         assert m.status(first)["status"] == "cancelled"
+
+
+def test_missing_result_during_archive_selection_is_not_a_server_error(tmp_path, monkeypatch):
+    with session(tmp_path) as (client, manager, _):
+        key = job(client, manager, "removed-after-lookup")
+        original = manager.get_output
+
+        def vanish(job_id):
+            item = original(job_id)
+            if item:
+                item[0].unlink()
+            return item
+
+        monkeypatch.setattr(manager, "get_output", vanish)
+        response = client.post("/api/archives", json={"job_ids": [key]})
+        assert response.status_code == 409
+        assert response.json == {"error": "job_result_not_ready"}
+        assert not list(manager.settings.archive_dir.iterdir())
+
+
+@pytest.mark.parametrize("memory", [True, False])
+def test_archive_preflight_resource_failure_is_reported(tmp_path, monkeypatch, memory):
+    import errno
+    import shutil
+
+    with session(tmp_path) as (client, manager, _):
+        key = job(client, manager, "resource")
+        original = shutil.disk_usage
+
+        def pressure(path):
+            if path == manager.settings.archive_dir:
+                if memory:
+                    raise MemoryError
+                raise OSError(errno.ENOSPC, "storage")
+            return original(path)
+
+        with monkeypatch.context() as patcher:
+            patcher.setattr(shutil, "disk_usage", pressure)
+            response = client.post("/api/archives", json={"job_ids": [key]})
+        assert response.status_code == (503 if memory else 507)
+        assert response.json == {"error": "insufficient_memory" if memory else "insufficient_storage"}
+        assert not list(manager.settings.archive_dir.iterdir())
+        assert client.post("/api/archives", json={"job_ids": [key]}).status_code == 201
+
+
+def test_malformed_result_path_in_history_is_not_a_file(tmp_path):
+    with session(tmp_path) as (client, manager, _):
+        key = job(client, manager, "broken-history")
+        row = manager.database.get_job(key)
+        result = manager.get_output(key)[0]
+        original = result.read_bytes()
+        row["output_relpath"] = row["output_relpath"].encode()
+        manager.database.upsert_job(row)
+    with session(tmp_path) as (client, manager, _):
+        assert manager.get_output(key) is None
+        assert manager.status(key)["error_code"] == "result_unavailable"
+        assert client.delete("/api/history/terminal").json["deleted"] == 1
+        assert result.read_bytes() == original
