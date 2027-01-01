@@ -24,7 +24,12 @@ def test_standalone_media_sources_are_current():
     assert {
         "batchconv/media/ffmpeg.py",
         "batchconv/tools/converter/profiles.py",
-        "batchconv/tools/converter/audio.py",
+        "batchconv/media/profile.py",
+        "batchconv/tools/converter/ffmpeg_profiles.py",
+        "batchconv/tools/converter/audio/__init__.py",
+        "batchconv/tools/converter/audio/formats.py",
+        "batchconv/tools/converter/video/__init__.py",
+        "batchconv/tools/converter/video/formats.py",
         "batchconv/tools/encoder/plan.py",
     } <= sources.keys()
     for name, source in sources.items():

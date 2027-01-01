@@ -113,3 +113,20 @@ def test_partial_inventory_does_not_mutate_catalogue(monkeypatch):
     assert runtime.get("audio_to_ogg_opus").accepted_input_extensions == (".mp3", ".m4a")
     assert ".wav" in CATALOG["audio_to_ogg_opus"].accepted_input_extensions
     assert ".wav" in handoff.PROFILES["audio_to_ogg_opus"]
+
+
+def test_family_imports_preserve_public_format_types_and_order():
+    from batchconv import formats
+    from batchconv.media.profile import FormatProfile
+    from batchconv.tools.converter import audio, video
+    from batchconv.tools.converter.image import formats as image
+    from batchconv.tools.converter.profiles import CATALOG
+
+    assert formats.FormatProfile is FormatProfile
+    assert formats.IMAGE_INPUTS is image.IMAGE_INPUTS
+    assert formats.IMAGE_READERS is image.IMAGE_READERS
+    assert formats.AUDIO_DEMUXERS is audio.AUDIO_DEMUXERS
+    assert formats.AUDIO_INPUT_DECODERS is audio.AUDIO_INPUT_DECODERS
+    assert formats.VIDEO_DEMUXERS is video.VIDEO_DEMUXERS
+    assert tuple(CATALOG.values()) == image.PROFILES + video.PROFILES + audio.PROFILES
+    assert all(isinstance(template, FormatProfile) for template in CATALOG.values())

@@ -1,6 +1,9 @@
 from dataclasses import replace
 
-from batchconv.formats import IMAGE_INPUTS, FormatProfile
+from batchconv.media.profile import FormatProfile
+
+IMAGE_READERS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".bmp": "BMP", ".webp": "WEBP"}
+IMAGE_INPUTS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 
 PROFILES = (
     FormatProfile(

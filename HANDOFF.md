@@ -1,5 +1,13 @@
 # Передача работы
 
+## S2.1.2 · семейства конвертера · 01.01.2027
+
+Исходный коммит d194106. В tools/converter появились пакеты audio и video, правила выбора выходов ffmpeg_profiles.py и собственные входы image/formats.py. Общее описание вынесено в media/profile.py с прежними импортами через formats.py. Обновлены scripts/generate.py, блокнот, тесты упаковки и границ профилей.
+
+Linux. После исправления порядка импортов прошли ruff check . и python -m pytest -q tests/contracts tests/providers tests/test_converters.py tests/test_formats.py tests/test_image_profile_matrix.py tests/test_colab_worker.py (80). Затем 7/7 test_profile_boundaries.py с дополнительным тестом импортов и порядка. С базой совпали 22 плана и 512 наборов возможностей. Подробности в [протоколе](TEST_REPORT.md).
+
+Далее выделить analysis, planning и execution энкодера, проверить совместимость и запустить регрессию чистого ZIP. APK, устройство и внешний Colab на этом шаге не проверялись. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## S2.1.1 · независимый каталог · 01.01.2027
 
 База 1190306 из feature/execution-foundation. Изменены batchconv/formats.py, handoff.py, tools/converter/{module,profiles,audio,video,image/formats}.py, tools/encoder/manifest.py, scripts/generate.py, блокнот, tests/contracts/test_{packaging,profile_boundaries}.py, архитектура и решения. План S2.1.1 подтверждён на Linux.

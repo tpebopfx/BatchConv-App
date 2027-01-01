@@ -1,6 +1,6 @@
-from dataclasses import replace
+from batchconv.media.profile import FormatProfile
 
-from batchconv.formats import VIDEO_DEMUXERS, FormatProfile
+VIDEO_DEMUXERS = {".mp4": "mov"}
 
 PROFILES = (
     FormatProfile(
@@ -98,16 +98,3 @@ PROFILES = (
         default_options=(("video_encoder", "libvpx-vp9"), ("audio_encoder", "libopus")),
     ),
 )
-
-
-def profiles(runtime) -> dict[str, FormatProfile]:
-    inputs = tuple(ext for ext, demuxer in VIDEO_DEMUXERS.items() if demuxer in runtime.demuxers)
-    if not runtime.ffmpeg_path or not inputs:
-        return {}
-    return {
-        profile.profile_id: replace(profile, accepted_input_extensions=inputs)
-        for profile in PROFILES
-        if runtime.encoders.issuperset(profile.required_encoders)
-        and runtime.decoders.issuperset(profile.required_decoders)
-        and runtime.muxers.issuperset(profile.required_muxers)
-    }

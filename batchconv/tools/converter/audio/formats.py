@@ -1,6 +1,23 @@
-from dataclasses import replace
+from batchconv.media.profile import FormatProfile
 
-from batchconv.formats import AUDIO_DEMUXERS, AUDIO_INPUT_DECODERS, FormatProfile
+AUDIO_DEMUXERS = {
+    ".wav": "wav",
+    ".mp3": "mp3",
+    ".flac": "flac",
+    ".aac": "aac",
+    ".m4a": "mov",
+    ".ogg": "ogg",
+    ".opus": "ogg",
+}
+AUDIO_INPUT_DECODERS = {
+    ".wav": {"pcm_s16le"},
+    ".mp3": {"mp3", "mp3float"},
+    ".flac": {"flac"},
+    ".aac": {"aac"},
+    ".m4a": {"aac"},
+    ".ogg": {"vorbis", "opus"},
+    ".opus": {"opus"},
+}
 
 _OUTPUTS = (
     ("audio_to_wav", "WAV · PCM 16-bit", "wav", "audio/wav", "pcm_s16le", "wav"),
@@ -27,19 +44,3 @@ PROFILES = tuple(
     )
     for pid, label, extension, mime, encoder, muxer in _OUTPUTS
 )
-
-
-def profiles(runtime) -> dict[str, FormatProfile]:
-    inputs = tuple(
-        ext
-        for ext, demuxer in AUDIO_DEMUXERS.items()
-        if demuxer in runtime.demuxers and AUDIO_INPUT_DECODERS.get(ext, set()).intersection(runtime.decoders)
-    )
-    if not runtime.ffmpeg_path or not inputs:
-        return {}
-    return {
-        profile.profile_id: replace(profile, accepted_input_extensions=inputs)
-        for profile in PROFILES
-        if runtime.encoders.issuperset(profile.required_encoders)
-        and runtime.muxers.issuperset(profile.required_muxers)
-    }
