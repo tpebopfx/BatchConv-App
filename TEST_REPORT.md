@@ -1,5 +1,20 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## Протокол для f20bcc5 · 02.01.2027
+
+[Точные команды, ограничения и результаты](docs/evidence/recheck-s/README.md) · [JUnit](docs/evidence/recheck-s/actions-27.xml) · [Инспекция APK](docs/evidence/recheck-s/inspection.json) · [Проверка совместимости](docs/evidence/recheck-s/compatibility.json)
+
+- Код проверялся из чистого архива Git, SHA-256 `b543870342dddf64d2b0ecb94cd4f93269dd9852dffa075f84b0d0ef37230630`. На Linux прошли `python -m pytest -q`, Ruff, Bandit, JVM, тесты с ограничением ресурсов и четыре сценария Chromium. С эталоном совпали 22 плана, 21 маршрут и 26 ответов.
+- В локальном APK проверены подпись debug v2, 40 видов интерфейса и полнота пакета. Извлечённый байткод на Linux прошёл 13 целевых проверок и 117 записей смешанной истории. Нативные библиотеки p4a локально использованы повторно.
+- В [Actions №27](https://github.com/tpebopfx/BatchConv-App/actions/runs/53266050665) сборка и проверка debug APK прошли. SHA-256 по SBOM — `4f74354289b8f525e94a170c1af211bc027b44e535716b618327e4a6184529e4`. Готовый APK в GitHub отсутствует. Аудиты 8 и 17 пакетов остановили выдачу из-за KI-01. Относительно №23 совпали список компонентов и версии библиотек. Различаются хеши 4 из 135 ELF. При сравнении с локальным пакетом различаются хеши 80 из 135 ELF. Побайтовая воспроизводимость APK не подтверждена.
+- Команда `python -m pytest -q tests/contracts tests/test_notifications.py tests/test_notification_apk.py tests/test_stabilization.py tests/test_database.py tests/test_tz3.py::test_migration_preserves_v1_and_rolls_back` на временной копии дала 172 успешных результата. Полная регрессия той же копии прошла без пропусков. Общий APK не собирался.
+
+## KI-37…41 · результаты повторной проверки · BLOCKED по KI-01 · 02.01.2027
+
+Ветка `feature/s2-1-structure`, проверенный код [f20bcc5a0410b766cdf926524f59620ffadd92f9](https://github.com/tpebopfx/BatchConv-App/commit/f20bcc5a0410b766cdf926524f59620ffadd92f9). [GitHub Actions №27](https://github.com/tpebopfx/BatchConv-App/actions/runs/53266050665) завершился с ошибкой аудита. В docs/evidence/recheck-s добавлены JUnit, инвентаризация, результаты сверки и команды воспроизведения. В docs/evidence/s214 добавлен тест смешанной истории. Обновлены KNOWN_ISSUES.md и REQUIREMENTS_TRACKER.md. Код приложения и workflow после проверки не менялись.
+
+Прошли 416 тестов из 416 на Linux и те же 416 в GitHub, без пропусков. Сборка ARM64 debug и все пять этапов инспекции APK прошли. Оба аудита выявили только CVE-2026-137940 в Pillow 13.0.0. Шаг загрузки APK пропущен. На временной копии проверены 172 целевых теста и все 448 случаев из двух наборов. Полный протокол и ограничения — [KI-37…41](docs/evidence/recheck-s/README.md). Физический Android и реальный Colab не проверялись.
+
 ## KI-39 · совместимость с историей v1 · 02.01.2027
 
 В [Actions №25](https://github.com/tpebopfx/BatchConv-App/actions/runs/53213526556) для d416a1a43fcb5bcdd209fecc1eba3fa3d003dd3e прошли 414 тестов, упал test_migration_preserves_v1_and_rolls_back. При исправлении KI-39 запрос стал требовать output_name даже у сокращённой базы v1. В batchconv/storage/database.py восстановлено чтение имеющихся столбцов. Повреждённый UTF-8 проверяется при разборе метаданных каждой записи. Схема и файлы пользователя не менялись. В tests/test_database.py добавлена проверка кириллицы, эмодзи, постраничной выдачи и восстановления после повторного открытия старой БД.

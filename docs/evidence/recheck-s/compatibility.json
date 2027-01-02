@@ -1,0 +1,127 @@
+{
+  "structure": "f20bcc5a0410b766cdf926524f59620ffadd92f9",
+  "notifications": "1f89b4667f301bd37b9b429311e0823659d72ebc",
+  "base": "34be19ce77a3868754beed53c3647445346a8824",
+  "files": {
+    "ARCHITECTURE.md": {
+      "conflicts": 1,
+      "identical": false,
+      "matches_notification": false
+    },
+    "CHANGELOG.md": {
+      "conflicts": 1,
+      "identical": false,
+      "matches_notification": false
+    },
+    "DEVELOPMENT_STATUS.md": {
+      "conflicts": 3,
+      "identical": false,
+      "matches_notification": false
+    },
+    "HANDOFF.md": {
+      "conflicts": 3,
+      "identical": false,
+      "matches_notification": false
+    },
+    "KNOWN_ISSUES.md": {
+      "conflicts": 3,
+      "identical": false,
+      "matches_notification": false
+    },
+    "REQUIREMENTS_TRACKER.md": {
+      "conflicts": 0,
+      "identical": false,
+      "matches_notification": false
+    },
+    "ROADMAP.md": {
+      "conflicts": 1,
+      "identical": false,
+      "matches_notification": false
+    },
+    "TEST_REPORT.md": {
+      "conflicts": 2,
+      "identical": false,
+      "matches_notification": false
+    },
+    "batchconv/jobs/manager.py": {
+      "conflicts": 1,
+      "identical": false,
+      "matches_notification": false
+    },
+    "batchconv/storage/database.py": {
+      "conflicts": 0,
+      "identical": true,
+      "matches_notification": true
+    },
+    "batchconv/storage/results.py": {
+      "conflicts": 0,
+      "identical": true,
+      "matches_notification": true
+    },
+    "docs/S2_1.md": {
+      "conflicts": 2,
+      "identical": false,
+      "matches_notification": false
+    },
+    "scripts/ui_transitions.py": {
+      "conflicts": 1,
+      "identical": false,
+      "matches_notification": false
+    },
+    "tests/test_database.py": {
+      "conflicts": 0,
+      "identical": true,
+      "matches_notification": true
+    },
+    "tests/test_stabilization.py": {
+      "conflicts": 0,
+      "identical": true,
+      "matches_notification": true
+    },
+    "ui/js/core/jobs.js": {
+      "conflicts": 0,
+      "identical": false,
+      "matches_notification": true
+    }
+  },
+  "method": "Temporary copy of notification code with four structure contract files. File-level comparison of seven shared non-documentation paths, without changing any Git branch or index.",
+  "contracts": [
+    "tests/contracts/offline_cells.py",
+    "tests/contracts/test_dependencies.py",
+    "tests/contracts/test_notebook.py",
+    "tests/contracts/test_ui_assets.py"
+  ],
+  "focused_passed": 172,
+  "pytest_passed": 448,
+  "skipped": 0,
+  "matches_union_of_two_suites": true,
+  "manual_conflicts": [
+    "batchconv/jobs/manager.py",
+    "scripts/ui_transitions.py"
+  ],
+  "checks": [
+    "PASS 34 tasks, 112 QA cases, 81 verified, 6 P2 items, documents and evidence",
+    "PASS: 120 v4 IDs, priorities, stages, issue references and summary",
+    "PASS JVM: import bounds, EOF, byte integrity, queue, cancellation, failed close",
+    "PASS JVM: exact project links, explicit gestures, no redirects or direct Colab",
+    "PASS JVM: notification language, progress, allowed actions and stale commands",
+    "PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable",
+    "PASS child address-space limit",
+    "PASS kernel ENOSPC, FFmpeg failed write and unchanged source",
+    "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract",
+    "PASS QA-101 language, analysis, mode, settings, navigation",
+    "PASS QA-051 one POST, one job and one working directory",
+    "PASS QA-057 pass 1, same PID, paused time excluded from ETA",
+    "PASS QA-102 EN to RU while paused and after completion, no restart",
+    "PASS QA-058 cancelled paused process, retry enabled",
+    "PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results",
+    "PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow",
+    "PASS cleared job during status poll, no stale controls, retry available",
+    "PASS native pause/resume, cancel during submission, skipped tail and isolated next batch",
+    "PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering",
+    "PASS welcome persistence, drawer, exact links, 46 license cards, RU/EN, both themes, 320/768, size selection",
+    "PASS preference restored via simulated Android bridge on a different loopback port",
+    "PASS invalid saved settings and failed writes on desktop and simulated Android",
+    "PASS FPS queue, encoder, history, exact fractions, RU/EN, themes, reset, stale and failed probes"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "snapshot": "f20bcc5a0410b766cdf926524f59620ffadd92f9",
+  "branch": "feature/s2-1-structure",
+  "baseline": "2f4c10e99f96ddb76a83d96b6d760322fdc0551c",
+  "archive_sha256": "b543870342dddf64d2b0ecb94cd4f93269dd9852dffa075f84b0d0ef37230630",
+  "platform": "Linux, Python 3.14",
+  "added_pytest_cases": [
+    "test_converter_duration_uses_packaged_android_probe",
+    "test_corrupt_job_metadata_cannot_bypass_result_integrity[[]]",
+    "test_corrupt_job_metadata_cannot_bypass_result_integrity[\\xff]",
+    "test_corrupt_job_metadata_cannot_bypass_result_integrity[{]",
+    "test_corrupt_result_report_is_isolated_on_restart[blob]",
+    "test_corrupt_result_report_is_isolated_on_restart[deep]",
+    "test_corrupt_result_report_is_isolated_on_restart[nonfinite]",
+    "test_corrupt_result_report_is_isolated_on_restart[oversize_integer]",
+    "test_corrupt_result_report_is_isolated_on_restart[text]",
+    "test_inaccessible_result_directory_does_not_stop_worker",
+    "test_migrated_history_reads_unicode_metadata_without_optional_v1_columns"
+  ],
+  "before_fix_failed": 10,
+  "migration_retest_passed": 58,
+  "first_ci_failure": {
+    "url": "https://github.com/tpebopfx/BatchConv-App/actions/runs/53213526556",
+    "sha": "d416a1a43fcb5bcdd209fecc1eba3fa3d003dd3e",
+    "error": "test_migration_preserves_v1_and_rolls_back: no such column: output_name"
+  },
+  "before_fix_stale_controls": true,
+  "pytest_passed": 416,
+  "pytest_skipped": 0,
+  "local_checks": [
+    "PASS 34 tasks, 112 QA cases, 81 verified, 6 P2 items, documents and evidence",
+    "PASS: 120 v4 IDs, priorities, stages, issue references and summary",
+    "PASS JVM: import bounds, EOF, byte integrity, queue, cancellation, failed close",
+    "PASS JVM: exact project links, explicit gestures, no redirects or direct Colab",
+    "PASS QA-005 PNG to JPEG, no local audio/video profiles, reason ffmpeg_unavailable",
+    "PASS child address-space limit",
+    "PASS kernel ENOSPC, FFmpeg failed write and unchanged source",
+    "PASS: RU/EN, themes, 320px, queue, ZIP, two encodes, manual handoff, history, codec loss, JS bridge contract",
+    "PASS QA-101 language, analysis, mode, settings, navigation",
+    "PASS QA-051 one POST, one job and one working directory",
+    "PASS QA-057 pass 1, same PID, paused time excluded from ETA",
+    "PASS QA-102 EN to RU while paused and after completion, no restart",
+    "PASS QA-058 cancelled paused process, retry enabled",
+    "PASS QA-065 three successes, one error, one cancellation, ZIP has exactly three results",
+    "PASS QA-105 320px, 16 tab/language/theme views, button hit testing and text overflow",
+    "PASS cleared job during status poll, no stale controls, retry available",
+    "PASS unusual source sizes, orientation, odd dimensions and infeasible preset filtering",
+    "PASS welcome persistence, drawer, exact links, 46 license cards, RU/EN, both themes, 320/768, size selection",
+    "PASS preference restored via simulated Android bridge on a different loopback port",
+    "PASS invalid saved settings and failed writes on desktop and simulated Android",
+    "PASS FPS queue, encoder, history, exact fractions, RU/EN, themes, reset, stale and failed probes"
+  ],
+  "targeted_passed": 56,
+  "sqlite": {
+    "upgrade_and_rollback_starts": 6,
+    "opening": {
+      "attempts": 400,
+      "files": 100,
+      "errors": {}
+    },
+    "parallel": {
+      "processes": 4,
+      "per_version": 20,
+      "writes": 240,
+      "original_rows": 40,
+      "integrity_checks": 60
+    }
+  },
+  "queue": [
+    {
+      "submitted": 320,
+      "jobs": 80,
+      "removed": 80,
+      "downloaded": 16,
+      "not_found": 12,
+      "archives": 4
+    },
+    {
+      "submitted": 320,
+      "jobs": 80,
+      "removed": 80,
+      "downloaded": 10,
+      "not_found": 18,
+      "archives": 4
+    },
+    {
+      "submitted": 320,
+      "jobs": 80,
+      "removed": 80,
+      "downloaded": 11,
+      "not_found": 17,
+      "archives": 4
+    }
+  ],
+  "simulated_native_directory": [
+    "PASS audio_to_flac Android-style resolution, in-flight max 99.5 ETA, verified output, source intact, notification False",
+    "PASS video_mp4_h264_aac Android-style resolution, in-flight max 98.27585864803827 ETA, verified output, source intact, notification False"
+  ],
+  "local_debug": {
+    "reused_p4a_native_distribution": true,
+    "apk_sha256": "1d1d023888dfcc93e74c5e23a932ed379716e6b6c9756c308796c3268ed000e6",
+    "signature": "debug v2",
+    "bundled_ffprobe": true,
+    "python_modules": 91,
+    "matching_chromium_views": 40,
+    "linux_loaded_modules_from_apk": 84,
+    "linux_bytecode_passed": 13,
+    "simulated_native_directory": [
+      "PASS audio_to_flac Android-style resolution, in-flight max 99.5 ETA, verified output, source intact, notification False",
+      "PASS video_mp4_h264_aac Android-style resolution, in-flight max 98.27585864803827 ETA, verified output, source intact, notification False"
+    ]
+  },
+  "app_dependencies": 8,
+  "android_dependencies": 17,
+  "findings": [
+    "pillow==13.0.0 CVE-2026-137940"
+  ],
+  "physical_android": false,
+  "colab_session": false,
+  "mixed_history": {
+    "rows": 117,
+    "restarts": 4,
+    "page_sizes": [
+      1,
+      13,
+      50,
+      100
+    ],
+    "same_size_denied": 19,
+    "matching_bytes": 98,
+    "platforms": [
+      "Linux source",
+      "Linux APK bytecode"
+    ]
+  }
+}
