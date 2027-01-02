@@ -131,3 +131,26 @@ def test_first_open_propagates_expired_busy_and_other_failures(monkeypatch, code
     assert error.value is problem
     conn.execute.assert_called_once_with("PRAGMA journal_mode = WAL")
     clock.sleep.assert_not_called()
+
+
+def test_migrated_history_reads_unicode_metadata_without_optional_v1_columns(tmp_path):
+    path = tmp_path / "history.sqlite3"
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE jobs(job_id TEXT PRIMARY KEY, created_at TEXT, original_name TEXT)")
+        conn.execute("INSERT INTO jobs VALUES ('a', 'date', 'Лето 🦊.mp4')")
+        conn.execute("PRAGMA user_version=1")
+    conn.close()
+    db = HistoryDatabase(path)
+    with db.connection() as conn:
+        conn.execute(
+            "UPDATE jobs SET job_metadata_json = ?, result_metadata_json = ? WHERE job_id = 'a'",
+            ('{"язык":"русский"}', '{"файл":"Клип 🦊.mp4"}'),
+        )
+    reopened = HistoryDatabase(path)
+    saved = reopened.get_job("a")
+    assert saved["original_name"] == "Лето 🦊.mp4"
+    assert saved["job_metadata"] == {"язык": "русский"}
+    assert saved["result_metadata"] == {"файл": "Клип 🦊.mp4"}
+    assert (
+        reopened.list_jobs() == reopened.list_jobs(before=("date", "b")) == reopened.restore_jobs() == [saved]
+    )

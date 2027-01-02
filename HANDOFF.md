@@ -1,5 +1,13 @@
 # Передача работы
 
+## KI-39 · совместимость с историей v1 · 02.01.2027
+
+В [Actions №25](https://github.com/tpebopfx/BatchConv-App/actions/runs/53213526556) для d416a1a43fcb5bcdd209fecc1eba3fa3d003dd3e прошли 414 тестов, упал test_migration_preserves_v1_and_rolls_back. При исправлении KI-39 запрос стал требовать output_name даже у сокращённой базы v1. В batchconv/storage/database.py восстановлено чтение имеющихся столбцов. Повреждённый UTF-8 проверяется при разборе метаданных каждой записи. Схема и файлы пользователя не менялись. В tests/test_database.py добавлена проверка кириллицы, эмодзи, постраничной выдачи и восстановления после повторного открытия старой БД.
+
+После правки прошли 58 тестов без пропусков. Команда — `python -m pytest -q tests/test_stabilization.py tests/test_database.py tests/contracts/test_storage.py tests/test_jobs.py tests/test_tz3.py::test_migration_preserves_v1_and_rolls_back`. Пройдены `ruff check .` и `git diff --check`. Подробности в [протоколе](TEST_REPORT.md).
+
+Следом провести полную регрессию и запустить Android CI на исправленном SHA. Дождаться обоих аудитов. KI-01 остаётся открытым, ветки не объединять. См. [открытые проблемы](KNOWN_ISSUES.md).
+
 ## Повторная проверка · KI-37…41 · 01.01.2027
 
 Снимок feature/s2-1-structure до исправлений — 2f4c10e99f96ddb76a83d96b6d760322fdc0551c. ZIP сверен побайтно с Git, SHA-256 33cf2d1350e29a0abac06f90876d70b0ea327996ef7e36d8bc54b0dfa21ed647. Исправлены поиск FFprobe и обработка ошибок очереди в batchconv/jobs/manager.py, чтение SQLite и проверка результатов в batchconv/storage/database.py и results.py, сброс устаревших кнопок в ui/js/core/jobs.js. Добавлены проверки в tests/test_stabilization.py и scripts/ui_transitions.py.
