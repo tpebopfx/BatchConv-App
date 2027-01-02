@@ -10,14 +10,13 @@ from typing import Any
 from ..json_input import read_object
 from . import schema
 
-# Decode metadata per record. Invalid UTF-8 in a SQLite TEXT value would
-# otherwise abort fetchall() before we could recover the remaining history.
-_READ_JOBS = """SELECT job_id, original_name, output_name, profile_id, status,
-    progress, stage, created_at, updated_at, elapsed_seconds, eta_seconds,
-    output_relpath, output_bytes, error_code, error_message, job_type, provider,
-    CAST(job_metadata_json AS BLOB) AS job_metadata_json,
-    CAST(result_metadata_json AS BLOB) AS result_metadata_json
-    FROM jobs"""
+
+def _decode_text(raw: bytes) -> str | bytes:
+    """Defer invalid UTF-8 to per-record metadata validation instead of aborting fetchall()."""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw
 
 
 class HistoryDatabase:
@@ -33,6 +32,7 @@ class HistoryDatabase:
     def connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.path, timeout=schema.BUSY_TIMEOUT_SECONDS)
         conn.row_factory = sqlite3.Row
+        conn.text_factory = _decode_text
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute(f"PRAGMA busy_timeout = {schema.BUSY_TIMEOUT_SECONDS * 1000}")
         return conn
@@ -111,7 +111,7 @@ class HistoryDatabase:
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock, self.connection() as conn:
-            row = conn.execute(_READ_JOBS + " WHERE job_id = ?", (job_id,)).fetchone()
+            row = conn.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
             return self._decode_row(dict(row)) if row else None
 
     @staticmethod
@@ -127,6 +127,8 @@ class HistoryDatabase:
             try:
                 # The SQLite value is already in memory. Apply the same strict
                 # JSON rules as the API without imposing an upload size limit.
+                if isinstance(raw, str):
+                    raw = raw.encode("utf-8")
                 row[field] = read_object(raw, len(raw))
             except ValueError:
                 row[field] = {}
@@ -140,19 +142,19 @@ class HistoryDatabase:
             if before:
                 created_at, job_id = before
                 rows = conn.execute(
-                    _READ_JOBS + " WHERE created_at < ? OR (created_at = ? AND job_id < ?) "
+                    "SELECT * FROM jobs WHERE created_at < ? OR (created_at = ? AND job_id < ?) "
                     "ORDER BY created_at DESC, job_id DESC LIMIT ?",
                     (created_at, created_at, job_id, limit),
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    _READ_JOBS + " ORDER BY created_at DESC, job_id DESC LIMIT ?", (limit,)
+                    "SELECT * FROM jobs ORDER BY created_at DESC, job_id DESC LIMIT ?", (limit,)
                 ).fetchall()
             return [self._decode_row(dict(row)) for row in rows]
 
     def restore_jobs(self) -> list[dict[str, Any]]:
         with self._lock, self.connection() as conn:
-            rows = conn.execute(_READ_JOBS + " ORDER BY created_at DESC").fetchall()
+            rows = conn.execute("SELECT * FROM jobs ORDER BY created_at DESC").fetchall()
             return [self._decode_row(dict(row)) for row in rows]
 
     def delete_jobs(self, ids: list[str]) -> None:

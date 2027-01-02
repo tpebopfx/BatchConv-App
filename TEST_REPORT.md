@@ -1,5 +1,11 @@
 # Протокол испытаний BatchConv 1.4.0
 
+## KI-39 · совместимость с историей v1 · 02.01.2027
+
+В [Actions №26](https://github.com/tpebopfx/BatchConv-App/actions/runs/53213547356) для d44f2c9a9c5b8bf62b7b335637aec4aa2989e22c прошли 426 тестов, упал test_migration_preserves_v1_and_rolls_back. При исправлении KI-39 запрос стал требовать output_name даже у сокращённой базы v1. В batchconv/storage/database.py восстановлено чтение имеющихся столбцов. Повреждённый UTF-8 проверяется при разборе метаданных каждой записи. Схема и файлы пользователя не менялись. В tests/test_database.py добавлена проверка кириллицы, эмодзи, постраничной выдачи и восстановления после повторного открытия старой БД.
+
+После правки прошли 58 тестов без пропусков. Команда — `python -m pytest -q tests/test_stabilization.py tests/test_database.py tests/contracts/test_storage.py tests/test_jobs.py tests/test_tz3.py::test_migration_preserves_v1_and_rolls_back`. Пройдены `ruff check .` и `git diff --check`.
+
 ## Воспроизведение KI-37…41 · 01.01.2027
 
 Исходный снимок проверен в отдельной распаковке с добавлением только тестов. До исправления выявлены 10 отказов pytest и устаревшее состояние панели энкодера в Chromium. Эти отказы относятся к прежнему коду.
